@@ -1,6 +1,6 @@
 # FS25 AgriSystems
 
-Two independent Farming Simulator 25 script mods (Lua 5.1, modDesc 116):
+Two independent Farming Simulator 25 script mods (Lua 5.1, modDesc 117):
 
 - `Spray_Hygiene/`: sprayer wear, calibration, residues, cleaning actions, in-game menu page.
 - `Farm_Biosecurity/`: animal cohorts, disease, quarantine, hygiene, score, in-game menu page.

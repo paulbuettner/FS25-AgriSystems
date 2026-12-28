@@ -16,6 +16,8 @@ Second run the same day with Spray 1.3.0.0 / Farm 1.2.0.0:
 - Residues build up while spraying (screenshot). The menu symbols were grey squares, in 1.3.1.0 / 1.2.1.0 invisible together with bars and lines. Since 1.3.2.0 / 1.2.2.0 tab and header symbols, bars, lines and row highlight are correct; symbols inside the pages were still white squares. Changed in 1.3.3.0 / 1.2.3.0, not retested yet.
 - Biosecurity page (1.2.1.0): barn, score, cohort and remaining quarantine of new animals are shown.
 
+GIANTS TestRunner 0.9.25 with Spray 1.3.3.0 / Farm 1.2.3.0: 14 of 15 modules pass for both. The only error was `descVersion` 116 instead of 117, changed in 1.3.4.0 / 1.2.4.0 and not rerun yet.
+
 Still open: cleaning and disease.
 
 ## 1. Build the development ZIPs

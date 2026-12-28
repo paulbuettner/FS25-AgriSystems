@@ -11,7 +11,8 @@ function H.validateState(c,maximum)
  local n=0
  for id,s in pairs(c.surfaces) do
   if valid(id) and type(s)=="table" and n<MAX_SURFACES then
-   r.surfaces[id]={dirt=clamp(s.dirt,0,limit,0),contamination=clamp(s.contamination,0,limit,0),disinfectantUntilHours=clamp(s.disinfectantUntilHours,0,1e8,0),pendingDisinfectantEffectiveness=clamp(s.pendingDisinfectantEffectiveness,0,1,0)}
+   r.surfaces[id]={dirt=clamp(s.dirt,0,limit,0),contamination=clamp(s.contamination,0,limit,0),
+      disinfectantUntilHours=clamp(s.disinfectantUntilHours,0,1e8,0),pendingDisinfectantEffectiveness=clamp(s.pendingDisinfectantEffectiveness,0,1,0)}
    n=n+1
   end
  end
@@ -21,7 +22,8 @@ function H.setLoad(c,id,dirt,contamination,maximum)
  local r=H.validateState(c,maximum); if not valid(id) then return r end
  if r.surfaces[id]==nil then local n=0; for _ in pairs(r.surfaces) do n=n+1 end; if n>=MAX_SURFACES then return r end end
  local limit=clamp(maximum,0.01,1,1); local p=r.surfaces[id]
- r.surfaces[id]={dirt=clamp(dirt,0,limit,0),contamination=clamp(contamination,0,limit,0),disinfectantUntilHours=p and p.disinfectantUntilHours or 0,pendingDisinfectantEffectiveness=p and p.pendingDisinfectantEffectiveness or 0}
+ r.surfaces[id]={dirt=clamp(dirt,0,limit,0),contamination=clamp(contamination,0,limit,0),
+    disinfectantUntilHours=p and p.disinfectantUntilHours or 0,pendingDisinfectantEffectiveness=p and p.pendingDisinfectantEffectiveness or 0}
  return r
 end
 function H.cleanDirt(c,id,effect,maximum)

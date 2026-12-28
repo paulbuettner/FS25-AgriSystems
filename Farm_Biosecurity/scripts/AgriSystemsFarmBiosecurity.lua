@@ -2,7 +2,7 @@ AgriSystemsFarmBiosecurity = AgriSystemsFarmBiosecurity or {}
 
 local Mod = AgriSystemsFarmBiosecurity
 Mod.MOD_NAME = g_currentModName or "FS25_AgriSystems_FarmBiosecurity"
-Mod.VERSION = "1.2.3.0"
+Mod.VERSION = "1.2.4.0"
 -- State lives in the husbandries (AgriSystemsHusbandry.lua); this table only holds the rules.
 Mod.CONFIG = Mod.Config.createDefaults()
 

@@ -8,7 +8,8 @@ function Q.createState(id,now,duration)
 end
 function Q.validateState(c)
  if type(c)~="table" or type(c.groupId)~="string" or c.groupId=="" then return nil end
- return {groupId=c.groupId,active=c.active~=false,startedAtHours=clamp(c.startedAtHours,0,1e8,0),durationHours=clamp(c.durationHours,1,720,48),hygieneCompliant=c.hygieneCompliant==true,releaseRequested=c.releaseRequested==true,reason=type(c.reason)=="string" and c.reason or "unspecified"}
+ return {groupId=c.groupId,active=c.active~=false,startedAtHours=clamp(c.startedAtHours,0,1e8,0),durationHours=clamp(c.durationHours,1,720,48),
+    hygieneCompliant=c.hygieneCompliant==true,releaseRequested=c.releaseRequested==true,reason=type(c.reason)=="string" and c.reason or "unspecified"}
 end
 function Q.setHygieneCompliance(s,v) local r=Q.validateState(s); if r then r.hygieneCompliant=v==true end return r end
 function Q.requestRelease(s) local r=Q.validateState(s); if r and r.active then r.releaseRequested=true end return r end

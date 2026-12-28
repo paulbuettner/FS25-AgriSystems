@@ -2,6 +2,10 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
+## [Spray & Hygiene 1.3.4.0, Farm Biosecurity 1.2.4.0] - 2026-12-28
+### Changed
+- `descVersion` 117 for game version 1.26, as GIANTS TestRunner 0.9.25 requires. Three overlong Lua lines are wrapped.
+
 ## [Spray & Hygiene 1.3.3.0, Farm Biosecurity 1.2.3.0] - 2026-12-28
 ### Fixed
 - All symbols inside the pages were white squares, and default texture coordinates of the game were overwritten: `setImageUVs` writes into a table shared by all bitmaps without own coordinates. Each bitmap now gets its own.

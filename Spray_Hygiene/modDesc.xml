@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<modDesc descVersion="116">
+<modDesc descVersion="117">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>1.3.3.0</version>
+    <version>1.3.4.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -24,7 +24,8 @@ Get into the vehicle, open the in-game menu and select the AgriSystems page. Sta
 Good to know:
 Application rate, consumption and yield stay as in the base game. The values show the state of the machine and do not reduce the spraying result.
 
-Changelog 1.3.3.0:
+Changelog 1.3.4.0:
+- Updated for game version 1.26.
 - Fixed missing menu symbols.
 - The page title is no longer cut off.
 
@@ -55,7 +56,8 @@ Steig in das Fahrzeug, öffne das Spielmenü und wähle die AgriSystems-Seite. D
 Gut zu wissen:
 Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Die Werte zeigen den Zustand des Geräts und verschlechtern das Spritzergebnis nicht.
 
-Changelog 1.3.3.0:
+Changelog 1.3.4.0:
+- An Spielversion 1.26 angepasst.
 - Fehlende Menüsymbole behoben.
 - Der Seitentitel wird nicht mehr abgeschnitten.
 
