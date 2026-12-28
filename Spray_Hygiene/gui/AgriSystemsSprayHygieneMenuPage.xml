@@ -50,10 +50,6 @@
 
             <Text profile="fs25_textDefault" id="txtSettingsStatus" position="0px -330px" size="430px 50px" textMaxNumLines="2"/>
 
-            <Text profile="dialogTitle" text="$l10n_ags_cleaning_title" position="0px -385px"/>
-            <Button profile="buttonActivate" id="btnRinseTank" text="$l10n_ags_cleaning_rinse_tank" onClick="onClickRinseTank" position="0px -430px" size="210px 42px"/>
-            <Button profile="buttonActivate" id="btnFlushLines" text="$l10n_ags_cleaning_flush_lines" onClick="onClickFlushLines" position="225px -430px" size="210px 42px"/>
-            <Button profile="buttonActivate" id="btnCleanFilters" text="$l10n_ags_cleaning_clean_filters" onClick="onClickCleanFilters" position="0px -480px" size="210px 42px"/>
         </GuiElement>
     </GuiElement>
 </GUI>

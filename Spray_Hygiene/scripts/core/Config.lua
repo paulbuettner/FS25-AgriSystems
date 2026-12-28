@@ -27,7 +27,14 @@ Config.DEFAULTS = {
     engineering = {
         conditionLossPerHectare = 0.02,
         wearPerHour = 0.75,
+        blockagePerHour = 4,
         minimumCoverage = 0.5
+    },
+    -- Share of the remaining capacity that fills up per hour of spraying.
+    residue = {
+        tankPerHour = 0.6,
+        linesPerHour = 0.8,
+        filtersPerHour = 1.0
     },
     cleaning = {
         rinseEffectiveness = 0.5,
@@ -89,7 +96,13 @@ function Config.createDefaults()
         engineering = {
             conditionLossPerHectare = defaults.engineering.conditionLossPerHectare,
             wearPerHour = defaults.engineering.wearPerHour,
+            blockagePerHour = defaults.engineering.blockagePerHour,
             minimumCoverage = defaults.engineering.minimumCoverage
+        },
+        residue = {
+            tankPerHour = defaults.residue.tankPerHour,
+            linesPerHour = defaults.residue.linesPerHour,
+            filtersPerHour = defaults.residue.filtersPerHour
         },
         cleaning = {
             rinseEffectiveness = defaults.cleaning.rinseEffectiveness,
@@ -141,7 +154,14 @@ function Config.validate(candidate)
     if type(candidate.engineering) == "table" then
         result.engineering.conditionLossPerHectare = clampNumber(candidate.engineering.conditionLossPerHectare, 0, 10, result.engineering.conditionLossPerHectare)
         result.engineering.wearPerHour = clampNumber(candidate.engineering.wearPerHour, 0, 10, result.engineering.wearPerHour)
+        result.engineering.blockagePerHour = clampNumber(candidate.engineering.blockagePerHour, 0, 100, result.engineering.blockagePerHour)
         result.engineering.minimumCoverage = clampNumber(candidate.engineering.minimumCoverage, 0, 1, result.engineering.minimumCoverage)
+    end
+
+    if type(candidate.residue) == "table" then
+        for key, default in pairs(result.residue) do
+            result.residue[key] = clampNumber(candidate.residue[key], 0, 10, default)
+        end
     end
 
     if type(candidate.cleaning) == "table" then

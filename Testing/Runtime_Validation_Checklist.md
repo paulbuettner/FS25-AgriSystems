@@ -3,7 +3,7 @@
 The repository has source-reviewed engine integration, but it has not been run inside Farming Simulator 25. Do not use a valuable save without a backup.
 
 ## 1. Build the development ZIPs
-1. Pull the latest main branch.
+1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.
 3. Run:
    
@@ -23,16 +23,20 @@ Record the exact Farming Simulator 25 version shown in the game or in the first 
 2. Enable only AgriSystems Spray & Hygiene.
 3. Load the save and check log.txt for errors.
 4. Use a sprayer and spray a small test area.
-5. Save, exit to menu, reload and inspect log.txt again.
-6. Confirm vanilla fill consumption and spray application still behave normally.
+5. Open the AgriSystems page in the game menu: residue and blockage must have grown. Clean once with the footer buttons.
+6. Repair the sprayer in the workshop: condition must return to 100 %.
+7. Save, exit to menu, reload and inspect log.txt again.
+8. Confirm vanilla fill consumption and spray application still behave normally.
 
 ## 4. Test Farm Biosecurity by itself
 1. Back up the test save.
 2. Enable only AgriSystems Farm Biosecurity.
 3. Load a save containing at least one animal husbandry.
 4. Check log.txt for specialization, XML schema, stream or callback errors.
-5. Advance at least one in-game hour.
-6. Save, exit to menu, reload and inspect log.txt again.
+5. Open the biosecurity page in the game menu and check barn and animal groups.
+6. Buy a new animal type: it must appear in quarantine.
+7. Advance a few in-game hours, then clean and disinfect the barn.
+8. Save, exit to menu, reload and inspect log.txt again.
 
 The current logical cohort model aggregates all engine clusters of the same configured animal subtype within one husbandry. It does not yet distinguish same-subtype subgroups inside one pen.
 

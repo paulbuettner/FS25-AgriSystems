@@ -2,7 +2,7 @@
 
 ## Current status
 
-Both independent mods have pure gameplay models, bootstraps, standalone Lua model test suites and runtime-only packaging. Spray & Hygiene has a Sprayer specialization, per-vehicle save/load, savegame-specific host settings, an initial server-to-client snapshot and incremental dirty-state update-stream callbacks. Farm Biosecurity has disease, quarantine, hygiene and score models, a husbandry specialization, subtype cohorts, per-placeable persistence, hourly progression and an initial state snapshot. Engine-facing code remains untested in actual FS25 gameplay. No public release is available.
+Both mods have a complete game loop in source: Spray & Hygiene builds up wear, residues and blockage while spraying and offers cleaning and repair; Farm Biosecurity simulates barn hygiene, disease and quarantine per husbandry and offers actions in its own menu page. Models and engine-facing code are covered by local tests against stubs. Nothing has been confirmed in the game yet. No public release is available.
 
 ## Phase 1 — Research and specifications
 - [x] Project structure, conventions and technical specifications.
@@ -30,25 +30,27 @@ Both independent mods have pure gameplay models, bootstraps, standalone Lua mode
 - [ ] Runtime-load, save/reload and multiplayer log validation.
 - [ ] Connect condition/coverage to measured spraying work.
 - [x] Cleaning actions, costs and UI (source implemented; runtime test pending).
-- [ ] Build up tank, line and filter residues while spraying. Until then there is nothing to clean in the game.
-- [ ] Synchronize host settings to clients.
+- [x] Residues and nozzle blockage from spraying; workshop repair restores condition.
+- [x] Synchronize host settings to clients.
+- [ ] Settings for administrators of dedicated servers.
 - [ ] Wind provider/drift integration.
 - [ ] Mission-level farmland contamination persistence/contact adapter.
 
 ## Phase 4 — Farm Biosecurity
 - [x] Independent modDesc, localization and bootstrap.
 - [x] Disease, contact-exposure, quarantine, hygiene and score models.
-- [x] Bounded server-gated group StateStore and conservative split/merge helpers.
 - [x] PlaceableHusbandryAnimals-only specialization and persistent placeable identity.
 - [x] Subtype-level logical cohorts; no engine cluster IDs persisted.
 - [x] Per-placeable save/load for disease, quarantine, hygiene and elapsed game hours.
 - [x] Server-side hourly disease/quarantine progression hook.
 - [x] Initial server-to-client cohort/hygiene snapshot.
 - [ ] Runtime-load, callback-order, save/reload and stream validation.
-- [ ] Contact/exposure events and quarantine release actions.
-- [ ] Hygiene cleaning/disinfection actions and costs.
-- [ ] Incremental dirty-state replication.
-- [ ] Vehicle/equipment/visitor/barn integration and UI.
+- [x] Transmission inside a barn, quarantine actions, cleaning and disinfection with costs.
+- [x] Incremental dirty-state replication.
+- [x] Menu page.
+- [ ] Effects on native animals (health, productivity).
+- [ ] Arrivals of a subtype that is already in the barn.
+- [ ] Vehicle, equipment and visitor contacts.
 
 ## Phase 5 — Validation and release
 - [x] Execute pure Lua model tests in GitHub Actions.

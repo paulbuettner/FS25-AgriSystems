@@ -2,7 +2,7 @@
 <modDesc descVersion="116">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>1.1.0.0</version>
+    <version>1.2.0.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -10,17 +10,19 @@
     <description>
         <en><![CDATA[AgriSystems Spray & Hygiene adds equipment condition, operating wear and calibration tracking to compatible sprayers. The in-game menu displays sprayer data and host settings.
 
-Changelog 1.1.0.0:
-- Added server-authoritative timed tank, line and filter/nozzle cleaning actions.
-- Added persistent/replicated cleaning progress and bounded residue reduction.
-- Water service and cleaning-agent costs are charged without changing native sprayer fill use.
+Changelog 1.2.0.0:
+- Spraying now builds up residues in tank, lines and filters and slowly blocks nozzles.
+- Cleaning removes residues and nozzle blockage; workshop repairs restore condition and calibration.
+- Cleaning is started with the menu buttons, which show the cost.
+- Fixed cleaning, settings and saving in multiplayer and savegames.
 ]]></en>
         <de><![CDATA[AgriSystems Spritzen & Hygiene ergänzt kompatible Spritzgeräte um Zustands-, Verschleiß- und Kalibrierungsmodelle. Das Spielmenü zeigt Gerätedaten und Host-Einstellungen.
 
-Changelog 1.1.0.0:
-- Serverseitige zeitgesteuerte Tank-, Leitungs- und Filter/Düsen-Reinigungen ergänzt.
-- Reinigungsfortschritt und begrenzter Rückstandsabbau werden gespeichert und repliziert.
-- Wasser-Service- und Reinigungsmittelkosten ändern nicht den nativen Spritztankverbrauch.
+Changelog 1.2.0.0:
+- Beim Spritzen entstehen Rückstände in Tank, Leitungen und Filtern, Düsen verstopfen langsam.
+- Reinigen entfernt Rückstände und Verstopfungen, die Werkstatt stellt Zustand und Kalibrierung wieder her.
+- Gereinigt wird über die Menütasten, die auch die Kosten zeigen.
+- Fehler bei Reinigung, Einstellungen und Speichern im Mehrspieler und im Spielstand behoben.
 ]]></de>
     </description>
     <multiplayer supported="true"/>
@@ -31,6 +33,7 @@ Changelog 1.1.0.0:
         <sourceFile filename="scripts/core/SprayerCondition.lua"/>
         <sourceFile filename="scripts/core/SprayerCleaning.lua"/>
         <sourceFile filename="scripts/events/AgriSystemsCleaningActionEvent.lua"/>
+        <sourceFile filename="scripts/events/AgriSystemsSettingsEvent.lua"/>
         <sourceFile filename="scripts/core/SprayDrift.lua"/>
         <sourceFile filename="scripts/core/FieldContamination.lua"/>
         <sourceFile filename="scripts/core/StateStore.lua"/>

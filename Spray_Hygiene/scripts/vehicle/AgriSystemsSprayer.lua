@@ -6,6 +6,7 @@ local ROOT_KEY = MOD_NAME .. ".agriSystemsSprayer"
 local SPEC_TABLE_NAME = "spec_" .. ROOT_KEY
 local MAX_RESIDUE_ENTRIES = 48
 local MAX_NOZZLE_GROUPS = 32
+local NOZZLE_GROUP = 1 -- the whole boom is modeled as one group
 
 local function safeNumber(value, minimum, maximum, fallback)
     if type(value) ~= "number" or value ~= value
@@ -147,6 +148,24 @@ end
 
 function Spec.registerFunctions(vehicleType)
     SpecializationUtil.registerFunction(vehicleType, "requestAgriSystemsCleaningAction", Spec.requestAgriSystemsCleaningAction)
+    SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsProductClass", Spec.getAgriSystemsProductClass)
+end
+
+-- No effect on vehicle types without the native Wearable specialization.
+function Spec.registerOverwrittenFunctions(vehicleType)
+    SpecializationUtil.registerOverwrittenFunction(vehicleType, "repairVehicle", Spec.repairVehicle)
+end
+
+-- A native workshop repair also restores condition, wear and calibration.
+-- Nozzles and residues still need cleaning.
+function Spec:repairVehicle(superFunc, ...)
+    local result = superFunc(self, ...)
+    local spec = self[SPEC_TABLE_NAME]
+    if self.isServer and spec ~= nil then
+        spec.condition = AgriSystemsSprayHygiene.SprayerCondition.service(spec.condition, 100, 100)
+        markStateDirty(self, spec)
+    end
+    return result
 end
 
 function Spec.registerEventListeners(vehicleType)
@@ -164,7 +183,6 @@ function Spec:onLoad(savegame)
     self[SPEC_TABLE_NAME] = spec
     spec.condition = AgriSystemsSprayHygiene.SprayerCondition.createState()
     spec.cleaning = AgriSystemsSprayHygiene.SprayerCleaning.createState()
-    spec.successfulWorkCycles = 0
     spec.lastWorkUpdateMs = 0
     spec.lastCleaningReplicationMs = 0
     spec.dirtyFlag = type(self.getNextDirtyFlag) == "function" and self:getNextDirtyFlag() or nil
@@ -267,7 +285,10 @@ function Spec:requestAgriSystemsCleaningAction(actionName, connection)
     end
     local farmId = getRequestFarmId(self, connection)
     if farmId == nil then return false end
-    local updated, action = AgriSystemsSprayHygiene.SprayerCleaning.startAction(spec.cleaning, actionName, config, farmId)
+    local updated, action = AgriSystemsSprayHygiene.SprayerCleaning.startAction(
+        spec.cleaning, actionName, config, farmId,
+        AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition)
+    )
     if action == nil then return false end
     local cost = AgriSystemsSprayHygiene.SprayerCleaning.getActionCost(action)
     local mission = g_currentMission
@@ -293,13 +314,29 @@ function Spec:onUpdateTick(dt)
     if config == nil or spec == nil or spec.cleaning == nil or spec.cleaning.activeAction == nil then return end
     -- Parked vehicles go to sleep and would stop receiving ticks mid-cleaning.
     self:raiseActive()
-    local updated = AgriSystemsSprayHygiene.SprayerCleaning.advanceAction(spec.cleaning, dt, config)
+    local updated, finished = AgriSystemsSprayHygiene.SprayerCleaning.advanceAction(spec.cleaning, dt, config)
+    if finished ~= nil and finished.name == "cleanFilters" then
+        spec.condition = AgriSystemsSprayHygiene.SprayerCondition.cleanNozzles(spec.condition, finished.effectiveness)
+    end
     spec.cleaning = updated
     spec.lastCleaningReplicationMs = spec.lastCleaningReplicationMs + safeNumber(dt, 0, 60000, 0)
     if spec.lastCleaningReplicationMs >= 500 or updated.activeAction == nil then
         spec.lastCleaningReplicationMs = 0
         markStateDirty(self, spec)
     end
+end
+
+local function getProductClass(fillType)
+    if fillType == nil or fillType == FillType.UNKNOWN or fillType == FillType.WATER then
+        return nil
+    end
+    return g_fillTypeManager:getFillTypeNameByIndex(fillType)
+end
+
+-- Product currently in the tank, nil when empty. Used by the menu.
+function Spec:getAgriSystemsProductClass()
+    local fillType = self:getFillUnitFillType(self:getSprayerFillUnitIndex())
+    return getProductClass(fillType)
 end
 
 -- Observe the native callback only. Do not modify workAreaParameters or fill usage.
@@ -314,29 +351,30 @@ function Spec:onEndWorkAreaProcessing(dt, hasProcessed)
         return
     end
 
-    spec.successfulWorkCycles = spec.successfulWorkCycles + 1
-    if config.wearEnabled == false then return end
-
-    local elapsedMs = safeNumber(dt, 0, 60000, 0)
-    if elapsedMs <= 0 then return end
-    spec.lastWorkUpdateMs = spec.lastWorkUpdateMs + elapsedMs
+    spec.lastWorkUpdateMs = spec.lastWorkUpdateMs + safeNumber(dt, 0, 60000, 0)
     if spec.lastWorkUpdateMs < 1000 then return end
+    local updateMs = spec.lastWorkUpdateMs
+    spec.lastWorkUpdateMs = 0
 
-    local updateMs = math.min(spec.lastWorkUpdateMs, 10000)
-    spec.lastWorkUpdateMs = spec.lastWorkUpdateMs - updateMs
-    local rate = safeNumber(config.engineering and config.engineering.wearPerHour, 0, 10, 0.75)
-        * safeNumber(config.wearRateMultiplier, 0, 3, 1)
-    local calibrationFactor = config.calibrationEnabled ~= false and 0.5 or 0
-    local updatedCondition = AgriSystemsSprayHygiene.SprayerCondition.applyOperatingTime(
-        spec.condition, updateMs, rate, calibrationFactor
-    )
-
-    if updatedCondition.condition ~= spec.condition.condition
-        or updatedCondition.wear ~= spec.condition.wear
-        or updatedCondition.calibration ~= spec.condition.calibration then
-        spec.condition = updatedCondition
-        markStateDirty(self, spec)
+    local Condition = AgriSystemsSprayHygiene.SprayerCondition
+    local Cleaning = AgriSystemsSprayHygiene.SprayerCleaning
+    if config.wearEnabled ~= false then
+        local rate = safeNumber(config.engineering.wearPerHour, 0, 10, 0.75)
+            * safeNumber(config.wearRateMultiplier, 0, 3, 1)
+        spec.condition = Condition.applyOperatingTime(
+            spec.condition, updateMs, rate, config.calibrationEnabled ~= false and 0.5 or 0
+        )
     end
+
+    local productClass = getProductClass(spraySpec.workAreaParameters.sprayFillType)
+    if config.modules.sprayerCleaning and productClass ~= nil then
+        spec.cleaning = Cleaning.applySpraying(spec.cleaning, productClass, updateMs, config.residue)
+        spec.condition = Condition.applyBlockage(
+            spec.condition, NOZZLE_GROUP, updateMs, config.engineering.blockagePerHour,
+            Cleaning.getCompartmentResidue(spec.cleaning, "filters")
+        )
+    end
+    markStateDirty(self, spec)
 end
 
 -- Initial server-to-client snapshot for newly connected clients.

@@ -10,10 +10,24 @@ bit32 = bit32 or {band = function(a, b) return (a == b) and a or 0 end}
 Logging = {info = noop, warning = noop, xmlWarning = noop,
     error = function(m, ...) error(string.format(m, ...)) end}
 Sprayer, PlaceableHusbandryAnimals = {}, {}
-MoneyType = {VEHICLE_RUNNING_COSTS = 1}
+MoneyType = {VEHICLE_RUNNING_COSTS = 1, NEW_ANIMALS_COST = 2}
+FillType = {UNKNOWN = 1, WATER = 2, HERBICIDE = 3}
+Event = {new = function(mt) return setmetatable({}, mt) end}
+InitEventClass = noop
 MessageType = {}
-InputAction = {}
-TabbedMenuFrameElement = {}
+InputAction = {MENU_BACK = "back", MENU_ACTIVATE = "activate", MENU_EXTRA_1 = "extra1", MENU_EXTRA_2 = "extra2"}
+TabbedMenuFrameElement = {
+    new = function(_, mt) return setmetatable({}, mt) end,
+    setMenuButtonInfo = function(self, info) self.buttons = info end,
+    setMenuButtonInfoDirty = noop, onFrameOpen = noop, update = noop
+}
+local connectionToServer = {getIsServer = function() return true end}
+local connectionToClient = {getIsServer = function() return false end}
+g_i18n = {getText = function(_, key) return key end, formatMoney = function(_, v) return v .. " EUR" end}
+g_fillTypeManager = {
+    getFillTypeNameByIndex = function(_, i) return i == 3 and "HERBICIDE" or nil end,
+    getFillTypeTitleByIndex = function(_, i) return "Title" .. i end
+}
 XMLValueType = setmetatable({}, {__index = function(_, k) return k end})
 SpecializationUtil = {
     hasSpecialization = function(spec, list)
@@ -31,7 +45,10 @@ Utils = {
 function addModEventListener() end
 function Class(members, base)
     members.superClass = function() return base end
-    return {__index = members}
+    return {__index = function(_, k)
+        if members[k] ~= nil then return members[k] end
+        return base ~= nil and base[k] or nil
+    end}
 end
 
 -- FIFO stream which fails on type mismatches between writer and reader.
@@ -92,7 +109,7 @@ g_currentModName = "FS25_AgriSystems_SprayHygiene"
 FSCareerMissionInfo = {saveToXMLFile = noop}
 print = noop
 for _, f in ipairs({"core/Config", "core/SprayerCondition", "core/SprayerCleaning", "core/SprayDrift",
-    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "vehicle/AgriSystemsSprayer",
+    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
     "gui/AgriSystemsSprayHygieneMenuPage"}) do
     dofile("Spray_Hygiene/scripts/" .. f .. ".lua")
 end
@@ -104,7 +121,8 @@ g_currentMission = {
     money = 1000,
     getMoney = function(self) return self.money end,
     addMoney = function(self, v) self.money = self.money + v end,
-    userManager = {getUserByConnection = function(_, c) return c.user end}
+    userManager = {getUserByConnection = function(_, c) return c.user end},
+    getFarmId = function() return 1 end
 }
 g_farmManager = {
     updateFarmStats = noop,
@@ -160,11 +178,33 @@ Spec.onReadStream(client, 0)
 assert(#stream == 0, "sprayer stream not fully consumed")
 assert(clientSpec.cleaning.activeAction.name == "rinseTank")
 
+-- Real spraying fills residues and blockage; the workshop restores the machine.
+mod.CONFIG.wearEnabled = true
+local worker, workerSpec = newSprayer(true)
+worker.spec_sprayer.workAreaParameters = {isActive = true, sprayFillType = FillType.HERBICIDE}
+for _ = 1, 120 do Spec.onEndWorkAreaProcessing(worker, 500, true) end
+assert(workerSpec.cleaning.residues.tank.HERBICIDE > 0, "spraying leaves no residue")
+assert(workerSpec.condition.nozzleBlockage["1"] > 0 and workerSpec.condition.condition < 100)
+worker.spec_sprayer.workAreaParameters.sprayFillType = FillType.WATER
+Spec.onEndWorkAreaProcessing(worker, 1000, true)
+assert(workerSpec.cleaning.residues.tank.WATER == nil, "water counted as residue")
+local repaired = false
+Spec.repairVehicle(worker, function() repaired = true end)
+assert(repaired and workerSpec.condition.condition == 100, "repair not applied")
+
+-- Host settings reach clients unchanged.
+mod.CONFIG.wearRateMultiplier, mod.CONFIG.wearEnabled = 2, false
+AgriSystemsSettingsEvent.new():writeStream(0, connectionToClient)
+mod.CONFIG = mod.Config.createDefaults()
+AgriSystemsSettingsEvent.emptyNew():readStream(0, connectionToServer)
+assert(#stream == 0 and mod.CONFIG.wearRateMultiplier == 2 and mod.CONFIG.wearEnabled == false, "settings not synchronized")
+
 -- Farm Biosecurity -----------------------------------------------------------
 g_currentModName, g_currentModDirectory = "FS25_AgriSystems_FarmBiosecurity", "Farm_Biosecurity/"
-for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "BiosecurityScore", "StateStore"}) do
+for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "BiosecurityScore", "Simulation"}) do
     dofile("Farm_Biosecurity/scripts/core/" .. f .. ".lua")
 end
+dofile("Farm_Biosecurity/scripts/AgriSystemsFarmBiosecurity.lua")
 -- Inside a mod environment the manager prefixes names with the mod name.
 g_placeableSpecializationManager = {
     specs = {},
@@ -177,7 +217,8 @@ g_placeableSpecializationManager = {
 }
 TypeManager = {validateTypes = noop}
 dofile("Farm_Biosecurity/scripts/register.lua")
-dofile("Farm_Biosecurity/scripts/AgriSystemsFarmBiosecurity.lua")
+dofile("Farm_Biosecurity/scripts/events/AgriSystemsBiosecurityActionEvent.lua")
+dofile("Farm_Biosecurity/scripts/gui/AgriSystemsBiosecurityMenuPage.lua")
 local bio, H = AgriSystemsFarmBiosecurity, AgriSystemsHusbandry
 local bioName = g_currentModName .. ".agriSystemsHusbandry"
 local entry = {specializations = {PlaceableHusbandryAnimals}, specializationsByName = {}}
@@ -190,41 +231,94 @@ end
 TypeManager.validateTypes(manager)
 assert(entry.specializationsByName[bioName], "husbandry specialization not injected")
 
-local listeners = {listeners = {}}
-H.registerEventListeners(listeners)
-assert(listeners.listeners.onDelete, "onDelete not registered")
-
-g_currentMission.animalSystem = {getSubTypeByIndex = function(_, i)
-    return ({{name = "COW_HOLSTEIN", typeIndex = 1, subTypeIndex = 1}})[i]
-end}
-local function newBarn(isServer, uniqueId, savegame)
-    local p = {isServer = isServer, getUniqueId = function() return uniqueId end}
-    H.onLoad(p, savegame)
-    H.onFinalizePlacement(p)
-    return p
+local subType = {name = "COW_HOLSTEIN", subTypeIndex = 1, fillTypeIndex = 9}
+g_currentMission.animalSystem = {
+    getSubTypeByIndex = function() return subType end,
+    getSubTypeByName = function(_, name) return name == subType.name and subType or nil end
+}
+local function herd(count)
+    return {{getSubTypeIndex = function() return 1 end, getNumAnimals = function() return count end}}
 end
-bio:loadMap()
-local barn = newBarn(true, "placeable-1")
-H.onHusbandryAnimalsUpdate(barn, {{getSubTypeIndex = function() return 1 end, getNumAnimals = function() return 5 end}})
-H.onHourChanged(barn, 1)
-assert(bio.STATE_STORE:getGroup("placeable-1", "COW_HOLSTEIN") ~= nil, "no cohort created")
+local function newBarn(isServer, savegame)
+    local p = {isServer = isServer, clusters = herd(5), dirty = 0}
+    function p:getNextDirtyFlag() return 1 end
+    function p:raiseDirtyFlags() self.dirty = self.dirty + 1 end
+    function p:getClusters() return self.clusters end
+    function p:getOwnerFarmId() return 1 end
+    function p:getName() return "Barn" end
+    function p:getIsSynchronized() return true end
+    p.requestAgriSystemsBiosecurityAction = H.requestAgriSystemsBiosecurityAction
+    H.onLoad(p, savegame)
+    return p, p.spec_agriSystemsBiosecurity
+end
 
+local barn, barnSpec = newBarn(true)
+H.onHusbandryAnimalsUpdate(barn, barn.clusters)
+assert(barnSpec.state.groups.COW_HOLSTEIN.quarantine.active, "bought animals not in quarantine")
+H.onHourChanged(barn, 1)
+assert(barnSpec.clockHours == 1 and barn.dirty == 2)
+
+-- Farm check, funds and costs are decided on the server.
+g_currentMission.money = 100
+assert(not H.requestAgriSystemsBiosecurityAction(barn, "cleanBarn", nil, nil), "cleaning without funds")
+assert(bio.Simulation.getBarn(barnSpec.state).dirt > 0)
+g_currentMission.money = 1000
+assert(not H.requestAgriSystemsBiosecurityAction(barn, "cleanBarn", nil, connection(8)), "foreign farm accepted")
+assert(H.requestAgriSystemsBiosecurityAction(barn, "cleanBarn", nil, connection(7)))
+assert(g_currentMission.money == 850)
+
+-- Save and reload.
 saved, saveKey = {}, "placeables.placeable(0)"
 H.saveToXMLFile(barn, newXml(saved, true), saveKey .. "." .. bioName)
-H.onWriteStream(barn, 0)
-H.onDelete(barn)
-assert(bio.STATE_STORE:getHusbandryState("placeable-1") == nil, "sold barn stays in the store")
+local loaded, loadedSpec = newBarn(true, {xmlFile = newXml(saved, true), key = saveKey})
+assert(loadedSpec.clockHours == 1 and loadedSpec.state.groups.COW_HOLSTEIN.quarantine.active, "state not restored")
+H.onHusbandryAnimalsUpdate(loaded, loaded.clusters)
+assert(loadedSpec.state.groups.COW_HOLSTEIN.numAnimals == 5)
+loaded.clusters = {}
+H.onHourChanged(loaded, 2)
+assert(loadedSpec.state.groups.COW_HOLSTEIN == nil, "sold cohort stays")
 
-local loaded = newBarn(true, "placeable-1", {xmlFile = newXml(saved, true), key = saveKey})
-assert(loaded.spec_agriSystemsBiosecurity.clockHours == 1, "clock not restored")
-assert(bio.STATE_STORE:getGroup("placeable-1", "COW_HOLSTEIN") ~= nil, "cohort not restored")
+-- Mod added to a running game: existing animals are no arrivals.
+local old, oldSpec = newBarn(true, {xmlFile = newXml({}, true), key = saveKey})
+H.onHusbandryAnimalsUpdate(old, old.clusters)
+assert(oldSpec.state.groups.COW_HOLSTEIN.quarantine == nil, "existing stock put into quarantine")
 
--- Client: bought placeables have no uniqueId there.
-bio:deleteMap()
-g_server = nil
-bio:loadMap()
-H.onReadStream(newBarn(false, nil), 0)
-assert(#stream == 0, "husbandry stream not fully consumed")
-assert(bio.STATE_STORE:getGroup("placeable-1", "COW_HOLSTEIN") ~= nil, "client dropped the snapshot")
+-- Initial and incremental streams.
+local clientBarn, clientBarnSpec = newBarn(false)
+H.onWriteStream(barn, 0, connectionToClient)
+H.onReadStream(clientBarn, 0, connectionToServer)
+assert(#stream == 0 and clientBarnSpec.state.groups.COW_HOLSTEIN.quarantine.active)
+H.onHourChanged(barn, 2)
+H.onWriteUpdateStream(barn, 0, connectionToClient, 1)
+H.onReadUpdateStream(clientBarn, 0, 0, connectionToServer)
+assert(#stream == 0 and clientBarnSpec.clockHours == 2, "update stream mismatch")
+H.onWriteUpdateStream(barn, 0, connectionToClient, 0)
+H.onReadUpdateStream(clientBarn, 0, 0, connectionToServer)
+assert(#stream == 0)
+
+-- Menu page: selection, texts and footer buttons. Every referenced id must exist in the XML.
+local page = AgriSystemsBiosecurityMenuPage.new()
+local gui = assert(io.open("Farm_Biosecurity/gui/AgriSystemsBiosecurityMenuPage.xml")):read("*a")
+for id in string.gmatch(gui, ' id="([^"]+)"') do
+    page[id] = {
+        state = 1,
+        setText = function(self, text) self.text = text end,
+        setTexts = function(self, texts) self.texts = texts end,
+        setState = function(self, state) self.state = state end
+    }
+end
+for handler in string.gmatch(gui, 'onClick="([^"]+)"') do assert(page[handler], "missing handler " .. handler) end
+g_currentMission.placeableSystem = {placeables = {}}
+page:onFrameOpen()
+assert(page.txtHint.text == "agsBio_hint_no_barn" and page.buttons[2].disabled)
+g_currentMission.placeableSystem.placeables = {{}, barn}
+page:refresh()
+assert(page.optHusbandry.texts[1] == "1. Barn" and page.optCohort.texts[1] == "Title9")
+assert(string.find(page.txtCohort1.text, "Title9 (5)", 1, true) and page.txtCohort2.text == "")
+assert(not page.buttons[2].disabled and page.buttons[3].disabled)
+page.buttons[2].callback()
+assert(g_currentMission.money == 700, "menu action did not run")
+page.buttons[4].callback()
+assert(barnSpec.state.groups.COW_HOLSTEIN.quarantine.releaseRequested)
 
 io.write("Engine stub tests: PASS\n")

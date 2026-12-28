@@ -103,17 +103,19 @@ function Cleaning.getCompartmentResidue(state, compartment)
 end
 
 -- An action is only available when idle and when there is something to clean,
--- so nobody pays for a cleaning stage without effect.
-function Cleaning.canStartAction(state, actionName)
+-- so nobody pays for a cleaning stage without effect. Filter cleaning also
+-- clears nozzles, so nozzle blockage (0..100) alone makes it available.
+function Cleaning.canStartAction(state, actionName, blockage)
     local action = ACTIONS[actionName]
     return action ~= nil
         and Cleaning.validateState(state).activeAction == nil
-        and Cleaning.getCompartmentResidue(state, action.compartment) > 0
+        and (Cleaning.getCompartmentResidue(state, action.compartment) > 0
+            or (actionName == "cleanFilters" and clamp(blockage, 0, 100, 0) > 0))
 end
 
-function Cleaning.startAction(state, actionName, config, farmId)
+function Cleaning.startAction(state, actionName, config, farmId, blockage)
     local result = Cleaning.validateState(state)
-    if not Cleaning.canStartAction(result, actionName) then return result, nil end
+    if not Cleaning.canStartAction(result, actionName, blockage) then return result, nil end
     local action = Cleaning.getActionDefinition(actionName, config)
     if action == nil then return result, nil end
     result.activeAction = {
@@ -150,6 +152,33 @@ function Cleaning.addResidue(state, compartment, productClass, amount)
     local previous = result.residues[compartment][productClass] or 0
     result.residues[compartment][productClass] = math.min(1, previous + addition)
     return result
+end
+
+-- Residues approach their maximum the longer the same product is sprayed.
+function Cleaning.applySpraying(state, productClass, elapsedMs, rates)
+    local result = Cleaning.validateState(state)
+    if type(productClass) ~= "string" or productClass == "" or type(rates) ~= "table" then
+        return result
+    end
+    local elapsedHours = clamp(elapsedMs, 0, 3600000, 0) / 3600000
+    for _, compartment in ipairs(COMPARTMENTS) do
+        local previous = result.residues[compartment][productClass] or 0
+        local share = math.min(1, clamp(rates[compartment .. "PerHour"], 0, 10, 0) * elapsedHours)
+        result.residues[compartment][productClass] = previous + (1 - previous) * share
+    end
+    return result
+end
+
+-- Residue of every product except the one currently in the tank.
+function Cleaning.getForeignResidue(state, productClass)
+    local result = Cleaning.validateState(state)
+    local total = 0
+    for _, compartment in ipairs(COMPARTMENTS) do
+        for sourceClass, amount in pairs(result.residues[compartment]) do
+            if sourceClass ~= productClass then total = total + amount end
+        end
+    end
+    return total
 end
 
 function Cleaning.cleanCompartment(state, compartment, effectiveness)

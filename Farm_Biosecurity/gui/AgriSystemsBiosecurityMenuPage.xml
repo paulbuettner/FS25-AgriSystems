@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<GUI name="menuAgriSystemsBiosecurity">
+    <GuiElement profile="fs25_menuContainer">
+        <GuiElement profile="fs25_menuHeaderPanel">
+            <Bitmap profile="fs25_menuHeaderIconBg">
+                <Bitmap profile="fs25_menuHeaderIcon" size="50px 50px"/>
+            </Bitmap>
+            <Text profile="fs25_menuHeaderTitle" text="$l10n_agsBio_modName" size="650px 32px"/>
+        </GuiElement>
+
+        <GuiElement profile="fs25_statisticsHeaderBox" position="0px -90px" size="390px 500px">
+            <Text profile="dialogTitle" text="$l10n_agsBio_barn" position="0px -24px"/>
+            <MultiTextOption profile="fs25_multiTextOption" id="optHusbandry" onClick="onClickHusbandry" position="0px -70px" size="370px 48px"/>
+            <Text profile="fs25_textDefault" text="$l10n_agsBio_score" position="0px -142px" size="215px 30px"/>
+            <Text profile="fs25_textDefault" id="txtScore" position="225px -142px" size="145px 30px"/>
+            <Text profile="fs25_textDefault" text="$l10n_agsBio_dirt" position="0px -188px" size="215px 30px"/>
+            <Text profile="fs25_textDefault" id="txtDirt" position="225px -188px" size="145px 30px"/>
+            <Text profile="fs25_textDefault" text="$l10n_agsBio_contamination" position="0px -234px" size="215px 30px"/>
+            <Text profile="fs25_textDefault" id="txtContamination" position="225px -234px" size="145px 30px"/>
+            <Text profile="fs25_textDefault" id="txtHint" position="0px -290px" size="370px 120px" textMaxNumLines="4"/>
+        </GuiElement>
+
+        <GuiElement profile="fs25_statisticsHeaderBox" position="415px -90px" size="600px 500px">
+            <Text profile="dialogTitle" text="$l10n_agsBio_cohorts" position="0px -24px"/>
+            <MultiTextOption profile="fs25_multiTextOption" id="optCohort" onClick="onClickCohort" position="0px -70px" size="370px 48px"/>
+            <Text profile="fs25_textDefault" id="txtCohort1" position="0px -126px" size="580px 40px" textMaxNumLines="2"/>
+            <Text profile="fs25_textDefault" id="txtCohort2" position="0px -168px" size="580px 40px" textMaxNumLines="2"/>
+            <Text profile="fs25_textDefault" id="txtCohort3" position="0px -210px" size="580px 40px" textMaxNumLines="2"/>
+            <Text profile="fs25_textDefault" id="txtCohort4" position="0px -252px" size="580px 40px" textMaxNumLines="2"/>
+            <Text profile="fs25_textDefault" id="txtCohort5" position="0px -294px" size="580px 40px" textMaxNumLines="2"/>
+            <Text profile="fs25_textDefault" id="txtCohort6" position="0px -336px" size="580px 40px" textMaxNumLines="2"/>
+            <Text profile="fs25_textDefault" id="txtCohort7" position="0px -378px" size="580px 40px" textMaxNumLines="2"/>
+            <Text profile="fs25_textDefault" id="txtCohort8" position="0px -420px" size="580px 40px" textMaxNumLines="2"/>
+        </GuiElement>
+    </GuiElement>
+</GUI>

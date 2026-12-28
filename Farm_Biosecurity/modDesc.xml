@@ -2,20 +2,24 @@
 <modDesc descVersion="116">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>1.0.0.0</version>
+ <version>1.1.0.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
-  <en><![CDATA[AgriSystems Farm Biosecurity provides modular disease, quarantine, hygiene and biosecurity scoring foundations for realistic farm operations. Gameplay integrations remain in development.
+  <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and barn hygiene to your animal barns. Germs spread between animal groups and through dirty barns. A menu page shows the state of every barn and lets you clean, disinfect and manage quarantine. The animals of the base game are not changed.
 
-Changelog 1.0.0.0:
-- Updated the mod descriptor and icon to current FS25 TestRunner requirements.
-- Established the first versioned development release for the modular biosecurity foundation.
+Changelog 1.1.0.0:
+- New menu page with barn state, animal groups and biosecurity score.
+- Barns get dirty; animals can catch and pass on diseases.
+- New actions: clean, disinfect, start quarantine and request release.
+- Fixed saving and multiplayer synchronization.
 ]]></en>
-  <de><![CDATA[AgriSystems Farm Biosecurity stellt modulare Grundlagen für Krankheitsmodelle, Quarantäne, Hygiene und Biosicherheitsbewertung für realistische Betriebsabläufe bereit. Die Gameplay-Integration befindet sich weiterhin in Entwicklung.
+  <de><![CDATA[AgriSystems Hof-Biosicherheit ergänzt deine Tierställe um Krankheiten, Quarantäne und Stallhygiene. Keime verbreiten sich zwischen Tiergruppen und über schmutzige Ställe. Eine Menüseite zeigt den Zustand jedes Stalls; dort reinigst und desinfizierst du und verwaltest die Quarantäne. Die Tiere des Grundspiels werden nicht verändert.
 
-Changelog 1.0.0.0:
-- Mod-Deskriptor und Icon an die aktuellen FS25-TestRunner-Vorgaben angepasst.
-- Erste versionierte Entwicklungsausgabe der modularen Biosicherheitsgrundlage.
+Changelog 1.1.0.0:
+- Neue Menüseite mit Stallzustand, Tiergruppen und Biosicherheitswert.
+- Ställe verschmutzen, Tiere können sich anstecken und Krankheiten weitergeben.
+- Neue Aktionen: Reinigen, Desinfizieren, Quarantäne starten und Freigabe anfordern.
+- Fehler beim Speichern und bei der Mehrspieler-Synchronisation behoben.
 ]]></de>
  </description>
  <multiplayer supported="true"/>
@@ -26,8 +30,11 @@ Changelog 1.0.0.0:
   <sourceFile filename="scripts/core/Quarantine.lua"/>
   <sourceFile filename="scripts/core/Hygiene.lua"/>
   <sourceFile filename="scripts/core/BiosecurityScore.lua"/>
-  <sourceFile filename="scripts/core/StateStore.lua"/>
-  <sourceFile filename="scripts/register.lua"/>
+  <sourceFile filename="scripts/core/Simulation.lua"/>
   <sourceFile filename="scripts/AgriSystemsFarmBiosecurity.lua"/>
+  <sourceFile filename="scripts/register.lua"/>
+  <sourceFile filename="scripts/events/AgriSystemsBiosecurityActionEvent.lua"/>
+  <sourceFile filename="scripts/gui/AgriSystemsBiosecurityMenuPage.lua"/>
+  <sourceFile filename="scripts/gui/AgriSystemsBiosecurityGui.lua"/>
  </extraSourceFiles>
 </modDesc>

@@ -6,15 +6,14 @@ dofile("Farm_Biosecurity/scripts/core/DiseaseModel.lua")
 dofile("Farm_Biosecurity/scripts/core/Quarantine.lua")
 dofile("Farm_Biosecurity/scripts/core/Hygiene.lua")
 dofile("Farm_Biosecurity/scripts/core/BiosecurityScore.lua")
-dofile("Farm_Biosecurity/scripts/core/StateStore.lua")
+dofile("Farm_Biosecurity/scripts/core/Simulation.lua")
 
 local root=AgriSystemsFarmBiosecurity
 local function near(a,b) assert(math.abs(a-b)<0.0001,string.format("expected %.4f, got %.4f",b,a)) end
 
-local config=root.Config.validate({scoreWeights={quarantine=2,disease=1,barnHygiene=1,equipmentHygiene=0,visitorControl=0}})
-local weightTotal=0
-for _,v in pairs(config.scoreWeights) do weightTotal=weightTotal+v end
-near(weightTotal,1)
+local config=root.Config.validate({disease={baseRate=5,arrivalRisk="x"}})
+near(config.disease.baseRate,1)
+near(config.disease.arrivalRisk,0.1)
 
 local risk,accepted=root.DiseaseModel.evaluateExposure(1,1,1,1,1,0.5,0.25)
 near(risk,0.5)
@@ -50,21 +49,71 @@ hygiene,completed=root.Hygiene.completeDisinfection(hygiene,"barn-door",10.25,1)
 assert(completed)
 near(root.Hygiene.getSurface(hygiene,"barn-door",1).contamination,0.2)
 
-local score=root.BiosecurityScore.calculate({quarantine=1,disease=1,barnHygiene=1,equipmentHygiene=1,visitorControl=1},config.scoreWeights)
-assert(score==100)
+disease=root.DiseaseModel.advance(disease,700,720)
+assert(disease.status=="recovered")
+assert(root.DiseaseModel.advance(disease,20,720).status=="susceptible")
 
-local store=root.StateStore.new(true,10)
-local group=root.DiseaseModel.createGroupState("group-A")
-group=root.DiseaseModel.applyExposure(group,"respiratory",0.4)
-assert(store:setGroup("husbandry-A","group-A",group,quarantine))
-assert(store:splitGroup("husbandry-A","group-A",{"group-B","group-C"}))
-assert(store:getGroup("husbandry-A","group-B").disease.status=="incubating")
-assert(store:mergeGroups("husbandry-A",{"group-B","group-C"},"group-D"))
-assert(store:getGroup("husbandry-A","group-D").disease.status=="incubating")
-assert(store:bindCluster(42,"group-D"))
-assert(store:getGroupIdForCluster(42)=="group-D")
-store:clearClusterBindings()
-assert(store:getGroupIdForCluster(42)==nil)
-assert(root.StateStore.new(false,10):ensureHusbandry("client-write")==false)
+local weights=config.scoreWeights
+assert(root.BiosecurityScore.calculate({quarantine=1,disease=1,barnHygiene=1},weights)==100)
+assert(root.BiosecurityScore.calculate({barnHygiene=1},weights)==100,"unmeasured components must not count")
+
+-- Simulation
+local Sim=root.Simulation
+config=root.Config.createDefaults()
+local function never() return 0.999 end
+local function always() return 0 end
+
+local adopted=Sim.addCohorts(Sim.createState(),{COW=10},0,config,always,true)
+assert(adopted.groups.COW.quarantine==nil and adopted.groups.COW.disease.status=="susceptible")
+local state,changed=Sim.addCohorts(adopted,{COW=10,PIG=5},0,config,always,false)
+assert(changed and state.groups.PIG.quarantine.active and state.groups.PIG.disease.status=="incubating")
+assert(adopted.groups.PIG==nil,"input state was modified")
+state,changed=Sim.addCohorts(state,{COW=10,PIG=5},0,config,always,false)
+assert(not changed)
+
+-- A healthy barn stays healthy whatever the dice say.
+local healthy=adopted
+for hour=1,200 do healthy=Sim.advanceHour(healthy,hour,config,always) end
+assert(healthy.groups.COW.disease.status=="susceptible","spontaneous infection")
+assert(Sim.getBarn(healthy).dirt>0.5)
+
+-- Infection passes from the sick cohort to the healthy one, not without luck.
+for hour=1,30 do state=Sim.advanceHour(state,hour,config,never) end
+assert(state.groups.PIG.disease.status=="infectious" and Sim.getBarn(state).contamination>0)
+assert(state.groups.COW.disease.status=="susceptible")
+assert(Sim.advanceHour(state,31,config,always).groups.COW.disease.status=="incubating")
+
+-- Quarantine ends only on request, after its time and once the cohort is healthy.
+state=Sim.runAction(state,"requestRelease","PIG",31,config)
+local releasedAt
+for hour=31,400 do
+    if hour%24==0 then state=Sim.runAction(state,"cleanBarn",nil,hour,config) end
+    state=Sim.advanceHour(state,hour,config,never)
+    if state.groups.PIG.quarantine==nil and releasedAt==nil then
+        releasedAt=hour
+        assert(state.groups.PIG.disease.status=="recovered","sick cohort released")
+    end
+end
+assert(releasedAt~=nil and releasedAt>48,"quarantine never released")
+local _,done=Sim.runAction(state,"startQuarantine","PIG",400,config)
+assert(done)
+_,done=Sim.runAction(state,"startQuarantine","SHEEP",400,config)
+assert(not done)
+_,done=Sim.runAction(state,"unknown","PIG",400,config)
+assert(not done)
+
+-- Disinfection needs a clean barn and one hour.
+state=Sim.createState()
+state.hygiene=root.Hygiene.setLoad(state.hygiene,"barn",0.5,0.8)
+state,done=Sim.runAction(state,"disinfectBarn",nil,10,config)
+assert(not done)
+state=Sim.runAction(state,"cleanBarn",nil,10,config)
+state,done=Sim.runAction(state,"disinfectBarn",nil,10,config)
+assert(done and not Sim.canRunAction(state,"disinfectBarn",nil,config))
+state=Sim.advanceHour(state,11,config,never)
+assert(Sim.getBarn(state).contamination<0.13)
+
+state=Sim.removeEmptyCohorts(adopted,{})
+assert(next(state.groups)==nil)
 
 print("Farm Biosecurity model tests: PASS")

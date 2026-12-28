@@ -48,7 +48,7 @@ function Condition.validateState(candidate)
     return state
 end
 
--- Called by a future server-side observer after successful native spraying.
+-- Called by the server-side observer after successful native spraying.
 -- This model never reads or changes native fill levels or spray usage.
 function Condition.applyOperatingTime(state, elapsedMs, wearPerHour, calibrationFactor)
     local result = Condition.validateState(state)
@@ -84,14 +84,33 @@ function Condition.setNozzleBlockage(state, groupId, blockage)
     return result
 end
 
-function Condition.cleanNozzleGroup(state, groupId)
+-- effectiveness is the removed share of the blockage (0..1), applied to all groups.
+function Condition.cleanNozzles(state, effectiveness)
     local result = Condition.validateState(state)
-    if groupId == nil then
-        return result
+    local factor = 1 - clamp(effectiveness, 0, 1, 0)
+    for groupId, blockage in pairs(result.nozzleBlockage) do
+        local remaining = blockage * factor
+        result.nozzleBlockage[groupId] = remaining < 0.1 and 0 or remaining
     end
-
-    result.nozzleBlockage[tostring(groupId)] = 0
     return result
+end
+
+-- filterResidue (0..1) speeds up blockage: dirty filters let particles pass.
+function Condition.applyBlockage(state, groupId, elapsedMs, blockagePerHour, filterResidue)
+    local elapsedHours = clamp(elapsedMs, 0, 3600000, 0) / 3600000
+    local growth = clamp(blockagePerHour, 0, 100, 0) * elapsedHours * (1 + clamp(filterResidue, 0, 1, 0))
+    local previous = Condition.validateState(state).nozzleBlockage[tostring(groupId)] or 0
+    return Condition.setNozzleBlockage(state, groupId, previous + growth)
+end
+
+-- Returns nil while no nozzle data exists.
+function Condition.getAverageBlockage(state)
+    local total, count = 0, 0
+    for _, blockage in pairs(Condition.validateState(state).nozzleBlockage) do
+        total = total + blockage
+        count = count + 1
+    end
+    return count > 0 and total / count or nil
 end
 
 function Condition.service(state, restoredCondition, restoredCalibration)
@@ -107,15 +126,7 @@ function Condition.getCoverageFactor(state, minimumCoverage)
     local minimum = clamp(minimumCoverage, 0, 1, 0.5)
     local conditionFactor = 0.65 + 0.35 * (result.condition / 100)
     local calibrationFactor = 0.8 + 0.2 * (result.calibration / 100)
-    local totalBlockage = 0
-    local groupCount = 0
-
-    for _, blockage in pairs(result.nozzleBlockage) do
-        totalBlockage = totalBlockage + blockage
-        groupCount = groupCount + 1
-    end
-
-    local averageBlockage = groupCount > 0 and totalBlockage / groupCount or 0
+    local averageBlockage = Condition.getAverageBlockage(result) or 0
     local blockageFactor = 1 - (averageBlockage / 100) * 0.5
     local rawFactor = conditionFactor * calibrationFactor * blockageFactor
 

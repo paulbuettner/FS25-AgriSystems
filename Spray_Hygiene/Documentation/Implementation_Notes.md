@@ -1,5 +1,13 @@
 # Spray & Hygiene — Implementation Notes
 
+## Version 1.2.0.0
+- Spraying adds residue of the sprayed fill type to tank, lines and filters. Water adds none. Rates are in `scripts/core/Config.lua`.
+- Nozzle blockage grows while spraying, faster with dirty filters. Filter cleaning also clears nozzles.
+- `repairVehicle` is extended: a workshop repair restores condition, wear and calibration.
+- Host settings are sent to clients through `AgriSystemsSettingsEvent`.
+- Cleaning is started with the native footer buttons of the menu page.
+- The menu warns when residue of another product is in the sprayer. This has no effect on the field.
+
 ## Development build 1.1.0.0
 
 The current development foundation includes:
@@ -49,7 +57,6 @@ Reference: https://gdn.giants-software.com/documentation_scripting_fs25.php?cate
 - Registration hook, callback order, save/reload and network behavior need validation against the installed game patch and other mods.
 - Wear currently uses successful operating time, not measured hectares or nozzle-specific flow.
 - Cleaning actions have not been run in an actual FS25 singleplayer or multiplayer session; event dispatch, owner lookup, money bookkeeping, save/reload, late join and GUI interaction remain runtime gates.
-- Residue accumulation from real product switching/spraying is not connected yet; actions currently clean persisted/model residue only.
 - Drift and field contamination are not connected to engine callbacks.
 - Farmland contamination is not yet persisted to a mission-level savegame file.
 - Native spray application, fill consumption and work-area parameters remain untouched.
@@ -60,4 +67,4 @@ Never override Sprayer or ExtendedSprayer processing, deduct fill, or mutate wor
 
 ## Next implementation gate
 
-Run SP and a two-client dedicated-server test: verify action buttons, unauthorized request rejection, funds/cost booking, active-action save/reload, late join, completion residue reduction, and unchanged native fill/work-area behaviour. After that, continue with verified residue accumulation and mission-level farmland contamination persistence.
+Run SP and a two-client dedicated-server test: verify action buttons, unauthorized request rejection, funds/cost booking, active-action save/reload, late join, completion residue reduction, and unchanged native fill/work-area behaviour. After that, continue with mission-level farmland contamination persistence.

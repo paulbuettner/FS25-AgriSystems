@@ -1,16 +1,30 @@
 # Changelog
 
-## [Spray & Hygiene 1.1.0.0] - 2026-11-29
+Nothing below has been confirmed in the game yet.
 
-- Added three server-authoritative, timed sprayer-cleaning stages: tank rinse, line flush and filter/nozzle cleaning.
-- Persisted and replicated bounded action progress and completed residue reduction through the existing vehicle dirty-state path.
-- Charged configured water-service and cleaning-agent costs without changing vanilla sprayer fill levels or work-area parameters.
-- Added model coverage for action progression, costs and rejection of concurrent cleaning actions.
+## [Farm Biosecurity 1.1.0.0] - 2026-12-28
+### Added
+- Hourly simulation per barn: dirt, germ load, transmission between cohorts, immunity and quarantine rules.
+- Actions with server-side checks and costs: clean, disinfect, start quarantine, request release.
+- Menu page with barn selection, cohorts, hygiene and biosecurity score.
+- Incremental synchronization to clients.
+### Changed
+- The state lives in the husbandry instead of a global store. Split and merge helpers without a caller are gone.
+### Fixed
+- The husbandry specialization is registered, saved and loaded under its effective name.
+- Cohorts are identified by the engine's subtype name; the previous fields are not part of the documented subtype data.
+- Clients receive the state of bought husbandries, and sold husbandries leave no state behind.
+- German and English texts use the format required for external localization files.
 
-## [Unreleased]
-- Continue FS25 runtime integration and validation.
-
-### Fixed (Spray & Hygiene)
+## [Spray & Hygiene 1.2.0.0] - 2026-12-28
+### Added
+- Spraying builds up residues in tank, lines and filters and slowly blocks nozzles.
+- Workshop repair restores condition, wear and calibration; filter cleaning clears nozzles.
+- Host settings are synchronized to clients.
+- Warning when residue of another product is in the sprayer.
+### Changed
+- Cleaning is started with the footer buttons of the menu, which show the cost.
+### Fixed
 - Cleaning requests from multiplayer clients resolve the farm through the farm manager.
 - Cleaning continues on parked vehicles, which would otherwise stop receiving ticks.
 - Cleaning stages without residue are no longer charged; their buttons are disabled.
@@ -18,14 +32,16 @@
 - Host settings use schema-free XML accessors and no longer rely on an undocumented callback to load.
 - The menu no longer repeats a diagnostic log line every second and no longer passes a stray font size.
 
-### Fixed (Farm Biosecurity)
-- The husbandry specialization is registered, saved and loaded under its effective name.
-- Cohorts are identified by the engine's subtype name; the previous fields are not part of the documented subtype data.
-- Clients receive the state of bought husbandries, and sold husbandries are removed from the store.
-- German and English texts use the format required for external localization files.
+## Project - 2026-12-28
+- Development happens on the branch `dev`; CI also runs there.
+- Engine stub tests, localization checks in the build, `CLAUDE.md` and project skills, including `ponytail` (MIT, github.com/DietrichGebert/ponytail).
 
-### Added
-- Engine stub tests, localization checks in the build, `CLAUDE.md` and project skills.
+## [Spray & Hygiene 1.1.0.0] - 2026-11-29
+
+- Added three server-authoritative, timed sprayer-cleaning stages: tank rinse, line flush and filter/nozzle cleaning.
+- Persisted and replicated bounded action progress and completed residue reduction through the existing vehicle dirty-state path.
+- Charged configured water-service and cleaning-agent costs without changing vanilla sprayer fill levels or work-area parameters.
+- Added model coverage for action progression, costs and rejection of concurrent cleaning actions.
 
 ## [Spray & Hygiene 1.0.1.0] - 2026-11-08
 ### Added

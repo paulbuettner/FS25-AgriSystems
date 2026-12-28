@@ -1,5 +1,7 @@
 # AgriSystems Farm Biosecurity — Technical Specification
 
+> Long-term design. What version 1.1.0.0 really does is in `Implementation_Notes.md`.
+
 Status: implementation-ready design; runtime gates explicitly retained. Target: FS25 PC/Mac, single-player and dedicated-server multiplayer. Independent package: `FS25_AgriSystems_FarmBiosecurity.zip`.
 
 ## 1. Scope and boundaries

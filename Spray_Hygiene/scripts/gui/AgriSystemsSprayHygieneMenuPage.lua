@@ -7,11 +7,13 @@ Page.SPRAYER_SPEC_TABLE = "spec_" .. (g_currentModName or "FS25_AgriSystems_Spra
 Page._diagnosedVehicles = setmetatable({}, {__mode = "k"})
 local Page_mt = Class(Page, TabbedMenuFrameElement)
 
+-- Footer buttons, handled natively for mouse, keyboard and gamepad.
 local CLEANING_BUTTONS = {
-    btnRinseTank = "rinseTank",
-    btnFlushLines = "flushLines",
-    btnCleanFilters = "cleanFilters"
+    {input = "MENU_ACTIVATE", action = "rinseTank", text = "ags_cleaning_rinse_tank"},
+    {input = "MENU_EXTRA_1", action = "flushLines", text = "ags_cleaning_flush_lines"},
+    {input = "MENU_EXTRA_2", action = "cleanFilters", text = "ags_cleaning_clean_filters"}
 }
+local FOREIGN_RESIDUE_WARNING = 0.05
 local WEAR_RATE_VALUES = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
 
 function Page.new()
@@ -76,6 +78,7 @@ function Page:changeSetting(key, element)
     if element ~= nil then
         c[key] = element.state == BinaryOptionElement.STATE_RIGHT
     end
+    AgriSystemsSettingsEvent.synchronize()
     self:refreshSettings()
     if self.txtSettingsStatus ~= nil then self.txtSettingsStatus:setText(g_i18n:getText("ags_settings_saved_on_save")) end
 end
@@ -101,6 +104,7 @@ function Page:onClickWearRate()
     local c = getConfig()
     if c == nil or self.optWearRate == nil then return end
     c.wearRateMultiplier = WEAR_RATE_VALUES[self.optWearRate.state] or 1.0
+    AgriSystemsSettingsEvent.synchronize()
     if self.txtSettingsStatus ~= nil then self.txtSettingsStatus:setText(g_i18n:getText("ags_settings_saved_on_save")) end
 end
 
@@ -110,28 +114,28 @@ function Page:requestCleaningAction(actionName)
     AgriSystemsCleaningActionEvent.sendEvent(vehicle, actionName)
 end
 
+-- The menu rebuilds its footer when marked dirty, so only do that on a change.
 function Page:refreshCleaningButtons(spec)
-    local cleaningModel = AgriSystemsSprayHygiene ~= nil and AgriSystemsSprayHygiene.SprayerCleaning or nil
-    for elementId, actionName in pairs(CLEANING_BUTTONS) do
-        local button = self[elementId]
-        if button ~= nil then
-            local available = spec ~= nil and cleaningModel ~= nil
-                and cleaningModel.canStartAction(spec.cleaning, actionName)
-            button:setDisabled(not available)
-        end
+    local model, config = AgriSystemsSprayHygiene.SprayerCleaning, getConfig()
+    local blockage = spec ~= nil and AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or nil
+    local buttons, signature = {self.btnBack}, ""
+    for _, entry in ipairs(CLEANING_BUTTONS) do
+        local available = spec ~= nil and config ~= nil and config.enabled ~= false
+            and model.canStartAction(spec.cleaning, entry.action, blockage)
+        local cost = model.getActionCost(model.getActionDefinition(entry.action, config))
+        table.insert(buttons, {
+            inputAction = InputAction[entry.input],
+            text = string.format("%s (%s)", g_i18n:getText(entry.text), g_i18n:formatMoney(cost, 0, true, true)),
+            disabled = not available,
+            callback = function() self:requestCleaningAction(entry.action) end
+        })
+        signature = signature .. tostring(available)
     end
-end
-
-function Page:onClickRinseTank()
-    self:requestCleaningAction("rinseTank")
-end
-
-function Page:onClickFlushLines()
-    self:requestCleaningAction("flushLines")
-end
-
-function Page:onClickCleanFilters()
-    self:requestCleaningAction("cleanFilters")
+    if signature ~= self._buttonSignature then
+        self._buttonSignature = signature
+        self:setMenuButtonInfo(buttons)
+        self:setMenuButtonInfoDirty()
+    end
 end
 
 local function formatPercent(value)
@@ -214,6 +218,9 @@ end
 function Page:onFrameOpen()
     Page:superClass().onFrameOpen(self)
     self._refreshTimer = 0
+    if g_server == nil then
+        AgriSystemsSettingsEvent.synchronize()
+    end
     self:refresh()
 end
 
@@ -303,15 +310,9 @@ function Page:refresh()
     if self.txtCondition ~= nil then self.txtCondition:setText(formatPercent(condition.condition)) end
     if self.txtWear ~= nil then self.txtWear:setText(formatPercent(condition.wear)) end
     if self.txtCalibration ~= nil then self.txtCalibration:setText(formatPercent(condition.calibration)) end
-    local blockageTotal, blockageCount = 0, 0
-    for _, blockage in pairs(condition.nozzleBlockage or {}) do
-        if type(blockage) == "number" then
-            blockageTotal = blockageTotal + blockage
-            blockageCount = blockageCount + 1
-        end
-    end
     if self.txtBlockage ~= nil then
-        self.txtBlockage:setText(blockageCount > 0 and formatPercent(blockageTotal / blockageCount) or g_i18n:getText("ags_menu_no_nozzle_data"))
+        local blockage = AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(condition)
+        self.txtBlockage:setText(blockage ~= nil and formatPercent(blockage) or g_i18n:getText("ags_menu_no_nozzle_data"))
     end
     local residueTotal = 0
     if AgriSystemsSprayHygiene ~= nil and AgriSystemsSprayHygiene.SprayerCleaning ~= nil then
@@ -323,6 +324,9 @@ function Page:refresh()
         local seconds = math.ceil((active.remainingMs or 0) / 1000)
         self.txtStatus:setText(string.format(g_i18n:getText("ags_cleaning_in_progress"), seconds))
     elseif self.txtStatus ~= nil then
-        self.txtStatus:setText(g_i18n:getText("ags_menu_status_live_wear"))
+        local product = vehicle:getAgriSystemsProductClass()
+        local mixed = product ~= nil
+            and AgriSystemsSprayHygiene.SprayerCleaning.getForeignResidue(cleaning, product) >= FOREIGN_RESIDUE_WARNING
+        self.txtStatus:setText(g_i18n:getText(mixed and "ags_menu_status_foreign_residue" or "ags_menu_status_live_wear"))
     end
 end

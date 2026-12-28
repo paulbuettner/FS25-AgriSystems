@@ -1,339 +1,305 @@
+-- Biosecurity state of one husbandry. The server simulates once per in-game hour,
+-- clients receive snapshots. Native animals are only counted, never changed.
 AgriSystemsHusbandry = {}
-local Spec=AgriSystemsHusbandry
+
+local Spec = AgriSystemsHusbandry
+local Mod = AgriSystemsFarmBiosecurity
+local Simulation = Mod.Simulation
+local SPEC_TABLE_NAME = "spec_agriSystemsBiosecurity"
+local MAX_CLOCK_HOURS = 100000000
+local COST_TYPE = MoneyType.ANIMAL_UPKEEP or MoneyType.NEW_ANIMALS_COST
+Spec.SPEC_TABLE_NAME = SPEC_TABLE_NAME
+
 -- Savegame node name. Must equal the registered specialization name, which the
 -- engine prefixes with the mod name; register.lua stores the resolved key.
 local function getRootKey()
- return AgriSystemsFarmBiosecurity.HUSBANDRY_SPEC_NAME or "agriSystemsHusbandry"
-end
-local MAX_GROUPS=512
-local MAX_SURFACES=128
-
-local function getStore()
- local mod=AgriSystemsFarmBiosecurity
- if mod.STATE_STORE==nil and mod.StateStore~=nil then
-  local config=mod.CONFIG or mod.Config.validate(nil)
-  mod.STATE_STORE=mod.StateStore.new(g_server~=nil,config.disease.maximumGroups)
- end
- return mod.STATE_STORE
+    return Mod.HUSBANDRY_SPEC_NAME or "agriSystemsHusbandry"
 end
 
 function Spec.prerequisitesPresent(specializations)
- return SpecializationUtil.hasSpecialization(PlaceableHusbandryAnimals,specializations)
+    return SpecializationUtil.hasSpecialization(PlaceableHusbandryAnimals, specializations)
 end
 
-function Spec.registerSavegameXMLPaths(schema,basePath)
- local base=basePath
- schema:setXMLSpecializationType("AgriSystemsHusbandry")
- schema:register(XMLValueType.INT,base.."#schemaVersion","AgriSystems Biosecurity schema")
- schema:register(XMLValueType.FLOAT,base.."#clockHours","Elapsed in-game hours for Biosecurity state")
- schema:register(XMLValueType.STRING,base..".group(?)#id","Mod-owned animal cohort ID")
- schema:register(XMLValueType.STRING,base..".group(?)#status","Disease progression state")
- schema:register(XMLValueType.STRING,base..".group(?)#diseaseId","Disease profile ID")
- schema:register(XMLValueType.FLOAT,base..".group(?)#elapsedHours","Disease progression hours")
- schema:register(XMLValueType.FLOAT,base..".group(?)#exposureLoad","Accumulated exposure load")
- schema:register(XMLValueType.FLOAT,base..".group(?)#severity","Disease severity")
- schema:register(XMLValueType.BOOL,base..".group(?)#quarantineActive","Quarantine active")
- schema:register(XMLValueType.FLOAT,base..".group(?)#quarantineStart","Quarantine start time")
- schema:register(XMLValueType.FLOAT,base..".group(?)#quarantineDuration","Quarantine duration")
- schema:register(XMLValueType.BOOL,base..".group(?)#hygieneCompliant","Quarantine hygiene compliance")
- schema:register(XMLValueType.BOOL,base..".group(?)#releaseRequested","Quarantine release requested")
- schema:register(XMLValueType.STRING,base..".surface(?)#id","Hygiene surface ID")
- schema:register(XMLValueType.FLOAT,base..".surface(?)#dirt","Surface dirt load")
- schema:register(XMLValueType.FLOAT,base..".surface(?)#contamination","Surface contamination")
- schema:register(XMLValueType.FLOAT,base..".surface(?)#disinfectantUntil","Disinfection contact-time end")
- schema:register(XMLValueType.FLOAT,base..".surface(?)#pendingEffectiveness","Pending disinfection effectiveness")
- schema:setXMLSpecializationType()
+function Spec.registerSavegameXMLPaths(schema, basePath)
+    local group, surface = basePath .. ".group(?)", basePath .. ".surface(?)"
+    schema:setXMLSpecializationType("AgriSystemsHusbandry")
+    schema:register(XMLValueType.INT, basePath .. "#schemaVersion", "AgriSystems Biosecurity schema")
+    schema:register(XMLValueType.FLOAT, basePath .. "#clockHours", "Elapsed in-game hours")
+    schema:register(XMLValueType.STRING, group .. "#id", "Animal cohort, equal to the subtype name")
+    schema:register(XMLValueType.STRING, group .. "#status", "Disease progression state")
+    schema:register(XMLValueType.STRING, group .. "#diseaseId", "Disease profile ID")
+    schema:register(XMLValueType.FLOAT, group .. "#elapsedHours", "Disease progression hours")
+    schema:register(XMLValueType.FLOAT, group .. "#exposureLoad", "Exposure load")
+    schema:register(XMLValueType.FLOAT, group .. "#severity", "Disease severity")
+    schema:register(XMLValueType.BOOL, group .. "#quarantineActive", "Quarantine active")
+    schema:register(XMLValueType.FLOAT, group .. "#quarantineStart", "Quarantine start time")
+    schema:register(XMLValueType.FLOAT, group .. "#quarantineDuration", "Quarantine duration")
+    schema:register(XMLValueType.BOOL, group .. "#hygieneCompliant", "Quarantine hygiene compliance")
+    schema:register(XMLValueType.BOOL, group .. "#releaseRequested", "Quarantine release requested")
+    schema:register(XMLValueType.STRING, surface .. "#id", "Hygiene surface ID")
+    schema:register(XMLValueType.FLOAT, surface .. "#dirt", "Surface dirt load")
+    schema:register(XMLValueType.FLOAT, surface .. "#contamination", "Surface contamination")
+    schema:register(XMLValueType.FLOAT, surface .. "#disinfectantUntil", "Disinfection contact-time end")
+    schema:register(XMLValueType.FLOAT, surface .. "#pendingEffectiveness", "Pending disinfection effectiveness")
+    schema:setXMLSpecializationType()
+end
+
+function Spec.registerFunctions(placeableType)
+    SpecializationUtil.registerFunction(placeableType, "requestAgriSystemsBiosecurityAction", Spec.requestAgriSystemsBiosecurityAction)
 end
 
 function Spec.registerOverwrittenFunctions(placeableType)
- SpecializationUtil.registerOverwrittenFunction(placeableType,"getNeedHourChanged",Spec.getNeedHourChanged)
-end
-
-function Spec:getNeedHourChanged(superFunc)
- return superFunc(self) or true
+    SpecializationUtil.registerOverwrittenFunction(placeableType, "getNeedHourChanged", Spec.getNeedHourChanged)
 end
 
 function Spec.registerEventListeners(placeableType)
- SpecializationUtil.registerEventListener(placeableType,"onLoad",Spec)
- SpecializationUtil.registerEventListener(placeableType,"onDelete",Spec)
- SpecializationUtil.registerEventListener(placeableType,"onFinalizePlacement",Spec)
- SpecializationUtil.registerEventListener(placeableType,"onHusbandryAnimalsUpdate",Spec)
- SpecializationUtil.registerEventListener(placeableType,"onHourChanged",Spec)
- SpecializationUtil.registerEventListener(placeableType,"onWriteStream",Spec)
- SpecializationUtil.registerEventListener(placeableType,"onReadStream",Spec)
+    for _, name in ipairs({"onLoad", "onHusbandryAnimalsUpdate", "onHourChanged", "onWriteStream",
+        "onReadStream", "onWriteUpdateStream", "onReadUpdateStream"}) do
+        SpecializationUtil.registerEventListener(placeableType, name, Spec)
+    end
 end
 
-local function makeCohortId(subType)
- -- The base game persists animals by subType.name, so it is stable across saves and map changes.
- if type(subType)~="table" or type(subType.name)~="string" or subType.name=="" then return nil end
- return subType.name
+function Spec:getNeedHourChanged(superFunc)
+    return superFunc(self) or true
+end
+
+local function loadState(xmlFile, base)
+    local data = {groups = {}, hygiene = {surfaces = {}}}
+    for _, key in xmlFile:iterator(base .. ".group") do
+        local id = xmlFile:getValue(key .. "#id")
+        if id ~= nil and id ~= "" then
+            local quarantine = nil
+            if xmlFile:getValue(key .. "#quarantineActive", false) then
+                quarantine = {
+                    groupId = id,
+                    active = true,
+                    startedAtHours = xmlFile:getValue(key .. "#quarantineStart", 0),
+                    durationHours = xmlFile:getValue(key .. "#quarantineDuration", 48),
+                    hygieneCompliant = xmlFile:getValue(key .. "#hygieneCompliant", false),
+                    releaseRequested = xmlFile:getValue(key .. "#releaseRequested", false)
+                }
+            end
+            data.groups[id] = {
+                quarantine = quarantine,
+                disease = {
+                    groupId = id,
+                    status = xmlFile:getValue(key .. "#status", "susceptible"),
+                    diseaseId = xmlFile:getValue(key .. "#diseaseId"),
+                    elapsedHours = xmlFile:getValue(key .. "#elapsedHours", 0),
+                    exposureLoad = xmlFile:getValue(key .. "#exposureLoad", 0),
+                    severity = xmlFile:getValue(key .. "#severity", 0)
+                }
+            }
+        end
+    end
+    for _, key in xmlFile:iterator(base .. ".surface") do
+        local id = xmlFile:getValue(key .. "#id")
+        if id ~= nil and id ~= "" then
+            data.hygiene.surfaces[id] = {
+                dirt = xmlFile:getValue(key .. "#dirt", 0),
+                contamination = xmlFile:getValue(key .. "#contamination", 0),
+                disinfectantUntilHours = xmlFile:getValue(key .. "#disinfectantUntil", 0),
+                pendingDisinfectantEffectiveness = xmlFile:getValue(key .. "#pendingEffectiveness", 0)
+            }
+        end
+    end
+    return Simulation.validateState(data)
 end
 
 function Spec:onLoad(savegame)
- self.spec_agriSystemsBiosecurity={husbandryId=self:getUniqueId(),loaded=false,savegame=savegame,clockHours=0}
- local spec=self.spec_agriSystemsBiosecurity
- if not self.isServer then return end
- if type(spec.husbandryId)~="string" or spec.husbandryId=="" then
-  -- PlaceableSystem may assign the persistent uniqueId after the first load callback.
-  return
- end
- local store=getStore()
- if store==nil then return end
- store:ensureHusbandry(spec.husbandryId)
- if savegame==nil or savegame.resetVehicles then return end
-
- local xmlFile=savegame.xmlFile
- local base=savegame.key.."."..getRootKey()
- if not xmlFile:hasProperty(base) then return end
- local schemaVersion=xmlFile:getValue(base.."#schemaVersion",1)
- if schemaVersion~=1 then
-  Logging.xmlWarning(xmlFile,"Unsupported AgriSystems Biosecurity schema %s; defaults used",tostring(schemaVersion))
-  return
- end
- spec.clockHours=math.max(0,math.min(100000000,xmlFile:getValue(base.."#clockHours",0)))
-
- local data={groups={},hygiene={surfaces={}}}
- local groupCount=0
- for _,key in xmlFile:iterator(base..".group") do
-  groupCount=groupCount+1
-  if groupCount>MAX_GROUPS then break end
-  local id=xmlFile:getValue(key.."#id")
-  if type(id)=="string" and id~="" then
-   local disease={
-    groupId=id,status=xmlFile:getValue(key.."#status","susceptible"),
-    diseaseId=xmlFile:getValue(key.."#diseaseId"),
-    elapsedHours=xmlFile:getValue(key.."#elapsedHours",0),
-    exposureLoad=xmlFile:getValue(key.."#exposureLoad",0),
-    severity=xmlFile:getValue(key.."#severity",0)
-   }
-   local quarantine=nil
-   if xmlFile:getValue(key.."#quarantineActive",false) then
-    quarantine={
-     groupId=id,active=true,startedAtHours=xmlFile:getValue(key.."#quarantineStart",0),
-     durationHours=xmlFile:getValue(key.."#quarantineDuration",48),
-     hygieneCompliant=xmlFile:getValue(key.."#hygieneCompliant",false),
-     releaseRequested=xmlFile:getValue(key.."#releaseRequested",false),
-     reason="savegame"
+    local spec = {
+        state = Simulation.createState(),
+        clockHours = 0,
+        dirtyFlag = self:getNextDirtyFlag()
     }
-   end
-   data.groups[id]={disease=disease,quarantine=quarantine}
-  end
- end
+    self[SPEC_TABLE_NAME] = spec
+    if not self.isServer or savegame == nil then return end
 
- local surfaceCount=0
- for _,key in xmlFile:iterator(base..".surface") do
-  surfaceCount=surfaceCount+1
-  if surfaceCount>MAX_SURFACES then break end
-  local id=xmlFile:getValue(key.."#id")
-  if type(id)=="string" and id~="" then
-   data.hygiene.surfaces[id]={
-    dirt=xmlFile:getValue(key.."#dirt",0),
-    contamination=xmlFile:getValue(key.."#contamination",0),
-    disinfectantUntilHours=xmlFile:getValue(key.."#disinfectantUntil",0),
-    pendingDisinfectantEffectiveness=xmlFile:getValue(key.."#pendingEffectiveness",0)
-   }
-  end
- end
- store:loadHusbandryState(spec.husbandryId,data)
- spec.loaded=true
+    local xmlFile, base = savegame.xmlFile, savegame.key .. "." .. getRootKey()
+    if not xmlFile:hasProperty(base) then
+        -- Mod added to a running game: animals already in the barn are not arrivals.
+        spec.adoptExisting = true
+        return
+    end
+    local schemaVersion = xmlFile:getValue(base .. "#schemaVersion", 1)
+    if schemaVersion ~= 1 then
+        Logging.xmlWarning(xmlFile, "Unsupported AgriSystems Biosecurity schema %s; defaults used", tostring(schemaVersion))
+        spec.adoptExisting = true
+        return
+    end
+    spec.clockHours = math.max(0, math.min(MAX_CLOCK_HOURS, xmlFile:getValue(base .. "#clockHours", 0)))
+    spec.state = loadState(xmlFile, base)
 end
 
--- Cohort identity is stable within a husbandry: the subtype name.
--- Engine cluster IDs are deliberately not persisted; clusters of the same subtype
--- are aggregated into one logical cohort so split/merge cannot lose its state.
-function Spec:onFinalizePlacement()
- if not self.isServer then return end
- local spec=self.spec_agriSystemsBiosecurity
- if spec~=nil and (spec.husbandryId==nil or spec.husbandryId=="") then
-  self:onLoad(spec.savegame)
- end
+-- All clusters of one subtype form a cohort. The base game saves animals by
+-- subType.name as well, while engine cluster IDs change on split and merge.
+local function countCohorts(clusters)
+    local counts = {}
+    for _, cluster in pairs(clusters or {}) do
+        local subType = g_currentMission.animalSystem:getSubTypeByIndex(cluster:getSubTypeIndex())
+        if subType ~= nil and type(subType.name) == "string" and subType.name ~= "" then
+            counts[subType.name] = (counts[subType.name] or 0) + cluster:getNumAnimals()
+        end
+    end
+    return counts
 end
 
 function Spec:onHusbandryAnimalsUpdate(clusters)
- if not self.isServer then return end
- local spec=self.spec_agriSystemsBiosecurity
- if spec~=nil and (spec.husbandryId==nil or spec.husbandryId=="") then
-  self:onLoad(spec.savegame)
-  spec=self.spec_agriSystemsBiosecurity
- end
- if spec==nil or spec.husbandryId==nil then return end
- local store=getStore()
- if store==nil then return end
- local cohorts={}
- for _,cluster in ipairs(clusters or {}) do
-  local subTypeIndex=cluster:getSubTypeIndex()
-  local subType=subTypeIndex~=nil and g_currentMission.animalSystem:getSubTypeByIndex(subTypeIndex) or nil
-  local cohortId=makeCohortId(subType)
-  if cohortId~=nil then
-   cohorts[cohortId]=(cohorts[cohortId] or 0)+(cluster.getNumAnimals~=nil and cluster:getNumAnimals() or cluster.numAnimals or 0)
-  end
- end
-
- for cohortId,_ in pairs(cohorts) do
-  if store:getGroup(spec.husbandryId,cohortId)==nil then
-   local disease=AgriSystemsFarmBiosecurity.DiseaseModel.createGroupState(cohortId)
-   local config=AgriSystemsFarmBiosecurity.CONFIG or AgriSystemsFarmBiosecurity.Config.validate(nil)
-   local quarantine=AgriSystemsFarmBiosecurity.Quarantine.createState(cohortId,spec.clockHours,config.quarantine.durationHours)
-   store:setGroup(spec.husbandryId,cohortId,disease,quarantine)
-  end
- end
+    local spec = self[SPEC_TABLE_NAME]
+    if not self.isServer or spec == nil then return end
+    local changed
+    spec.state, changed = Simulation.addCohorts(
+        spec.state, countCohorts(clusters), spec.clockHours, Mod.CONFIG, math.random, spec.adoptExisting
+    )
+    if changed then self:raiseDirtyFlags(spec.dirtyFlag) end
 end
 
-function Spec:onHourChanged(hour)
- if not self.isServer then return end
- local spec=self.spec_agriSystemsBiosecurity
- if spec==nil or spec.husbandryId==nil then return end
- local store=getStore()
- if store==nil then return end
- spec.clockHours=math.min(100000000,(spec.clockHours or 0)+1)
- local data=store:getHusbandryState(spec.husbandryId)
- if data==nil then return end
- for groupId,record in pairs(data.groups or {}) do
-  local disease=record.disease
-  local quarantine=record.quarantine
-  local changed=false
-  if disease.status~="susceptible" and disease.status~="recovered" then
-   disease=AgriSystemsFarmBiosecurity.DiseaseModel.advance(disease,1)
-   changed=true
-  end
-  if quarantine~=nil and quarantine.active and quarantine.releaseRequested then
-   quarantine=AgriSystemsFarmBiosecurity.Quarantine.advance(quarantine,spec.clockHours)
-   changed=true
-  end
-  if changed then store:setGroup(spec.husbandryId,groupId,disease,quarantine) end
- end
+function Spec:onHourChanged()
+    local spec = self[SPEC_TABLE_NAME]
+    if not self.isServer or spec == nil then return end
+    spec.clockHours = math.min(MAX_CLOCK_HOURS, spec.clockHours + 1)
+    local counts = countCohorts(self:getClusters())
+    local state = Simulation.addCohorts(
+        spec.state, counts, spec.clockHours, Mod.CONFIG, math.random, spec.adoptExisting
+    )
+    spec.adoptExisting = false
+    state = Simulation.removeEmptyCohorts(state, counts)
+    spec.state = Simulation.advanceHour(state, spec.clockHours, Mod.CONFIG, math.random)
+    self:raiseDirtyFlags(spec.dirtyFlag)
 end
 
-function Spec:saveToXMLFile(xmlFile,key,usedModNames)
- if not self.isServer then return end
- local spec=self.spec_agriSystemsBiosecurity
- if spec==nil or spec.husbandryId==nil then return end
- local store=getStore()
- local data=store~=nil and store:getHusbandryState(spec.husbandryId) or nil
- if data==nil then return end
- local base=key
- xmlFile:setValue(base.."#schemaVersion",1)
- xmlFile:setValue(base.."#clockHours",spec.clockHours or 0)
- local index=0
- for groupId,record in pairs(data.groups or {}) do
-  if index>=MAX_GROUPS then break end
-  local g=string.format("%s.group(%d)",base,index)
-  local d=record.disease
-  xmlFile:setValue(g.."#id",groupId)
-  xmlFile:setValue(g.."#status",d.status)
-  if d.diseaseId~=nil then xmlFile:setValue(g.."#diseaseId",d.diseaseId) end
-  xmlFile:setValue(g.."#elapsedHours",d.elapsedHours)
-  xmlFile:setValue(g.."#exposureLoad",d.exposureLoad)
-  xmlFile:setValue(g.."#severity",d.severity)
-  local q=record.quarantine
-  if q~=nil then
-   xmlFile:setValue(g.."#quarantineActive",q.active)
-   xmlFile:setValue(g.."#quarantineStart",q.startedAtHours)
-   xmlFile:setValue(g.."#quarantineDuration",q.durationHours)
-   xmlFile:setValue(g.."#hygieneCompliant",q.hygieneCompliant)
-   xmlFile:setValue(g.."#releaseRequested",q.releaseRequested)
-  end
-  index=index+1
- end
-
- index=0
- for surfaceId,surface in pairs((data.hygiene and data.hygiene.surfaces) or {}) do
-  if index>=MAX_SURFACES then break end
-  local s=string.format("%s.surface(%d)",base,index)
-  xmlFile:setValue(s.."#id",surfaceId)
-  xmlFile:setValue(s.."#dirt",surface.dirt)
-  xmlFile:setValue(s.."#contamination",surface.contamination)
-  xmlFile:setValue(s.."#disinfectantUntil",surface.disinfectantUntilHours)
-  xmlFile:setValue(s.."#pendingEffectiveness",surface.pendingDisinfectantEffectiveness)
-  index=index+1
- end
+-- connection is nil for the host itself. Only members of the owning farm may act.
+local function isAllowed(placeable, connection)
+    local ownerFarmId = placeable:getOwnerFarmId()
+    if connection == nil then return ownerFarmId == g_currentMission:getFarmId() end
+    local user = g_currentMission.userManager:getUserByConnection(connection)
+    local farm = user ~= nil and g_farmManager:getFarmByUserId(user:getId()) or nil
+    return farm ~= nil and farm.farmId == ownerFarmId
 end
 
+-- The client only names the action and cohort. Rules and costs are applied here.
+function Spec:requestAgriSystemsBiosecurityAction(actionName, groupId, connection)
+    local spec = self[SPEC_TABLE_NAME]
+    if not self.isServer or spec == nil or not isAllowed(self, connection) then return false end
+    local state, done = Simulation.runAction(spec.state, actionName, groupId, spec.clockHours, Mod.CONFIG)
+    if not done then return false end
 
-function Spec:onWriteStream(streamId,connection)
- if not self.isServer then return end
- local spec=self.spec_agriSystemsBiosecurity
- local store=getStore()
- local data=spec~=nil and spec.husbandryId~=nil and store~=nil and store:getHusbandryState(spec.husbandryId) or nil
- -- Bought placeables have no uniqueId on clients, so the snapshot carries its own key.
- streamWriteString(streamId,spec~=nil and spec.husbandryId or "")
- streamWriteFloat32(streamId,spec~=nil and spec.clockHours or 0)
- local groupList={}
- for id,record in pairs((data~=nil and data.groups) or {}) do
-  if #groupList<MAX_GROUPS then table.insert(groupList,{id=id,record=record}) end
- end
- streamWriteUInt16(streamId,#groupList)
- for _,entry in ipairs(groupList) do
-  local d=entry.record.disease
-  streamWriteString(streamId,entry.id)
-  streamWriteString(streamId,d.status or "susceptible")
-  streamWriteString(streamId,d.diseaseId or "")
-  streamWriteFloat32(streamId,d.elapsedHours or 0)
-  streamWriteFloat32(streamId,d.exposureLoad or 0)
-  streamWriteFloat32(streamId,d.severity or 0)
-  local q=entry.record.quarantine
-  streamWriteBool(streamId,q~=nil)
-  if q~=nil then
-   streamWriteBool(streamId,q.active)
-   streamWriteFloat32(streamId,q.startedAtHours)
-   streamWriteFloat32(streamId,q.durationHours)
-   streamWriteBool(streamId,q.hygieneCompliant)
-   streamWriteBool(streamId,q.releaseRequested)
-  end
- end
- local surfaces={}
- for id,surface in pairs((data~=nil and data.hygiene and data.hygiene.surfaces) or {}) do
-  if #surfaces<MAX_SURFACES then table.insert(surfaces,{id=id,value=surface}) end
- end
- streamWriteUInt8(streamId,#surfaces)
- for _,entry in ipairs(surfaces) do
-  streamWriteString(streamId,entry.id)
-  streamWriteFloat32(streamId,entry.value.dirt)
-  streamWriteFloat32(streamId,entry.value.contamination)
-  streamWriteFloat32(streamId,entry.value.disinfectantUntilHours)
-  streamWriteFloat32(streamId,entry.value.pendingDisinfectantEffectiveness)
- end
+    local cost, farmId = Simulation.getCost(actionName, Mod.CONFIG), self:getOwnerFarmId()
+    if cost > 0 then
+        if g_currentMission:getMoney(farmId) < cost then return false end
+        g_farmManager:updateFarmStats(farmId, "expenses", cost)
+        g_currentMission:addMoney(-cost, farmId, COST_TYPE, true, true)
+    end
+    spec.state = state
+    self:raiseDirtyFlags(spec.dirtyFlag)
+    return true
 end
 
-function Spec:onReadStream(streamId,connection)
- if self.isServer then return end
- local spec=self.spec_agriSystemsBiosecurity
- if spec==nil then return end
- local store=getStore()
- local husbandryId=streamReadString(streamId)
- if husbandryId~="" then spec.husbandryId=husbandryId end
- spec.clockHours=math.max(0,math.min(100000000,streamReadFloat32(streamId)))
- local data={groups={},hygiene={surfaces={}}}
- local groupCount=math.min(streamReadUInt16(streamId),MAX_GROUPS)
- for _=1,groupCount do
-  local id=streamReadString(streamId)
-  local status=streamReadString(streamId)
-  local diseaseId=streamReadString(streamId)
-  local disease={groupId=id,status=status,diseaseId=diseaseId~="" and diseaseId or nil,
-   elapsedHours=streamReadFloat32(streamId),exposureLoad=streamReadFloat32(streamId),severity=streamReadFloat32(streamId)}
-  local quarantine=nil
-  if streamReadBool(streamId) then
-   quarantine={groupId=id,active=streamReadBool(streamId),startedAtHours=streamReadFloat32(streamId),
-    durationHours=streamReadFloat32(streamId),hygieneCompliant=streamReadBool(streamId),
-    releaseRequested=streamReadBool(streamId),reason="network"}
-  end
-  if type(id)=="string" and id~="" then data.groups[id]={disease=disease,quarantine=quarantine} end
- end
- local surfaceCount=math.min(streamReadUInt8(streamId),MAX_SURFACES)
- for _=1,surfaceCount do
-  local id=streamReadString(streamId)
-  local surface={dirt=streamReadFloat32(streamId),contamination=streamReadFloat32(streamId),
-   disinfectantUntilHours=streamReadFloat32(streamId),pendingDisinfectantEffectiveness=streamReadFloat32(streamId)}
-  if type(id)=="string" and id~="" then data.hygiene.surfaces[id]=surface end
- end
- if store~=nil and husbandryId~=nil then store:applyClientSnapshot(husbandryId,data) end
+function Spec:saveToXMLFile(xmlFile, key, usedModNames)
+    local spec = self[SPEC_TABLE_NAME]
+    if not self.isServer or spec == nil then return end
+    xmlFile:setValue(key .. "#schemaVersion", 1)
+    xmlFile:setValue(key .. "#clockHours", spec.clockHours)
+    for index, id in ipairs(Simulation.getGroupIds(spec.state)) do
+        local groupKey = string.format("%s.group(%d)", key, index - 1)
+        local disease, quarantine = spec.state.groups[id].disease, spec.state.groups[id].quarantine
+        xmlFile:setValue(groupKey .. "#id", id)
+        xmlFile:setValue(groupKey .. "#status", disease.status)
+        if disease.diseaseId ~= nil then xmlFile:setValue(groupKey .. "#diseaseId", disease.diseaseId) end
+        xmlFile:setValue(groupKey .. "#elapsedHours", disease.elapsedHours)
+        xmlFile:setValue(groupKey .. "#exposureLoad", disease.exposureLoad)
+        xmlFile:setValue(groupKey .. "#severity", disease.severity)
+        if quarantine ~= nil then
+            xmlFile:setValue(groupKey .. "#quarantineActive", quarantine.active)
+            xmlFile:setValue(groupKey .. "#quarantineStart", quarantine.startedAtHours)
+            xmlFile:setValue(groupKey .. "#quarantineDuration", quarantine.durationHours)
+            xmlFile:setValue(groupKey .. "#hygieneCompliant", quarantine.hygieneCompliant)
+            xmlFile:setValue(groupKey .. "#releaseRequested", quarantine.releaseRequested)
+        end
+    end
+    local index = 0
+    for id, surface in pairs(spec.state.hygiene.surfaces) do
+        local surfaceKey = string.format("%s.surface(%d)", key, index)
+        xmlFile:setValue(surfaceKey .. "#id", id)
+        xmlFile:setValue(surfaceKey .. "#dirt", surface.dirt)
+        xmlFile:setValue(surfaceKey .. "#contamination", surface.contamination)
+        xmlFile:setValue(surfaceKey .. "#disinfectantUntil", surface.disinfectantUntilHours)
+        xmlFile:setValue(surfaceKey .. "#pendingEffectiveness", surface.pendingDisinfectantEffectiveness)
+        index = index + 1
+    end
 end
 
-function Spec:onDelete()
- local spec=self.spec_agriSystemsBiosecurity
- if spec~=nil and spec.husbandryId~=nil then
-  -- Do not use getStore(): it would recreate the store during map unload.
-  local store=AgriSystemsFarmBiosecurity.STATE_STORE
-  if store~=nil then store:removeHusbandry(spec.husbandryId) end
- end
+local function writeState(streamId, spec)
+    streamWriteFloat32(streamId, spec.clockHours)
+    local ids = Simulation.getGroupIds(spec.state)
+    streamWriteUInt8(streamId, #ids)
+    for _, id in ipairs(ids) do
+        local record = spec.state.groups[id]
+        streamWriteString(streamId, id)
+        streamWriteUInt16(streamId, record.numAnimals)
+        streamWriteString(streamId, record.disease.status)
+        streamWriteString(streamId, record.disease.diseaseId or "")
+        streamWriteFloat32(streamId, record.disease.severity)
+        if streamWriteBool(streamId, record.quarantine ~= nil) then
+            streamWriteFloat32(streamId, record.quarantine.startedAtHours)
+            streamWriteFloat32(streamId, record.quarantine.durationHours)
+            streamWriteBool(streamId, record.quarantine.hygieneCompliant)
+            streamWriteBool(streamId, record.quarantine.releaseRequested)
+        end
+    end
+    local barn = Simulation.getBarn(spec.state)
+    streamWriteFloat32(streamId, barn.dirt)
+    streamWriteFloat32(streamId, barn.contamination)
+    streamWriteFloat32(streamId, barn.disinfectantUntilHours)
+    streamWriteFloat32(streamId, barn.pendingDisinfectantEffectiveness)
+end
+
+local function readState(streamId, spec)
+    local data = {groups = {}, hygiene = {surfaces = {}}}
+    spec.clockHours = streamReadFloat32(streamId)
+    for _ = 1, streamReadUInt8(streamId) do
+        local id = streamReadString(streamId)
+        local record = {numAnimals = streamReadUInt16(streamId)}
+        record.disease = {groupId = id, status = streamReadString(streamId)}
+        local diseaseId = streamReadString(streamId)
+        record.disease.diseaseId = diseaseId ~= "" and diseaseId or nil
+        record.disease.severity = streamReadFloat32(streamId)
+        if streamReadBool(streamId) then
+            record.quarantine = {groupId = id, active = true}
+            record.quarantine.startedAtHours = streamReadFloat32(streamId)
+            record.quarantine.durationHours = streamReadFloat32(streamId)
+            record.quarantine.hygieneCompliant = streamReadBool(streamId)
+            record.quarantine.releaseRequested = streamReadBool(streamId)
+        end
+        data.groups[id] = record
+    end
+    local barn = {}
+    barn.dirt = streamReadFloat32(streamId)
+    barn.contamination = streamReadFloat32(streamId)
+    barn.disinfectantUntilHours = streamReadFloat32(streamId)
+    barn.pendingDisinfectantEffectiveness = streamReadFloat32(streamId)
+    data.hygiene.surfaces.barn = barn
+    spec.state = Simulation.validateState(data)
+end
+
+function Spec:onWriteStream(streamId, connection)
+    if not connection:getIsServer() then writeState(streamId, self[SPEC_TABLE_NAME]) end
+end
+
+function Spec:onReadStream(streamId, connection)
+    if connection:getIsServer() then readState(streamId, self[SPEC_TABLE_NAME]) end
+end
+
+function Spec:onWriteUpdateStream(streamId, connection, dirtyMask)
+    if connection:getIsServer() then return end
+    local spec = self[SPEC_TABLE_NAME]
+    if streamWriteBool(streamId, bit32.band(dirtyMask, spec.dirtyFlag) ~= 0) then
+        writeState(streamId, spec)
+    end
+end
+
+function Spec:onReadUpdateStream(streamId, timestamp, connection)
+    if connection:getIsServer() and streamReadBool(streamId) then
+        readState(streamId, self[SPEC_TABLE_NAME])
+    end
 end

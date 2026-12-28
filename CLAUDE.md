@@ -3,7 +3,7 @@
 Two independent Farming Simulator 25 script mods (Lua 5.1, modDesc 116):
 
 - `Spray_Hygiene/`: sprayer wear, calibration, residues, cleaning actions, in-game menu page.
-- `Farm_Biosecurity/`: animal cohorts, disease, quarantine, hygiene, score. No UI yet.
+- `Farm_Biosecurity/`: animal cohorts, disease, quarantine, hygiene, score, in-game menu page.
 
 Status, open work and known limits: `Documentation/Development_Roadmap.md`, `CHANGELOG.md`.
 
@@ -30,8 +30,13 @@ The game itself is not available here. Never call a change game-tested unless th
 - `scripts/events/`, `scripts/gui/`, `gui/`: network events and menu.
 - `translations/l10n_{de,en}.xml`: both languages need the same keys.
 
+## Working style
+
+Use the skill `ponytail` for every programming task (`.claude/skills/`, from github.com/DietrichGebert/ponytail, MIT). The rules below take precedence.
+
 ## Rules
 
+- Develop on the branch `dev` only. `main` receives finished states.
 - The mods never depend on each other. There is no shared runtime mod.
 - The server owns all state. Client events carry intent only; the server checks farm, funds and state.
 - Never change native spray usage, fill levels or `workAreaParameters`. Observe only.

@@ -4,7 +4,7 @@ local Mod = AgriSystemsSprayHygiene
 
 Mod.MOD_NAME = g_currentModName or "FS25_AgriSystems_SprayHygiene"
 Mod.MOD_DIRECTORY = g_currentModDirectory or ""
-Mod.VERSION = "1.1.0.0"
+Mod.VERSION = "1.2.0.0"
 Mod.CONFIG = nil
 Mod.STATE_STORE = nil
 
@@ -139,7 +139,7 @@ function Mod:loadMap()
     )
 
     log(string.format(
-        "Development foundation loaded (version %s). Server-side wear tracking and host-side session settings are active; other engine integrations remain gated.",
+        "Loaded (version %s). Wear, residues and cleaning are active.",
         self.VERSION
     ))
 end

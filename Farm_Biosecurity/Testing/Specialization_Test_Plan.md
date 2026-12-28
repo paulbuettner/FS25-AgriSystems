@@ -19,7 +19,13 @@
 1. Verify the placeable hourly callback advances disease state by one in-game hour.
 2. Verify quarantine duration uses the persisted per-husbandry clock.
 3. Save/reload midway through incubation and quarantine; progression must resume correctly.
-4. Confirm no infection occurs without an explicit server-side contact event.
+4. Confirm a healthy, clean barn stays healthy and a sick cohort can infect others.
+
+## Menu and actions
+1. Every own barn can be selected; cohort names and counts match the game.
+2. Cleaning and disinfecting charge the shown price once; disinfecting is only offered in a clean barn.
+3. Quarantine can be started and released.
+4. A client can act on barns of its own farm only.
 
 ## Multiplayer
 1. Dedicated server owns progression and savegame state.
@@ -30,4 +36,3 @@
 
 ## Release gates
 - Registration, save/reload, stream alignment and callback ordering are not considered passed until tested on the exact installed FS25 patch.
-- Check that no placeable stream desynchronization occurs when a client placeable uniqueId is unavailable at callback entry.

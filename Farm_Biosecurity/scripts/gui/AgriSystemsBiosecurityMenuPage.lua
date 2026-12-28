@@ -1,0 +1,195 @@
+-- In-game menu page: barn selection, hygiene, score and animal cohorts.
+AgriSystemsBiosecurityMenuPage = {}
+
+local Page = AgriSystemsBiosecurityMenuPage
+local Page_mt = Class(Page, TabbedMenuFrameElement)
+local Mod = AgriSystemsFarmBiosecurity
+local Simulation = Mod.Simulation
+local SPEC_TABLE_NAME = "spec_agriSystemsBiosecurity"
+local MAX_ROWS = 8
+local REFRESH_MS = 500
+
+function Page.new()
+    local self = Page:superClass().new(nil, Page_mt)
+    self.name = "menuAgriSystemsBiosecurity"
+    self.btnBack = {inputAction = InputAction.MENU_BACK}
+    self:setMenuButtonInfo({self.btnBack})
+    self.husbandries = {}
+    self.groupIds = {}
+    return self
+end
+
+function Page:onFrameOpen()
+    Page:superClass().onFrameOpen(self)
+    self.refreshTimer = 0
+    self:refresh()
+end
+
+function Page:update(dt)
+    Page:superClass().update(self, dt)
+    self.refreshTimer = (self.refreshTimer or 0) + dt
+    if self.refreshTimer >= REFRESH_MS then
+        self.refreshTimer = 0
+        self:refresh()
+    end
+end
+
+local function getOwnHusbandries()
+    local result, farmId = {}, g_currentMission:getFarmId()
+    for _, placeable in ipairs(g_currentMission.placeableSystem.placeables) do
+        if placeable[SPEC_TABLE_NAME] ~= nil and placeable:getOwnerFarmId() == farmId then
+            table.insert(result, placeable)
+        end
+    end
+    return result
+end
+
+local function getCohortTitle(id)
+    local subType = g_currentMission.animalSystem:getSubTypeByName(id)
+    local title = subType ~= nil and g_fillTypeManager:getFillTypeTitleByIndex(subType.fillTypeIndex) or nil
+    return title or id
+end
+
+local function indexOf(list, value)
+    for index, entry in ipairs(list) do
+        if entry == value then return index end
+    end
+    return 1
+end
+
+-- Rebuilding option texts resets the element, so only do it when they changed.
+local function setOptions(element, texts, index)
+    local signature = table.concat(texts, "|")
+    if element.agsSignature ~= signature then
+        element.agsSignature = signature
+        element:setTexts(texts)
+    end
+    if element.state ~= index then element:setState(index) end
+end
+
+function Page:onClickHusbandry()
+    self.selectedHusbandry = self.husbandries[self.optHusbandry.state]
+    self.selectedGroupId = nil
+    self:refresh()
+end
+
+function Page:onClickCohort()
+    self.selectedGroupId = self.groupIds[self.optCohort.state]
+    self:refresh()
+end
+
+function Page:requestAction(actionName)
+    if self.selectedHusbandry ~= nil then
+        AgriSystemsBiosecurityActionEvent.sendEvent(self.selectedHusbandry, actionName, self.selectedGroupId)
+    end
+end
+
+function Page:refreshButtons(state)
+    local record = state ~= nil and state.groups[self.selectedGroupId] or nil
+    local quarantineAction = record ~= nil and record.quarantine ~= nil and "requestRelease" or "startQuarantine"
+    local buttons, signature = {self.btnBack}, ""
+    for _, entry in ipairs({
+        {InputAction.MENU_ACTIVATE, "cleanBarn"},
+        {InputAction.MENU_EXTRA_1, "disinfectBarn"},
+        {InputAction.MENU_EXTRA_2, quarantineAction}
+    }) do
+        local actionName = entry[2]
+        local text, cost = g_i18n:getText("agsBio_action_" .. actionName), Simulation.getCost(actionName, Mod.CONFIG)
+        if cost > 0 then text = string.format("%s (%s)", text, g_i18n:formatMoney(cost, 0, true, true)) end
+        local available = state ~= nil and Simulation.canRunAction(state, actionName, self.selectedGroupId, Mod.CONFIG)
+        table.insert(buttons, {
+            inputAction = entry[1],
+            text = text,
+            disabled = not available,
+            callback = function() self:requestAction(actionName) end
+        })
+        signature = signature .. actionName .. tostring(available)
+    end
+    if signature ~= self.buttonSignature then
+        self.buttonSignature = signature
+        self:setMenuButtonInfo(buttons)
+        self:setMenuButtonInfoDirty()
+    end
+end
+
+local function formatPercent(value)
+    return string.format("%d %%", math.floor(value * 100 + 0.5))
+end
+
+-- An incubating cohort looks healthy, so the menu must not give it away.
+local function getStatusText(record)
+    local status = record.disease.status
+    if status == "incubating" then status = "susceptible" end
+    local text = g_i18n:getText("agsBio_status_" .. status)
+    if Mod.DiseaseModel.isSick(record.disease) then
+        text = string.format("%s (%s, %s)", text,
+            g_i18n:getText("agsBio_disease_" .. (record.disease.diseaseId or "generic")),
+            formatPercent(record.disease.severity))
+    end
+    return text
+end
+
+local function getQuarantineText(record, clockHours)
+    if record.quarantine == nil then return "" end
+    local hours = math.ceil(Mod.Quarantine.getRemainingHours(record.quarantine, clockHours))
+    local key = "agsBio_quarantine_waiting"
+    if hours > 0 then
+        key = "agsBio_quarantine_remaining"
+    elseif Mod.DiseaseModel.isSick(record.disease) then
+        key = "agsBio_quarantine_sick"
+    elseif not record.quarantine.hygieneCompliant then
+        key = "agsBio_quarantine_dirty"
+    elseif record.quarantine.releaseRequested then
+        key = "agsBio_quarantine_releasing"
+    end
+    local text = g_i18n:getText(key)
+    return " | " .. (hours > 0 and string.format(text, hours) or text)
+end
+
+local function getHintKey(barn, state)
+    if next(state.groups) == nil then return "agsBio_hint_empty" end
+    if barn.pendingDisinfectantEffectiveness > 0 then return "agsBio_hint_disinfecting" end
+    if barn.contamination > 0 and barn.dirt > Mod.CONFIG.hygiene.requiredDirtThreshold then
+        return "agsBio_hint_clean_first"
+    end
+    return "agsBio_hint_default"
+end
+
+function Page:refresh()
+    self.husbandries = getOwnHusbandries()
+    local index = indexOf(self.husbandries, self.selectedHusbandry)
+    self.selectedHusbandry = self.husbandries[index]
+    local spec = self.selectedHusbandry ~= nil and self.selectedHusbandry[SPEC_TABLE_NAME] or nil
+    local state = spec ~= nil and spec.state or nil
+
+    local names = {}
+    for number, placeable in ipairs(self.husbandries) do
+        names[number] = string.format("%d. %s", number, placeable:getName())
+    end
+    self.groupIds = state ~= nil and Simulation.getGroupIds(state) or {}
+    local groupIndex = indexOf(self.groupIds, self.selectedGroupId)
+    self.selectedGroupId = self.groupIds[groupIndex]
+    local titles = {}
+    for number, id in ipairs(self.groupIds) do titles[number] = getCohortTitle(id) end
+
+    setOptions(self.optHusbandry, #names > 0 and names or {"-"}, index)
+    setOptions(self.optCohort, #titles > 0 and titles or {"-"}, groupIndex)
+    self:refreshButtons(state)
+
+    for row = 1, MAX_ROWS do
+        local record = state ~= nil and state.groups[self.groupIds[row]] or nil
+        self["txtCohort" .. row]:setText(record ~= nil and string.format("%s (%d): %s%s", titles[row],
+            record.numAnimals, getStatusText(record), getQuarantineText(record, spec.clockHours)) or "")
+    end
+    if state == nil then
+        for _, id in ipairs({"txtScore", "txtDirt", "txtContamination"}) do self[id]:setText("-") end
+        self.txtHint:setText(g_i18n:getText("agsBio_hint_no_barn"))
+        return
+    end
+    local barn = Simulation.getBarn(state)
+    local score = Mod.BiosecurityScore.calculate(Simulation.getComponents(state, Mod.CONFIG), Mod.CONFIG.scoreWeights)
+    self.txtScore:setText(string.format("%d / 100", score))
+    self.txtDirt:setText(formatPercent(barn.dirt))
+    self.txtContamination:setText(formatPercent(barn.contamination))
+    self.txtHint:setText(g_i18n:getText(getHintKey(barn, state)))
+end

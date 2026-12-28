@@ -50,6 +50,22 @@ staged, action=root.SprayerCleaning.advanceAction(staged,1,cleaningConfig)
 assert(action ~= nil and staged.activeAction == nil)
 near(staged.residues.tank.herbicide,0.2)
 
+-- Spraying builds up residues and blockage; cleaning filters clears both.
+local Cleaning,Condition=root.SprayerCleaning,root.SprayerCondition
+local sprayed=Cleaning.createState()
+for _=1,3600 do sprayed=Cleaning.applySpraying(sprayed,"HERBICIDE",1000,cleaningConfig.residue) end
+assert(sprayed.residues.tank.HERBICIDE>0.4 and sprayed.residues.tank.HERBICIDE<0.5)
+near(Cleaning.getForeignResidue(sprayed,"HERBICIDE"),0)
+assert(Cleaning.getForeignResidue(sprayed,"FERTILIZER")>1)
+assert(Cleaning.getTotalResidue(Cleaning.applySpraying(nil,nil,1000,cleaningConfig.residue))==0)
+assert(Condition.getAverageBlockage(Condition.createState())==nil)
+near(Condition.getAverageBlockage(Condition.applyBlockage(Condition.createState(),1,3600000,4,1)),8)
+local blocked=Condition.applyBlockage(Condition.createState(),1,3600000,4,0)
+near(Condition.getAverageBlockage(blocked),4)
+near(Condition.getAverageBlockage(Condition.cleanNozzles(blocked,0.5)),2)
+assert(Cleaning.canStartAction(Cleaning.createState(),"cleanFilters",4))
+assert(not Cleaning.canStartAction(Cleaning.createState(),"rinseTank",4))
+
 local drift=root.SprayDrift.evaluate({windSpeedMps=8,dropletSizeMicron=100,boomHeightM=2,windToDirectionX=1,windToDirectionZ=0})
 near(drift.risk,1)
 near(drift.transportDirectionX,1)
