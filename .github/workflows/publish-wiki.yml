@@ -1,0 +1,44 @@
+name: Publish wiki
+
+# Copies Documentation/Wiki to the GitHub wiki. Pages that exist only in the wiki stay.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - "Documentation/Wiki/**"
+      - ".github/workflows/publish-wiki.yml"
+
+permissions:
+  contents: write
+
+concurrency: publish-wiki
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          path: source
+          persist-credentials: false
+
+      - name: Check out wiki
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: wiki
+
+      - name: Copy and push the pages
+        run: |
+          cp source/Documentation/Wiki/*.md wiki/
+          cd wiki
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update pages from ${GITHUB_SHA::7}"
+          git push

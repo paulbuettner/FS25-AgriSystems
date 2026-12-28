@@ -43,6 +43,7 @@ Use the skill `ponytail` for every programming task (`.claude/skills/`, from git
 - Never change native spray usage, fill levels or `workAreaParameters`. Observe only.
 - Check engine calls against the GIANTS docs before using them (skill `fs25-api-check`). Do not guess fields.
 - Stay below 1.0 until the user decides to release; 1.0.0.0 is the first public version.
+- Wiki pages live in `Documentation/Wiki/`, every page in English and German. A push to `dev` publishes them; edits made in the GitHub wiki are overwritten.
 - A new version goes into `modDesc.xml` (also its changelog text), `Mod.VERSION` and `CHANGELOG.md`; the build compares the first two.
 - `tools/build_mods.py` checks for literal code markers. If a refactoring breaks one, update the marker deliberately.
 
