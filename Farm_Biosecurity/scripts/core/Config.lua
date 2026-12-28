@@ -12,11 +12,22 @@ local VALUES = {
     },
     disease = {
         arrivalRisk = {0.1, 0, 1},
-        baseRate = {0.03, 0, 1},
-        dirtInfectionRate = {0.0015, 0, 1}, -- at full dirt, falls with the square of the dirt
+        baseRate = {0.05, 0, 1},
+        dirtInfectionRate = {0.001, 0, 1}, -- per animal at full dirt, falls with the square of the dirt
+        deathRate = {0.004, 0, 1}, -- per hour at full severity, in the second half of an untreated illness
         sheddingPerHour = {0.03, 0, 1},
         immunityHours = {360, 1, 100000},
         productivityLoss = {0.6, 0, 1} -- at full severity in the whole barn
+    },
+    animals = {
+        dirtPerHour = {0.004, 0, 1}
+    },
+    -- Dirt removed per half second of work by hand.
+    care = {
+        brushAnimal = {0.04, 0, 1},
+        washAnimal = {0.08, 0, 1},
+        washFloor = {0.01, 0, 1},
+        scrapeFloor = {0.02, 0, 1}
     },
     hygiene = {
         dirtPerHour = {0.003, 0, 1},
@@ -32,7 +43,7 @@ local VALUES = {
     costs = {
         cleanBarn = {150, 0, 100000},
         disinfectBarn = {250, 0, 100000},
-        treatGroup = {25, 0, 100000} -- per animal
+        treatGroup = {25, 0, 100000} -- per infectious animal
     },
     scoreWeights = {
         quarantine = {0.3, 0, 1},

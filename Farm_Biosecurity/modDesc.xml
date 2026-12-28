@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>1.4.0.0</version>
+ <version>1.5.0.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -12,13 +12,24 @@ Features:
 - Respiratory, digestive and general diseases with recovery and temporary immunity.
 - Animal types that are new to a barn start in quarantine for 48 in-game hours.
 - Five actions: clean barn, disinfect, start or release quarantine and treat sick animals.
+- Every animal gets dirty and sick on its own and can infect others. A long untreated illness can kill it.
+- Clean by hand: horse brush, high-pressure washer, shovel or bucket on a vehicle.
 - Neglected barns get dirty visibly. Sick animals produce less.
 
 How to use:
 Open the in-game menu, select the AgriSystems page and choose a barn. Clean first, then disinfect: the disinfectant does not work on heavy dirt and needs one in-game hour. Request the release from quarantine yourself. It is granted when the time is over, the animals are no longer sick and the barn is clean enough.
+Cleaning by hand is free: brush or hose down single animals, hose down dirt patches, or drive over them with a shovel. The menu button is the quick, paid way.
 
 Good to know:
-Animals that are already in the barn when you install the mod count as healthy. Health and reproduction of the animals stay as in the base game.
+Animals that are already in the barn when you install the mod count as healthy. Health and reproduction values of the animals stay as in the base game.
+
+Changelog 1.5.0.0:
+- Single animals get dirty first, then sick, and infect others. A long untreated illness can kill them.
+- Clean animals with the horse brush or the high-pressure washer. Clean the floor with the washer or a shovel.
+- Symbols above dirty and sick animals nearby. The menu shows how many animals of a group are sick.
+- Treatment is paid per infectious animal instead of per animal in the group.
+- Dirt patches no longer shine as squares in low sun.
+- Debug: dirt of the animals, share of sick animals, let one animal die.
 
 Changelog 1.4.0.0:
 - A heavily neglected barn can now make animals sick by itself. Immunity lasts 15 instead of 30 in-game days.
@@ -59,13 +70,24 @@ Funktionen:
 - Atemwegs-, Verdauungs- und allgemeine Erkrankungen mit Genesung und zeitweiser Immunität.
 - Tierarten, die neu in einen Stall kommen, starten für 48 Spielstunden in Quarantäne.
 - Fünf Aktionen: Stall reinigen, desinfizieren, Quarantäne starten oder freigeben und kranke Tiere behandeln.
+- Jedes Tier verdreckt und erkrankt für sich und kann andere anstecken. Lange unbehandelte Krankheiten können tödlich enden.
+- Reinigen von Hand: Pferdebürste, Hochdruckreiniger, Schaufel am Fahrzeug.
 - Vernachlässigte Ställe verschmutzen sichtbar. Kranke Tiere bringen weniger Ertrag.
 
 So geht's:
 Öffne das Spielmenü, wähle die AgriSystems-Seite und dann einen Stall. Reinige zuerst und desinfiziere danach: Auf starkem Schmutz wirkt das Desinfektionsmittel nicht, und es braucht eine Spielstunde. Die Freigabe aus der Quarantäne forderst du selbst an. Sie wird erteilt, wenn die Zeit um ist, die Tiere nicht mehr krank sind und der Stall sauber genug ist.
+Reinigen von Hand ist kostenlos: einzelne Tiere bürsten oder abspritzen, Dreckflecken abspritzen oder mit einer Schaufel überfahren. Der Menüknopf ist der schnelle, bezahlte Weg.
 
 Gut zu wissen:
-Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Gesundheit und Vermehrung der Tiere bleiben wie im Grundspiel.
+Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Werte für Gesundheit und Vermehrung bleiben wie im Grundspiel.
+
+Changelog 1.5.0.0:
+- Zuerst verdrecken einzelne Tiere, dann werden sie krank und stecken andere an. Lange unbehandelte Krankheiten können tödlich enden.
+- Tiere mit der Pferdebürste oder dem Hochdruckreiniger säubern, den Boden mit dem Hochdruckreiniger oder einer Schaufel.
+- Symbole über schmutzigen und kranken Tieren in der Nähe. Das Menü zeigt, wie viele Tiere einer Gruppe krank sind.
+- Die Behandlung kostet pro ansteckendem Tier statt pro Tier der Gruppe.
+- Dreckflecken glänzen bei tief stehender Sonne nicht mehr als Quadrat.
+- Debug: Schmutz der Tiere, Anteil kranker Tiere, ein Tier sterben lassen.
 
 Changelog 1.4.0.0:
 - Ein stark vernachlässigter Stall kann Tiere jetzt selbst krank machen. Immunität hält 15 statt 30 Spieltage.
@@ -116,5 +138,6 @@ Changelog 1.1.0.0:
   <sourceFile filename="scripts/gui/AgriSystemsBiosecurityMenuPage.lua"/>
   <sourceFile filename="scripts/gui/AgriSystemsBiosecurityGui.lua"/>
   <sourceFile filename="scripts/AgriSystemsBarnVisuals.lua"/>
+  <sourceFile filename="scripts/AgriSystemsHandTools.lua"/>
  </extraSourceFiles>
 </modDesc>

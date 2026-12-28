@@ -27,7 +27,7 @@
         <text name="agsBio_hint_empty" text="This barn holds no animals."/>
         <text name="agsBio_hint_disinfecting" text="Disinfectant is taking effect. This takes an in-game hour."/>
         <text name="agsBio_hint_clean_first" text="Clean the barn first. Disinfectant does not work on heavy dirt."/>
-        <text name="agsBio_hint_default" text="New animals enter quarantine. A clean barn and quarantine reduce the risk of infection."/>
+        <text name="agsBio_hint_default" text="New animals enter quarantine. Clean animals, a clean barn and quarantine reduce the risk of infection. Brush, high-pressure washer and shovel clean by hand."/>
         <text name="agsBio_column_group" text="Group (animals)"/>
         <text name="agsBio_column_status" text="Health"/>
         <text name="agsBio_column_quarantine" text="Quarantine"/>
@@ -39,6 +39,13 @@
         <text name="agsBio_sign_sick" text="Sick"/>
         <text name="agsBio_sign_dirty" text="Dirty"/>
         <text name="agsBio_status_incubating" text="Infected, not visible"/>
+        <text name="agsBio_sickCount" text="%d of %d sick"/>
+        <text name="agsBio_brush" text="Brush %s (dirt %d %%)"/>
+        <text name="agsBio_wash" text="Hose down %s (dirt %d %%)"/>
+        <text name="agsBio_notify_died" text="%s: %s died of a disease"/>
+        <text name="agsBio_debug_animalDirt" text="Debug: dirt of the animals"/>
+        <text name="agsBio_debug_sickShare" text="Debug: share of sick animals"/>
+        <text name="agsBio_debug_kill" text="Debug: let one animal die"/>
         <text name="agsBio_debug_none" text="None"/>
         <text name="agsBio_disease_none" text="None"/>
         <text name="agsBio_outputLoss" text="Output lost to disease"/>

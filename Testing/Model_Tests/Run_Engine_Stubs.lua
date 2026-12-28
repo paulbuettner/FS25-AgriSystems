@@ -466,13 +466,26 @@ g_currentMission.animalSystem = {
     getSubTypeByName = function(_, name) return name == subType.name and subType or nil end
 }
 local function herd(count)
-    return {{getSubTypeIndex = function() return 1 end, getNumAnimals = function() return count end}}
+    return {{getSubTypeIndex = function() return 1 end, getNumAnimals = function() return count end,
+        changeNumAnimals = function(_, delta)
+            count = count + delta
+            if count >= 0 then return 0 end
+            local rest = count
+            count = 0
+            return rest
+        end}}
 end
 local function newBarn(isServer, savegame)
     local p = {isServer = isServer, clusters = herd(5), dirty = 0}
     function p:getNextDirtyFlag() return 1 end
     function p:raiseDirtyFlags() self.dirty = self.dirty + 1 end
     function p:getClusters() return self.clusters end
+    function p:getClusterSystem()
+        return {updateNow = function()
+            if self.clusters[1]:getNumAnimals() == 0 then self.clusters = {} end
+            H.onHusbandryAnimalsUpdate(self, self.clusters)
+        end}
+    end
     function p:getOwnerFarmId() return 1 end
     function p:getName() return "Barn" end
     function p:getIsSynchronized() return true end
@@ -499,11 +512,15 @@ assert(g_currentMission.money == 850)
 
 -- Save and reload.
 saved, saveKey = {}, "placeables.placeable(0)"
+barnSpec.state.groups.COW_HOLSTEIN.animals[3] = {dirt = 0.4, disease = {groupId = "COW_HOLSTEIN",
+    status = "infectious", diseaseId = "digestive", elapsedHours = 7, severity = 0.5}}
 H.saveToXMLFile(barn, newXml(saved, true), saveKey .. "." .. bioName)
 local loaded, loadedSpec = newBarn(true, {xmlFile = newXml(saved, true), key = saveKey})
 assert(loadedSpec.clockHours == 1 and loadedSpec.state.groups.COW_HOLSTEIN.quarantine.active, "state not restored")
 H.onHusbandryAnimalsUpdate(loaded, loaded.clusters)
 assert(loadedSpec.state.groups.COW_HOLSTEIN.numAnimals == 5)
+local third = loadedSpec.state.groups.COW_HOLSTEIN.animals[3]
+assert(third.dirt == 0.4 and third.disease.diseaseId == "digestive" and third.disease.elapsedHours == 7, "animal not restored")
 loaded.clusters = {}
 H.onHourChanged(loaded, 2)
 assert(loadedSpec.state.groups.COW_HOLSTEIN == nil, "sold cohort stays")
@@ -526,6 +543,9 @@ local clientBarn, clientBarnSpec = newBarn(false)
 H.onWriteStream(barn, 0, connectionToClient)
 H.onReadStream(clientBarn, 0, connectionToServer)
 assert(#stream == 0 and clientBarnSpec.state.groups.COW_HOLSTEIN.quarantine.active)
+local sent = clientBarnSpec.state.groups.COW_HOLSTEIN
+assert(#sent.animals == 5 and math.abs(sent.animals[3].dirt - 0.4) < 0.01 and sent.animals[3].disease.status == "infectious")
+barnSpec.state.groups.COW_HOLSTEIN.animals[3] = {}
 H.onHourChanged(barn, 2)
 H.onWriteUpdateStream(barn, 0, connectionToClient, 1)
 H.onReadUpdateStream(clientBarn, 0, 0, connectionToServer)
@@ -553,6 +573,9 @@ assert(barnSpec.state.groups.COW_HOLSTEIN.quarantine.releaseRequested)
 
 -- Debug options: every value of every target can be set and is shown afterwards.
 barn.setAgriSystemsDebugValue = H.setAgriSystemsDebugValue
+-- Ten animals, so every step of the sick share is possible.
+barn.clusters = herd(10)
+H.onHusbandryAnimalsUpdate(barn, barn.clusters)
 local stateBefore = barnSpec.state
 assert(not page.optDebugLevel.disabled)
 for index, target in ipairs(bio.DebugValues.TARGETS) do
@@ -565,7 +588,7 @@ for index, target in ipairs(bio.DebugValues.TARGETS) do
         page.optDebugLevel.state = level
         page:onClickDebugLevel()
         local expected = level
-        if target.name == "advanceHours" then expected = 1 end
+        if target.isCommand then expected = 1 end
         if target.name == "phaseHours" then
             expected = math.min(level, bio.DebugValues.getIndex(barnSpec.state, target, "COW_HOLSTEIN", 0))
         end
@@ -575,15 +598,19 @@ for index, target in ipairs(bio.DebugValues.TARGETS) do
 end
 H.setAgriSystemsDebugValue(barn, "status", "COW_HOLSTEIN", "susceptible")
 H.setAgriSystemsDebugValue(barn, "phaseHours", "COW_HOLSTEIN", 48)
-assert(barnSpec.state.groups.COW_HOLSTEIN.disease.elapsedHours == 0, "phase of a healthy group")
+assert(barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.elapsedHours == 0, "phase of a healthy group")
 local clock = barnSpec.clockHours
 H.setAgriSystemsDebugValue(barn, "advanceHours", nil, 24)
 assert(barnSpec.clockHours == clock + 24, "fast-forward ignored")
 H.setAgriSystemsDebugValue(barn, "severity", "COW_HOLSTEIN", 0.3)
-assert(barnSpec.state.groups.COW_HOLSTEIN.disease.status == "infectious", "severity lost on a healthy group")
+assert(barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.status == "infectious", "severity lost on a healthy group")
 local clientState = clientBarnSpec.state
 H.setAgriSystemsDebugValue(clientBarn, "dirt", nil, 1)
 assert(clientBarnSpec.state == clientState, "client changes a value")
+-- A dead animal leaves the barn of the base game.
+local numCows = barn.clusters[1]:getNumAnimals()
+H.setAgriSystemsDebugValue(barn, "kill", "COW_HOLSTEIN", 1)
+assert(barn.clusters[1]:getNumAnimals() == numCows - 1 and barnSpec.state.groups.COW_HOLSTEIN.numAnimals == numCows - 1)
 barnSpec.state = stateBefore
 
 -- Menu artwork -----------------------------------------------------------------
@@ -642,18 +669,18 @@ checkArtwork("Farm_Biosecurity", "AgriSystemsBiosecurityGui", "biosecurity page"
 notes = {}
 barn.isClient, barn.clusters = true, herd(4)
 H.onHusbandryAnimalsUpdate(barn, barn.clusters)
-local cow = barnSpec.state.groups.COW_HOLSTEIN.disease
+local cow = barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease
 cow.status, cow.diseaseId, cow.elapsedHours = "incubating", "respiratory", 23.5
 H.onHourChanged(barn, 3)
 assert(#notes == 1 and notes[1][1] == "critical", "outbreak not reported once")
-barnSpec.state.groups.COW_HOLSTEIN.disease.severity = 0.5
+barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.severity = 0.5
 assert(H.updateProduction(barn, function(_, food) return food end, 0.8) < 0.8, "sick animals produce normally")
 local info = {}
 H.updateInfo(barn, noop, info)
 assert(#info == 4 and info[3].title == "agsBio_outputLoss" and info[4].accentuate)
 g_currentMission.money = 1000
 assert(H.requestAgriSystemsBiosecurityAction(barn, "treatGroup", "COW_HOLSTEIN", connection(7)))
-assert(g_currentMission.money == 900, "treatment is not paid per animal")
+assert(g_currentMission.money == 975, "treatment is not paid per sick animal")
 
 -- World effects: patches follow the dirt, sit under animals and vanish after cleaning.
 local nodes, world = {}, 1
@@ -673,7 +700,7 @@ getHasClassId = function(n) return nodes[n].shader ~= nil end
 getHasShaderParameter = function(n, name) return nodes[n].shader == name end
 getShaderParameter = function(n) return 0, nodes[n].dirt or 0, 0, 0 end
 setShaderParameter = function(n, _, x, y) nodes[n].dirt = x or y end
-entityExists = function(n) return nodes[n] ~= nil and not nodes[n].deleted end
+entityExists = function(n) return n ~= nil and nodes[n] ~= nil and not nodes[n].deleted end
 delete = function(n) nodes[n].deleted = true end
 clone = function(n) assert(nodes[n]) return newNode(nil, {isPatch = true}) end
 link, setDirection, setScale, setWorldTranslation = noop, noop, noop, noop
@@ -720,14 +747,88 @@ local function show(dirt)
     for _, node in ipairs(nodes) do if node.isPatch and node.visible and not node.deleted then count = count + 1 end end
     return count
 end
-assert(show(0) == 0 and nodes[animals[1].mesh].dirt == 0, "clean barn looks dirty")
+assert(show(0) == 0 and nodes[wall].dirt == 0, "clean barn looks dirty")
+barnSpec.state.groups.COW_HOLSTEIN.animals[1].dirt, barnSpec.state.groups.COW_HOLSTEIN.animals[2].dirt = 0.9, 0.2
 local half = show(0.5)
 assert(half == V.getNumPatches(0.5) and half > 5, "wrong number of patches")
-assert(nodes[wall].dirt == 0.5 and nodes[animals[30].mesh].dirt == 0.5, "dirt is invisible")
+assert(nodes[wall].dirt == 0.5, "dirt is invisible")
+assert(nodes[animals[1].mesh].dirt == 0.9 and nodes[animals[2].mesh].dirt == 0.2, "animals are not dirty one by one")
 assert(show(1) == V.getNumPatches(1))
 assert(show(0.05) == 0, "patches stay after cleaning")
+
+-- Cleaning by hand: brush, high-pressure washer and shovel, on the server at most twice per second.
+barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease = {}
+barnSpec.state = bio.Simulation.validateState(barnSpec.state)
+local nativeBrush, nativeWash, texts = 0, 0, {}
+HandToolHorseBrush = {onUpdate = function() nativeBrush = nativeBrush + 1 end}
+HandToolHPWLance = {onUpdate = function() nativeWash = nativeWash + 1 end}
+g_soundManager = {getIsSamplePlaying = function() return false end, playSample = noop, stopSample = noop}
+g_inputBinding = {setActionEventText = function(_, _, text) texts[#texts + 1] = text end, setActionEventActive = noop}
+setTranslation, g_server, g_time = noop, {}, 1000
+localDirectionToWorld = function() return 0, 0, 1 end
+dofile("Farm_Biosecurity/scripts/AgriSystemsHandTools.lua")
+AgriSystemsHandTools:loadMap()
+AgriSystemsHandTools:loadMap()
+local target = animals[1].collision
+local player = {isOwner = true, farmId = 1, targeter = {getClosestTargetedNodeFromType = function() return target end}}
+local function getCow(index) return barnSpec.state.groups.COW_HOLSTEIN.animals[index].dirt end
+local function use(class, spec, times)
+    local tool = {getCarryingPlayer = function() return player end, raiseDirtyFlags = noop,
+        spec_horseBrush = spec, spec_highPressureWasherLance = spec}
+    for _ = 1, times do
+        g_time = g_time + 500
+        class.onUpdate(tool, 500)
+    end
+end
+local brush = {samples = {}, brushNode = 1, originalPos = {0, 0, 0}, isCleaning = false}
+use(HandToolHorseBrush, brush, 3)
+assert(getCow(1) == 0.9 and nativeBrush == 0 and #texts == 3, "brush cleans without the button")
+brush.isCleaning = true
+use(HandToolHorseBrush, brush, 3)
+assert(math.abs(getCow(1) - 0.78) < 0.001 and getCow(2) == 0.2 and nodes[animals[1].mesh].dirt == getCow(1), "brush")
+assert(not H.requestAgriSystemsBiosecurityAction(barn, "brushAnimal", "COW_HOLSTEIN", nil, 1), "faster than possible")
+player.farmId = 2
+use(HandToolHorseBrush, brush, 1)
+assert(math.abs(getCow(1) - 0.78) < 0.001 and nativeBrush == 1, "foreign animals can be brushed")
+player.farmId, target = 1, nil
+use(HandToolHorseBrush, brush, 1)
+assert(nativeBrush == 2, "horses lost their brush")
+local lance, hitNode, hitX = {isActivated = true, raycastNode = 1, washDistance = 10}, animals[2].collision, 0
+local floorRay = raycastClosest
+raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1) end
+use(HandToolHPWLance, lance, 1)
+assert(math.abs(getCow(2) - 0.12) < 0.001 and nativeWash == 1, "washer does not clean animals")
+raycastClosest = floorRay
+local before = show(1)
+raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1) end
+getAnimalFromCollisionNode = function(n) return n ~= world and 1 or 0, n end
+hitNode, hitX = world, V.barns[barn].patches[3].x
+local worked = V.barns[barn].patches[3]
+use(HandToolHPWLance, lance, 4)
+assert(math.abs(bio.Simulation.getBarn(barnSpec.state).dirt - 0.96) < 0.001, "washer does not clean the floor")
+assert(#V.barns[barn].patches < before and nodes[worked.node].deleted, "the cleaned patch stays")
+g_localPlayer = {getCurrentVehicle = function() return {getLastSpeed = function() return 5 end, rootVehicle = {childVehicles = {
+    {}, {spec_shovel = {shovelNodes = {{node = newNode(nil, {x = V.barns[barn].patches[1].x})}}}}}}} end}
+g_currentMission.getFarmId = function() return 1 end
+g_time = g_time + 500
+AgriSystemsHandTools:update(500)
+assert(math.abs(bio.Simulation.getBarn(barnSpec.state).dirt - 0.94) < 0.001, "shovel does not clean the floor")
+-- Three cows leave three patches, each of them vanishes after a third of the work.
+local allAnimals = animals
+animals = {allAnimals[1], allAnimals[2], allAnimals[3]}
+show(0)
+raycastClosest = floorRay
+assert(show(1) == 3)
+raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1) end
+hitX = V.barns[barn].patches[2].x
+use(HandToolHPWLance, lance, 32)
+V:update(10000)
+assert(#V.barns[barn].patches == 2 and math.abs(bio.Simulation.getBarn(barnSpec.state).dirt - 0.7) < 0.03, "work without effect")
+g_localPlayer = nil
+AgriSystemsHandTools:update(500)
 H.onDelete(barn)
 assert(next(V.barns) == nil)
+barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.status = "infectious"
 local slot = V.getSign(barnSpec.state)
 assert(slot == 4, "sick barn without symbol")
 V:deleteMap()

@@ -29,13 +29,24 @@ New in Spray 1.4.0.0 / Farm 1.3.0.0, all untested:
 - The log lines `visible dirt on <animal>: true/false` and `parts can get dirty` tell which models support dirt.
 - Outbreak: message, less milk, treatment button and its price.
 
-Seen by the user on 2026-12-28 (version not stated): dirt patches appear under a cow on the pasture. Known fault, not fixed yet: in low sun the whole square of a patch shines, so its edges are visible.
+Seen by the user on 2026-12-28 (version not stated): dirt patches appear under a cow on the pasture. Fault, changed in Farm 1.5.0.0 but not retested: in low sun the whole square of a patch shines, so its edges are visible.
 
 New in Spray 1.5.0.0 / Farm 1.4.0.0, all untested:
 - Click a cleaning button while the sprayer is on, without money and during a cleaning step: a message names the reason.
 - During a cleaning step try to turn on, fold and hire a helper: all are refused, the first two with a message.
 - With Precision Farming: nozzles fail and flushing is visible.
 - Fast-forward the barn with the debug option; ride a horse and bring it back: no new quarantine.
+
+Log of the same evening with Spray 1.4.1.0 / Farm 1.3.1.0: no errors or call stacks. `COW_ANGUS` supports visible dirt, the cow pasture has no parts that can get dirty, the Vantage 4300 offers 9 separately controlled nozzles. The game warns once about the non-binary meshes of `dirtPatches.i3d`.
+
+New in Farm 1.5.0.0, all untested:
+- Set the dirt of the barn to 100 %: patches have no shining square edges in low sun and are not cut off.
+- Set the dirt of the animals to 100 %: take the horse brush, walk up to a cow. The text with the dirt appears; holding the button cleans this cow only.
+- Hose down a cow and a dirt patch with the high-pressure washer. The worked patch vanishes first.
+- Drive over patches with a wheel loader or skid steer shovel.
+- Set the share of sick animals to 20 %: only some cows carry a symbol, the menu shows their number. Fast-forward: others get infected.
+- Let one animal die with the debug option: message, and the number of animals in the game drops by one.
+- The brush still works on horses.
 
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
@@ -73,7 +84,7 @@ Record the exact Farming Simulator 25 version shown in the game or in the first 
 7. Advance a few in-game hours, then clean and disinfect the barn.
 8. Save, exit to menu, reload and inspect log.txt again.
 
-The current logical cohort model aggregates all engine clusters of the same configured animal subtype within one husbandry. It does not yet distinguish same-subtype subgroups inside one pen.
+The current logical cohort model aggregates all engine clusters of the same configured animal subtype within one husbandry. Within a cohort up to 60 animals have their own dirt and illness.
 
 ## 5. Send back
 The minimum information needed to continue safely:

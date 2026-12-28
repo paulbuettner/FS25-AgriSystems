@@ -2,6 +2,18 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
+## [Farm Biosecurity 1.5.0.0] - 2026-12-28
+Not tested in the game yet.
+### Added
+- Every animal (up to 60 per group, larger herds are represented by 60) has its own dirt and illness, infects others and can die of a long untreated illness.
+- Cleaning by hand: horse brush and high-pressure washer on animals, washer and shovels on dirt patches. It is free, the server limits its speed.
+- Symbols above dirty and sick animals nearby; debug options for animal dirt, share of sick animals and death.
+### Changed
+- Treatment is paid per infectious animal. The menu shows how many animals are sick.
+- Saves from 1.4 keep quarantine, dirt and germs of a barn; its animals start healthy.
+### Fixed
+- Dirt patches shone as squares in low sun: the mesh follows the dirt and gloss maps remove the shine of transparent parts.
+
 ## [Spray & Hygiene 1.5.0.0, Farm Biosecurity 1.4.0.0] - 2026-12-28
 Not tested in the game yet.
 ### Added

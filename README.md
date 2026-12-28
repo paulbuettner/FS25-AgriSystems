@@ -41,8 +41,10 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 - Manure, mud, straw and puddles spread around the animals until you clean the barn.
 - New animals can bring diseases that spread between groups and through the barn.
 - Quarantine, cleaning, disinfection and treatment keep outbreaks under control.
+- Single animals get dirty and sick first, infect others and can die if nobody treats them.
+- Clean them with the horse brush or the high-pressure washer, and the floor with the washer or a shovel.
 - Sick animals produce less. Messages and symbols above the barn tell you when to act.
-- Health and reproduction of the animals stay as in the base game.
+- Health and reproduction values of the animals stay as in the base game.
 
 </td>
 </tr>

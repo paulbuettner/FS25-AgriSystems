@@ -98,7 +98,9 @@ function Page:onClickDebugLevel()
 end
 
 local function getDebugText(target, value)
-    if target.name == "status" or target.name == "disease" then
+    if target.name == "kill" then
+        return value == 0 and "-" or "1"
+    elseif target.name == "status" or target.name == "disease" then
         return g_i18n:getText("agsBio_" .. target.name .. "_" .. value)
     elseif target.name == "quarantineHours" and value == 0 then
         return g_i18n:getText("agsBio_debug_none")
@@ -174,16 +176,15 @@ local function formatPercent(value)
 end
 
 -- An incubating cohort looks healthy, so the menu must not give it away.
-local function getStatusText(record)
-    local status = record.disease.status
+local function getStatusText(id, record)
+    local disease = Simulation.getDisease(id, record)
+    local status = disease.status
     if status == "incubating" then status = "susceptible" end
-    local text = g_i18n:getText("agsBio_status_" .. status)
-    if Mod.DiseaseModel.isSick(record.disease) then
-        text = string.format("%s (%s, %s)", text,
-            g_i18n:getText("agsBio_disease_" .. (record.disease.diseaseId or "generic")),
-            formatPercent(record.disease.severity))
+    if Simulation.getNumSick(record) > 0 then
+        return string.format("%s (%s)", AgriSystemsHusbandry.getSickText(record),
+            g_i18n:getText("agsBio_disease_" .. (disease.diseaseId or "generic")))
     end
-    return text
+    return g_i18n:getText("agsBio_status_" .. status)
 end
 
 local function getQuarantineText(record, clockHours)
@@ -192,7 +193,7 @@ local function getQuarantineText(record, clockHours)
     local key = "agsBio_quarantine_waiting"
     if hours > 0 then
         key = "agsBio_quarantine_remaining"
-    elseif Mod.DiseaseModel.isSick(record.disease) then
+    elseif Simulation.getNumSick(record) > 0 then
         key = "agsBio_quarantine_sick"
     elseif not record.quarantine.hygieneCompliant then
         key = "agsBio_quarantine_dirty"
@@ -239,7 +240,7 @@ function Page:refresh()
         local record = id ~= nil and state.groups[id] or nil
         self["rowCohort" .. row]:setVisible(record ~= nil and id == self.selectedGroupId)
         self["txtName" .. row]:setText(record ~= nil and string.format("%s (%d)", titles[row], record.numAnimals) or "")
-        self["txtStatus" .. row]:setText(record ~= nil and getStatusText(record) or "")
+        self["txtStatus" .. row]:setText(record ~= nil and getStatusText(id, record) or "")
         self["txtQuarantine" .. row]:setText(record ~= nil and getQuarantineText(record, spec.clockHours) or "")
     end
     if state == nil then
