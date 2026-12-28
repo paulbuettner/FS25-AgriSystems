@@ -86,7 +86,11 @@
             <MultiTextOption profile="agsSprayOption" position="306px -204px" id="optCalibrationEnabled" onClick="onClickCalibrationEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
             <Text profile="agsSprayCell" position="24px -266px" size="272px 48px" text="$l10n_ags_setting_wear_rate"/>
             <MultiTextOption profile="agsSprayOption" position="306px -266px" id="optWearRate" onClick="onClickWearRate" texts="0,5x|1,0x|1,5x|2,0x|2,5x|3,0x"/>
-            <Text profile="agsSprayNote" position="24px -424px" size="512px 54px" id="txtSettingsStatus" textMaxNumLines="2"/>
+            <Text profile="agsSprayCell" position="24px -328px" size="272px 48px" text="$l10n_ags_debug_value"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -328px" id="optDebugValue" onClick="onClickDebugValue" texts="$l10n_ags_hud_condition|$l10n_ags_menu_calibration|$l10n_ags_hud_blockage|$l10n_ags_menu_tank|$l10n_ags_menu_lines|$l10n_ags_menu_filters"/>
+            <Text profile="agsSprayCell" position="24px -390px" size="272px 48px" text="$l10n_ags_debug_level"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -390px" id="optDebugLevel" onClick="onClickDebugLevel" texts="0 %|10 %|20 %|30 %|40 %|50 %|60 %|70 %|80 %|90 %|100 %"/>
+            <Text profile="agsSprayNote" position="24px -452px" size="512px 54px" id="txtSettingsStatus" textMaxNumLines="2"/>
         </Bitmap>
     </GuiElement>
 </GUI>

@@ -42,5 +42,7 @@
         <text name="ags_hud_wind" text="Strong wind: %d km/h"/>
         <text name="input_AGS_CLEAN_SPRAYER" text="Clean sprayer"/>
         <text name="input_AGS_TOGGLE_HUD" text="Toggle sprayer display"/>
+        <text name="ags_debug_value" text="Debug: value"/>
+        <text name="ags_debug_level" text="Debug: set to"/>
     </texts>
 </l10n>

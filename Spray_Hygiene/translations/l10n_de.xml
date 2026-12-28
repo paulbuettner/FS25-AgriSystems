@@ -42,5 +42,7 @@
         <text name="ags_hud_wind" text="Starker Wind: %d km/h"/>
         <text name="input_AGS_CLEAN_SPRAYER" text="Spritze reinigen"/>
         <text name="input_AGS_TOGGLE_HUD" text="Spritzenanzeige ein/aus"/>
+        <text name="ags_debug_value" text="Debug: Wert"/>
+        <text name="ags_debug_level" text="Debug: Einstellen auf"/>
     </texts>
 </l10n>

@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>1.4.0.0</version>
+    <version>1.4.1.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -25,6 +25,9 @@ Get into the vehicle, open the in-game menu and select the AgriSystems page. Sta
 
 Good to know:
 Application rate, consumption and yield stay as in the base game. You can see blocked nozzles in the spray, and they add damage to the machine.
+
+Changelog 1.4.1.0:
+- Debug options in the menu: the host can set condition, calibration, blockage and residues directly.
 
 Changelog 1.4.0.0:
 - Blocked nozzles visibly sputter and then fail one by one. How finely depends on the sprayer model.
@@ -67,6 +70,9 @@ Steig in das Fahrzeug, öffne das Spielmenü und wähle die AgriSystems-Seite. D
 
 Gut zu wissen:
 Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Verstopfte Düsen siehst du am Spritzbild, und sie erhöhen den Schaden am Gerät.
+
+Changelog 1.4.1.0:
+- Debug-Optionen im Menü: Der Host kann Zustand, Kalibrierung, Verstopfung und Rückstände direkt einstellen.
 
 Changelog 1.4.0.0:
 - Verstopfte Düsen sprühen sichtbar unregelmäßig und fallen einzeln aus. Wie fein, hängt vom Modell der Spritze ab.

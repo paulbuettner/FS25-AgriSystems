@@ -151,6 +151,7 @@ end
 
 function Spec.registerFunctions(vehicleType)
     SpecializationUtil.registerFunction(vehicleType, "requestAgriSystemsCleaningAction", Spec.requestAgriSystemsCleaningAction)
+    SpecializationUtil.registerFunction(vehicleType, "setAgriSystemsDebugValue", Spec.setAgriSystemsDebugValue)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsProductClass", Spec.getAgriSystemsProductClass)
 end
 
@@ -509,6 +510,26 @@ end
 function Spec:actionEventToggleHud()
     local config = AgriSystemsSprayHygiene.CONFIG
     if config ~= nil then config.showHud = not config.showHud end
+end
+
+-- Test help for the host: sets one value directly. Clients have no way to call this.
+function Spec:setAgriSystemsDebugValue(name, percent)
+    local spec = self[SPEC_TABLE_NAME]
+    if not self.isServer or spec == nil then return end
+    percent = safeNumber(percent, 0, 100, 0)
+    local Condition, Cleaning = AgriSystemsSprayHygiene.SprayerCondition, AgriSystemsSprayHygiene.SprayerCleaning
+    if name == "blockage" then
+        spec.condition = Condition.setNozzleBlockage(spec.condition, NOZZLE_GROUP, percent)
+    elseif name == "condition" or name == "calibration" then
+        local condition = Condition.validateState(spec.condition)
+        condition[name] = percent
+        condition.wear = 100 - condition.condition
+        spec.condition = condition
+    elseif spec.cleaning.residues[name] ~= nil then
+        spec.cleaning = Cleaning.cleanCompartment(spec.cleaning, name, 1)
+        spec.cleaning = Cleaning.addResidue(spec.cleaning, name, self:getAgriSystemsProductClass() or "HERBICIDE", percent / 100)
+    end
+    markStateDirty(self, spec)
 end
 
 -- Only asks for the most useful step, the server decides.

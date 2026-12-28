@@ -243,6 +243,20 @@ g_currentMission.controlledVehicle = vehicle
 sprayPage:refresh()
 assert(sprayPage.txtCondition.text == "100,0 %" and sprayPage.barCondition.size[1] == 1)
 assert(sprayPage.boxCleaning.visible and sprayPage.txtLines.text == "100,0 %")
+-- Debug options set the chosen value and show the current one.
+vehicle.setAgriSystemsDebugValue = Spec.setAgriSystemsDebugValue
+for state, key in ipairs({"Condition", "Calibration", "Blockage", "Tank", "Lines", "Filters"}) do
+    sprayPage.optDebugValue.state, sprayPage.optDebugLevel.state = state, 7
+    sprayPage:onClickDebugLevel()
+    assert(sprayPage["txt" .. key].text == "60,0 %" and sprayPage.optDebugLevel.state == 7, "debug option ignored: " .. key)
+end
+assert(spec.condition.wear == 40 and not sprayPage.optDebugLevel.disabled)
+sprayPage.optDebugValue.state = 1
+sprayPage.optDebugLevel.state = 11
+sprayPage:onClickDebugLevel()
+assert(sprayPage.txtCondition.text == "100,0 %")
+Spec.setAgriSystemsDebugValue(client, "condition", 0)
+assert(clientSpec.condition.condition == 100, "client changes a value")
 local host = g_server
 g_server, g_client = nil, {getServerConnection = function() return {sendEvent = noop} end}
 sprayPage:onFrameOpen()

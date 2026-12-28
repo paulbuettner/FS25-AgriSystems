@@ -2,6 +2,11 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
+## [Spray & Hygiene 1.4.1.0] - 2026-12-28
+Not tested in the game yet.
+### Added
+- Two debug options on the menu page: the host picks a value (condition, calibration, blockage, residues) and sets it from 0 to 100 %.
+
 ## [Spray & Hygiene 1.4.0.0, Farm Biosecurity 1.3.0.0] - 2026-12-28
 Not tested in the game yet.
 ### Added
