@@ -23,11 +23,11 @@
             <Bitmap profile="fs25_menuHeaderIconBg">
                 <Bitmap profile="fs25_menuHeaderIcon" size="50px 50px" name="agsSlot0"/>
             </Bitmap>
-            <Text profile="fs25_menuHeaderTitle" text="$l10n_agsBio_modName" size="650px 32px"/>
+            <Text profile="fs25_menuHeaderTitle" text="$l10n_agsBio_modName" size="1000px 32px" textAlignment="left"/>
         </GuiElement>
 
         <!-- Bitmaps named agsSlotN show slot N of gui/menuIcons.dds, slot 1 is plain white. -->
-        <Bitmap profile="agsBioPanel" position="0px -90px" size="500px 520px" name="agsSlot1">
+        <Bitmap profile="agsBioPanel" position="43px -40px" size="500px 520px" name="agsSlot1">
             <Bitmap profile="agsBioAccent" position="0px 0px" width="500px" name="agsSlot1"/>
             <Bitmap profile="agsBioIcon" position="24px -22px" name="agsSlot2"/>
             <Text profile="agsBioTitle" position="66px -22px" size="410px 30px" text="$l10n_agsBio_barn"/>
@@ -54,7 +54,7 @@
             <Text profile="agsBioNote" position="24px -316px" size="452px 120px" id="txtHint"/>
         </Bitmap>
 
-        <Bitmap profile="agsBioPanel" position="520px -90px" size="840px 520px" name="agsSlot1">
+        <Bitmap profile="agsBioPanel" position="563px -40px" size="840px 520px" name="agsSlot1">
             <Bitmap profile="agsBioAccent" position="0px 0px" width="840px" name="agsSlot1"/>
             <Bitmap profile="agsBioIcon" position="24px -22px" name="agsSlot5"/>
             <Text profile="agsBioTitle" position="66px -22px" size="330px 30px" text="$l10n_agsBio_cohorts"/>

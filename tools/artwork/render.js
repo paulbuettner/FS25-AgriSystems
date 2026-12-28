@@ -8,8 +8,8 @@ const root = path.resolve(__dirname, "../..");
 const JOBS = [
   ["logo_spray", 512, 512, "dxt1", "Spray_Hygiene/icon_FS25_AgriSystems_SprayHygiene.dds"],
   ["logo_biosecurity", 512, 512, "dxt1", "Farm_Biosecurity/icon_FS25_AgriSystems_FarmBiosecurity.dds"],
-  ["menu_spray", 512, 256, "dxt5", "Spray_Hygiene/gui/menuIcons.dds"],
-  ["menu_biosecurity", 512, 256, "dxt5", "Farm_Biosecurity/gui/menuIcons.dds"],
+  ["menu_spray", 256, 128, "dxt5", "Spray_Hygiene/gui/menuIcons.dds"],
+  ["menu_biosecurity", 256, 128, "dxt5", "Farm_Biosecurity/gui/menuIcons.dds"],
 ];
 
 (async () => {
@@ -24,7 +24,7 @@ const JOBS = [
     // Transparent pixels must be white, otherwise filtered edges turn dark.
     const fix = compression === "dxt5" ? ["-channel", "RGB", "-evaluate", "set", "100%", "+channel"] : ["-alpha", "off"];
     execFileSync("convert", [png, ...fix, "-define", `dds:compression=${compression}`,
-      ...(compression === "dxt1" ? ["-define", "dds:mipmaps=0"] : []), // small menu symbols need mipmaps
+      "-define", "dds:mipmaps=0", // the game streams only the smallest mipmap of menu images
       "-define", "dds:cluster-fit=true", path.join(root, target)]);
   }
   await browser.close();

@@ -3,14 +3,15 @@ local Gui = AgriSystemsBiosecurityGui
 
 local MOD_DIR = g_currentModDirectory or ""
 local PAGE_NAME = "menuAgriSystemsBiosecurity"
--- gui/menuIcons.dds holds 4x2 white symbols of 128 px, drawn in tools/artwork.
+-- gui/menuIcons.dds holds 4x2 white symbols of 64 px, drawn in tools/artwork.
+-- It must not have mipmaps: texture streaming then shows only the smallest one in the menu.
 local ICON_FILENAME = Utils.getFilename("gui/menuIcons.dds", MOD_DIR)
-local ATLAS_SIZE = {512, 256}
+local ATLAS_SIZE = {256, 128}
 
 local function getSlotUVs(slot)
-    local x, y = slot % 4 * 128, math.floor(slot / 4) * 128
+    local x, y = slot % 4 * 64, math.floor(slot / 4) * 64
     -- The inset keeps neighboring slots out of filtered edges.
-    return GuiUtils.getUVs(string.format("%d %d 124 124", x + 2, y + 2), ATLAS_SIZE)
+    return GuiUtils.getUVs(string.format("%d %d 62 62", x + 1, y + 1), ATLAS_SIZE)
 end
 
 local function applyArtwork(page)

@@ -22,11 +22,11 @@
             <Bitmap profile="fs25_menuHeaderIconBg">
                 <Bitmap profile="fs25_menuHeaderIcon" size="50px 50px" name="agsSlot0"/>
             </Bitmap>
-            <Text profile="fs25_menuHeaderTitle" text="$l10n_ags_menu_title" size="650px 32px"/>
+            <Text profile="fs25_menuHeaderTitle" text="$l10n_ags_menu_title" size="1000px 32px" textAlignment="left"/>
         </GuiElement>
 
         <!-- Bitmaps named agsSlotN show slot N of gui/menuIcons.dds, slot 1 is plain white. -->
-        <Bitmap profile="agsSprayPanel" position="0px -90px" size="780px 520px" name="agsSlot1">
+        <Bitmap profile="agsSprayPanel" position="43px -40px" size="780px 520px" name="agsSlot1">
             <Bitmap profile="agsSprayAccent" position="0px 0px" width="780px" name="agsSlot1"/>
             <Bitmap profile="agsSprayIcon" position="24px -22px" name="agsSlot0"/>
             <Text profile="agsSprayTitle" position="66px -22px" size="690px 30px" id="txtVehicleName"/>
@@ -75,7 +75,7 @@
             </Bitmap>
         </Bitmap>
 
-        <Bitmap profile="agsSprayPanel" position="800px -90px" size="560px 520px" name="agsSlot1">
+        <Bitmap profile="agsSprayPanel" position="843px -40px" size="560px 520px" name="agsSlot1">
             <Bitmap profile="agsSprayAccent" position="0px 0px" width="560px" name="agsSlot1"/>
             <Text profile="agsSprayTitle" position="24px -22px" size="512px 30px" text="$l10n_ags_settings_title"/>
             <Text profile="agsSprayCell" position="24px -80px" size="272px 48px" text="$l10n_ags_setting_mod_enabled"/>

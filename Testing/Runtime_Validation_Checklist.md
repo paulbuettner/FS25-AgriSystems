@@ -10,7 +10,12 @@ Do not use a valuable save without a backup.
 - Three sprayers loaded with the specialization; an attached sprayer is found from the tractor.
 - Both menu pages register. Saving twice completed.
 
-Not shown by that log: reload of saved values, cleaning, animals and disease, and the redesigned menu of Spray 1.3.0.0 / Farm 1.2.0.0.
+Second run the same day with Spray 1.3.0.0 / Farm 1.2.0.0:
+
+- No errors from the mods. Settings and sprayer values survive a restart (log and user report).
+- Residues build up while spraying (screenshot). The menu symbols were grey squares; fixed in 1.3.1.0 / 1.2.1.0, not retested yet.
+
+Still open: cleaning, animals and disease, and the biosecurity menu page.
 
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.

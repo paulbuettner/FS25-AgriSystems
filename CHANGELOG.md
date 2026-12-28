@@ -1,6 +1,11 @@
 # Changelog
 
-Nothing below has been confirmed in the game yet.
+In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
+
+## [Spray & Hygiene 1.3.1.0, Farm Biosecurity 1.2.1.0] - 2026-12-28
+### Fixed
+- Menu symbols appeared as grey squares and bars looked pale: the game streamed only the smallest mipmap of `menuIcons.dds`. The file no longer has mipmaps, and the build checks this.
+- The page title was cut off, and the panels were not aligned with it.
 
 ## [Farm Biosecurity 1.2.0.0] - 2026-12-28
 ### Changed
