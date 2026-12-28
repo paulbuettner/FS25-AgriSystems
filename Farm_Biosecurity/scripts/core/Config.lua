@@ -14,7 +14,8 @@ local VALUES = {
         arrivalRisk = {0.1, 0, 1},
         baseRate = {0.03, 0, 1},
         sheddingPerHour = {0.03, 0, 1},
-        immunityHours = {720, 1, 100000}
+        immunityHours = {720, 1, 100000},
+        productivityLoss = {0.6, 0, 1} -- at full severity in the whole barn
     },
     hygiene = {
         dirtPerHour = {0.003, 0, 1},
@@ -24,11 +25,13 @@ local VALUES = {
         dirtRemoval = {0.9, 0, 1},
         disinfectionEffectiveness = {0.85, 0, 1},
         requiredDirtThreshold = {0.2, 0, 1},
-        contactHours = {1, 0, 24}
+        contactHours = {1, 0, 24},
+        dirtyThreshold = {0.5, 0, 1}
     },
     costs = {
         cleanBarn = {150, 0, 100000},
-        disinfectBarn = {250, 0, 100000}
+        disinfectBarn = {250, 0, 100000},
+        treatGroup = {25, 0, 100000} -- per animal
     },
     scoreWeights = {
         quarantine = {0.3, 0, 1},

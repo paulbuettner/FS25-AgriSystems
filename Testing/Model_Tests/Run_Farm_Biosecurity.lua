@@ -113,6 +113,38 @@ assert(done and not Sim.canRunAction(state,"disinfectBarn",nil,config))
 state=Sim.advanceHour(state,11,config,never)
 assert(Sim.getBarn(state).contamination<0.13)
 
+-- Treatment is paid per animal, shortens the illness and lowers the loss of output.
+local sick=Sim.addCohorts(Sim.createState(),{COW=10,PIG=30},0,config,always,true)
+assert(Sim.getProductivity(sick,config)==1)
+sick.groups.COW.disease={groupId="COW",status="infectious",diseaseId="respiratory",elapsedHours=10,exposureLoad=1,severity=0.6}
+assert(Sim.getProductivity(sick,config)<1 and Sim.getProductivity(sick,config)>0.8)
+assert(Sim.getCost(sick,"treatGroup","COW",config)==250 and Sim.getCost(sick,"treatGroup",nil,config)==0)
+assert(not Sim.canRunAction(sick,"treatGroup","PIG",config))
+local treated,ok=Sim.runAction(sick,"treatGroup","COW",10,config)
+assert(ok and treated.groups.COW.disease.status=="recovering" and sick.groups.COW.disease.status=="infectious")
+assert(Sim.getProductivity(treated,config)>Sim.getProductivity(sick,config))
+local healed=treated
+for hour=11,46 do healed=Sim.advanceHour(healed,hour,config,never) end
+assert(healed.groups.COW.disease.status=="recovered")
+
+-- Messages: one per change, none for an infection nobody can see yet.
+local function names(old,new)
+    local list={}
+    for _,event in ipairs(Sim.getEvents(old,new,config)) do list[#list+1]=event.name end
+    return table.concat(list,",")
+end
+local quiet=Sim.addCohorts(Sim.createState(),{COW=10},0,config,always,false)
+local incubating=Sim.addCohorts(Sim.createState(),{COW=10},0,config,always,false)
+incubating.groups.COW.disease.status="incubating"
+assert(names(quiet,incubating)=="")
+local outbreak=Sim.addCohorts(Sim.createState(),{COW=10},0,config,always,false)
+outbreak.groups.COW.disease=sick.groups.COW.disease
+assert(names(incubating,outbreak)=="outbreak" and names(outbreak,outbreak)=="")
+assert(string.find(names(outbreak,quiet),"recovered")==1)
+local dirty=Sim.addCohorts(Sim.createState(),{COW=10},0,config,always,false)
+dirty.hygiene=root.Hygiene.setLoad(dirty.hygiene,"barn",0.6,0)
+assert(names(quiet,dirty)=="dirty" and names(dirty,quiet)=="")
+
 state=Sim.removeEmptyCohorts(adopted,{})
 assert(next(state.groups)==nil)
 

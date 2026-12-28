@@ -44,12 +44,6 @@ local function getOwnHusbandries()
     return result
 end
 
-local function getCohortTitle(id)
-    local subType = g_currentMission.animalSystem:getSubTypeByName(id)
-    local title = subType ~= nil and g_fillTypeManager:getFillTypeTitleByIndex(subType.fillTypeIndex) or nil
-    return title or id
-end
-
 local function indexOf(list, value)
     for index, entry in ipairs(list) do
         if entry == value then return index end
@@ -105,10 +99,12 @@ function Page:refreshButtons(state)
     for _, entry in ipairs({
         {InputAction.MENU_ACTIVATE, "cleanBarn"},
         {InputAction.MENU_EXTRA_1, "disinfectBarn"},
-        {InputAction.MENU_EXTRA_2, quarantineAction}
+        {InputAction.MENU_EXTRA_2, quarantineAction},
+        {InputAction.MENU_CANCEL, "treatGroup"}
     }) do
         local actionName = entry[2]
-        local text, cost = g_i18n:getText("agsBio_action_" .. actionName), Simulation.getCost(actionName, Mod.CONFIG)
+        local text, cost = g_i18n:getText("agsBio_action_" .. actionName), 0
+        if state ~= nil then cost = Simulation.getCost(state, actionName, self.selectedGroupId, Mod.CONFIG) end
         if cost > 0 then text = string.format("%s (%s)", text, g_i18n:formatMoney(cost, 0, true, true)) end
         local available = state ~= nil and Simulation.canRunAction(state, actionName, self.selectedGroupId, Mod.CONFIG)
         table.insert(buttons, {
@@ -117,7 +113,7 @@ function Page:refreshButtons(state)
             disabled = not available,
             callback = function() self:requestAction(actionName) end
         })
-        signature = signature .. actionName .. tostring(available)
+        signature = signature .. text .. tostring(available)
     end
     if signature ~= self.buttonSignature then
         self.buttonSignature = signature
@@ -184,7 +180,7 @@ function Page:refresh()
     local groupIndex = indexOf(self.groupIds, self.selectedGroupId)
     self.selectedGroupId = self.groupIds[groupIndex]
     local titles = {}
-    for number, id in ipairs(self.groupIds) do titles[number] = getCohortTitle(id) end
+    for number, id in ipairs(self.groupIds) do titles[number] = AgriSystemsHusbandry.getCohortTitle(id) end
 
     setOptions(self.optHusbandry, #names > 0 and names or {"-"}, index)
     setOptions(self.optCohort, #titles > 0 and titles or {"-"}, groupIndex)

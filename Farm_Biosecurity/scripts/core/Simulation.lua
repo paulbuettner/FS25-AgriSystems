@@ -13,7 +13,8 @@ local MAX_GROUPS = 64
 -- Contaminated surfaces are modeled as the faecal-oral route.
 local SURFACE_DISEASE = "digestive"
 
-Simulation.ACTIONS = {cleanBarn = true, disinfectBarn = true, startQuarantine = true, requestRelease = true}
+Simulation.ACTIONS = {cleanBarn = true, disinfectBarn = true, startQuarantine = true, requestRelease = true,
+    treatGroup = true}
 
 local function toCount(value)
     if type(value) ~= "number" or value ~= value then return 0 end
@@ -178,8 +179,12 @@ function Simulation.advanceHour(state, now, config, random)
     return result
 end
 
-function Simulation.getCost(actionName, config)
-    return config.costs[actionName] or 0
+-- Medicine is paid per animal, everything else has a fixed price.
+function Simulation.getCost(state, actionName, groupId, config)
+    local cost = config.costs[actionName] or 0
+    if actionName ~= "treatGroup" then return cost end
+    local record = groupId ~= nil and state.groups[groupId] or nil
+    return record ~= nil and cost * record.numAnimals or 0
 end
 
 function Simulation.canRunAction(state, actionName, groupId, config)
@@ -196,6 +201,8 @@ function Simulation.canRunAction(state, actionName, groupId, config)
         return not isQuarantined(record)
     elseif actionName == "requestRelease" then
         return isQuarantined(record) and not record.quarantine.releaseRequested
+    elseif actionName == "treatGroup" then
+        return record.disease.status == "infectious"
     end
     return false
 end
@@ -213,6 +220,8 @@ function Simulation.runAction(state, actionName, groupId, now, config)
         )
     elseif actionName == "startQuarantine" then
         result.groups[groupId].quarantine = Quarantine.createState(groupId, now, config.quarantine.durationHours)
+    elseif actionName == "treatGroup" then
+        result.groups[groupId].disease = Disease.treat(result.groups[groupId].disease)
     else
         result.groups[groupId].quarantine = Quarantine.requestRelease(result.groups[groupId].quarantine)
     end
@@ -221,6 +230,40 @@ end
 
 function Simulation.getBarn(state)
     return Hygiene.getSurface(state.hygiene, SURFACE), Hygiene.getCleanliness(state.hygiene, SURFACE)
+end
+
+-- Share of the output that remains (0..1). Sick animals give less, by severity and number.
+function Simulation.getProductivity(state, config)
+    local total, loss = 0, 0
+    for _, record in pairs(state.groups) do
+        total = total + record.numAnimals
+        if Disease.isSick(record.disease) then loss = loss + record.numAnimals * record.disease.severity end
+    end
+    return total > 0 and 1 - config.disease.productivityLoss * loss / total or 1
+end
+
+-- What a farmer should be told after the state changed from old to new.
+function Simulation.getEvents(old, new, config)
+    local events = {}
+    for _, id in ipairs(Simulation.getGroupIds(new)) do
+        local before, after = old.groups[id], new.groups[id]
+        if before ~= nil then
+            local wasSick, isSick = Disease.isSick(before.disease), Disease.isSick(after.disease)
+            if isSick and not wasSick then
+                table.insert(events, {name = "outbreak", groupId = id})
+            elseif wasSick and not isSick then
+                table.insert(events, {name = "recovered", groupId = id})
+            end
+            if isQuarantined(before) and not isQuarantined(after) then
+                table.insert(events, {name = "released", groupId = id})
+            end
+        end
+    end
+    local threshold = config.hygiene.dirtyThreshold
+    if Simulation.getBarn(old).dirt < threshold and Simulation.getBarn(new).dirt >= threshold then
+        table.insert(events, {name = "dirty"})
+    end
+    return events
 end
 
 -- Score inputs. Without animals only barn hygiene can be measured.

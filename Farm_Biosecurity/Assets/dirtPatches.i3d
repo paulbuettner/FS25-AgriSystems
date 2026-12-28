@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<i3D name="dirtPatches" version="1.6" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://i3d.giants.ch/schema/i3d-1.6.xsd">
+  <Asset>
+    <Export program="AgriSystems" version="1.0"/>
+  </Asset>
+  <Files>
+    <File fileId="1" filename="manure1.dds"/>
+    <File fileId="2" filename="manure2.dds"/>
+    <File fileId="3" filename="manure3.dds"/>
+    <File fileId="4" filename="mud1.dds"/>
+    <File fileId="5" filename="mud2.dds"/>
+    <File fileId="6" filename="mud3.dds"/>
+    <File fileId="7" filename="straw1.dds"/>
+    <File fileId="8" filename="straw2.dds"/>
+    <File fileId="9" filename="straw3.dds"/>
+    <File fileId="10" filename="puddle1.dds"/>
+    <File fileId="11" filename="puddle2.dds"/>
+    <File fileId="12" filename="puddle3.dds"/>
+  </Files>
+  <Materials>
+    <Material name="manure1" materialId="1" diffuseColor="1 1 1 1" specularColor="0.35 1 0" alphaBlending="true">
+      <Texture fileId="1"/>
+    </Material>
+    <Material name="manure2" materialId="2" diffuseColor="1 1 1 1" specularColor="0.35 1 0" alphaBlending="true">
+      <Texture fileId="2"/>
+    </Material>
+    <Material name="manure3" materialId="3" diffuseColor="1 1 1 1" specularColor="0.35 1 0" alphaBlending="true">
+      <Texture fileId="3"/>
+    </Material>
+    <Material name="mud1" materialId="4" diffuseColor="1 1 1 1" specularColor="0.45 1 0" alphaBlending="true">
+      <Texture fileId="4"/>
+    </Material>
+    <Material name="mud2" materialId="5" diffuseColor="1 1 1 1" specularColor="0.45 1 0" alphaBlending="true">
+      <Texture fileId="5"/>
+    </Material>
+    <Material name="mud3" materialId="6" diffuseColor="1 1 1 1" specularColor="0.45 1 0" alphaBlending="true">
+      <Texture fileId="6"/>
+    </Material>
+    <Material name="straw1" materialId="7" diffuseColor="1 1 1 1" specularColor="0.1 1 0" alphaBlending="true">
+      <Texture fileId="7"/>
+    </Material>
+    <Material name="straw2" materialId="8" diffuseColor="1 1 1 1" specularColor="0.1 1 0" alphaBlending="true">
+      <Texture fileId="8"/>
+    </Material>
+    <Material name="straw3" materialId="9" diffuseColor="1 1 1 1" specularColor="0.1 1 0" alphaBlending="true">
+      <Texture fileId="9"/>
+    </Material>
+    <Material name="puddle1" materialId="10" diffuseColor="1 1 1 1" specularColor="0.9 1 0" alphaBlending="true">
+      <Texture fileId="10"/>
+    </Material>
+    <Material name="puddle2" materialId="11" diffuseColor="1 1 1 1" specularColor="0.9 1 0" alphaBlending="true">
+      <Texture fileId="11"/>
+    </Material>
+    <Material name="puddle3" materialId="12" diffuseColor="1 1 1 1" specularColor="0.9 1 0" alphaBlending="true">
+      <Texture fileId="12"/>
+    </Material>
+  </Materials>
+  <Shapes>
+    <IndexedTriangleSet name="patch" shapeId="1" isOptimized="false">
+      <Vertices count="4" normal="true" uv0="true">
+        <v p="-1 0 1" n="0 1 0" t0="0 0"/>
+        <v p="1 0 1" n="0 1 0" t0="1 0"/>
+        <v p="1 0 -1" n="0 1 0" t0="1 1"/>
+        <v p="-1 0 -1" n="0 1 0" t0="0 1"/>
+      </Vertices>
+      <Triangles count="2">
+        <t vi="0 1 2"/>
+        <t vi="0 2 3"/>
+      </Triangles>
+      <Subsets count="1">
+        <Subset firstVertex="0" numVertices="4" firstIndex="0" numIndices="6"/>
+      </Subsets>
+    </IndexedTriangleSet>
+  </Shapes>
+  <Scene>
+    <Shape shapeId="1" name="manure1" nodeId="1" materialIds="1" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="manure2" nodeId="2" materialIds="2" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="manure3" nodeId="3" materialIds="3" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="mud1" nodeId="4" materialIds="4" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="mud2" nodeId="5" materialIds="5" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="mud3" nodeId="6" materialIds="6" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="straw1" nodeId="7" materialIds="7" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="straw2" nodeId="8" materialIds="8" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="straw3" nodeId="9" materialIds="9" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="puddle1" nodeId="10" materialIds="10" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="puddle2" nodeId="11" materialIds="11" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+    <Shape shapeId="1" name="puddle3" nodeId="12" materialIds="12" clipDistance="120" castsShadows="false" receiveShadows="true" decalLayer="1"/>
+  </Scene>
+</i3D>

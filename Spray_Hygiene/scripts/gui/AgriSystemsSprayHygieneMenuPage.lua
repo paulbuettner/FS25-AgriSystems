@@ -195,6 +195,11 @@ local function findAgriSystemsSprayer(vehicle, visited, depth)
     return nil, nil
 end
 
+-- Also used by the display while driving.
+function Page.getCurrentSprayer()
+    return findAgriSystemsSprayer(getControlledVehicle(), {}, 0)
+end
+
 local function getVehicleName(vehicle)
     if vehicle == nil then return g_i18n:getText("ags_menu_no_vehicle") end
     if type(vehicle.getName) == "function" then

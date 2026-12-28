@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>1.2.4.0</version>
+ <version>1.3.0.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -11,13 +11,21 @@ Features:
 - Own page in the in-game menu with dirt, germ load, animal groups and a biosecurity score for each barn.
 - Respiratory, digestive and general diseases with recovery and temporary immunity.
 - Animal types that are new to a barn start in quarantine for 48 in-game hours.
-- Four actions: clean barn, disinfect, start quarantine and request release.
+- Five actions: clean barn, disinfect, start or release quarantine and treat sick animals.
+- Neglected barns get dirty visibly. Sick animals produce less.
 
 How to use:
 Open the in-game menu, select the AgriSystems page and choose a barn. Clean first, then disinfect: the disinfectant does not work on heavy dirt and needs one in-game hour. Request the release from quarantine yourself. It is granted when the time is over, the animals are no longer sick and the barn is clean enough.
 
 Good to know:
-Animals that are already in the barn when you install the mod count as healthy. Health, reproduction and output of the animals stay as in the base game.
+Animals that are already in the barn when you install the mod count as healthy. Health and reproduction of the animals stay as in the base game.
+
+Changelog 1.3.0.0:
+- Manure, mud, straw and puddles in twelve variants appear around the animals when nobody cleans the barn. Cleaning removes them.
+- Animals and barn parts get dirty too where their model supports it.
+- Sick animals produce less. Medicine shortens the illness and is paid per animal.
+- Messages about outbreaks, recovery, quarantine and dirty barns.
+- Info box at the barn and warning symbols above it.
 
 Changelog 1.2.4.0:
 - Updated for game version 1.26.
@@ -40,13 +48,21 @@ Funktionen:
 - Eigene Seite im Spielmenü mit Verschmutzung, Keimbelastung, Tiergruppen und Biosicherheitswert für jeden Stall.
 - Atemwegs-, Verdauungs- und allgemeine Erkrankungen mit Genesung und zeitweiser Immunität.
 - Tierarten, die neu in einen Stall kommen, starten für 48 Spielstunden in Quarantäne.
-- Vier Aktionen: Stall reinigen, desinfizieren, Quarantäne starten und Freigabe anfordern.
+- Fünf Aktionen: Stall reinigen, desinfizieren, Quarantäne starten oder freigeben und kranke Tiere behandeln.
+- Vernachlässigte Ställe verschmutzen sichtbar. Kranke Tiere bringen weniger Ertrag.
 
 So geht's:
 Öffne das Spielmenü, wähle die AgriSystems-Seite und dann einen Stall. Reinige zuerst und desinfiziere danach: Auf starkem Schmutz wirkt das Desinfektionsmittel nicht, und es braucht eine Spielstunde. Die Freigabe aus der Quarantäne forderst du selbst an. Sie wird erteilt, wenn die Zeit um ist, die Tiere nicht mehr krank sind und der Stall sauber genug ist.
 
 Gut zu wissen:
-Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Gesundheit, Vermehrung und Leistung der Tiere bleiben wie im Grundspiel.
+Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Gesundheit und Vermehrung der Tiere bleiben wie im Grundspiel.
+
+Changelog 1.3.0.0:
+- Kümmert sich niemand um den Stall, entstehen rund um die Tiere Mist, Matsch, Stroh und Pfützen in zwölf Varianten. Reinigen entfernt sie.
+- Auch Tiere und Stallteile verdrecken, wenn ihr Modell das unterstützt.
+- Kranke Tiere bringen weniger Ertrag. Medizin verkürzt die Krankheit und wird pro Tier bezahlt.
+- Meldungen zu Ausbruch, Genesung, Quarantäne und verschmutztem Stall.
+- Infobox am Stall und Warnsymbole darüber.
 
 Changelog 1.2.4.0:
 - An Spielversion 1.26 angepasst.
@@ -78,5 +94,6 @@ Changelog 1.1.0.0:
   <sourceFile filename="scripts/events/AgriSystemsBiosecurityActionEvent.lua"/>
   <sourceFile filename="scripts/gui/AgriSystemsBiosecurityMenuPage.lua"/>
   <sourceFile filename="scripts/gui/AgriSystemsBiosecurityGui.lua"/>
+  <sourceFile filename="scripts/AgriSystemsBarnVisuals.lua"/>
  </extraSourceFiles>
 </modDesc>

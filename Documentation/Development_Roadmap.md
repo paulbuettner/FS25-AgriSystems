@@ -2,7 +2,7 @@
 
 ## Current status
 
-Both mods have a complete game loop in source: Spray & Hygiene builds up wear, residues and blockage while spraying and offers cleaning and repair; Farm Biosecurity simulates barn hygiene, disease and quarantine per husbandry and offers actions in its own menu page. Models and engine-facing code are covered by local tests against stubs. Nothing has been confirmed in the game yet. No public release is available.
+Both mods have a complete game loop in source: Spray & Hygiene builds up wear, residues and blockage while spraying and offers cleaning and repair; Farm Biosecurity simulates barn hygiene, disease and quarantine per husbandry and offers actions in its own menu page. Models and engine-facing code are covered by local tests against stubs. Confirmed in-game results are listed in `Testing/Runtime_Validation_Checklist.md`. No public release is available.
 
 ## Phase 1 — Research and specifications
 - [x] Project structure, conventions and technical specifications.
@@ -32,6 +32,7 @@ Both mods have a complete game loop in source: Spray & Hygiene builds up wear, r
 - [x] Cleaning actions, costs and UI (source implemented; runtime test pending).
 - [x] Residues and nozzle blockage from spraying; workshop repair restores condition.
 - [x] Synchronize host settings to clients.
+- [x] Nozzle failures, flushing effect, driving display, cleaning key (runtime test pending).
 - [ ] Settings for administrators of dedicated servers.
 - [ ] Wind provider/drift integration.
 - [ ] Mission-level farmland contamination persistence/contact adapter.
@@ -48,7 +49,9 @@ Both mods have a complete game loop in source: Spray & Hygiene builds up wear, r
 - [x] Transmission inside a barn, quarantine actions, cleaning and disinfection with costs.
 - [x] Incremental dirty-state replication.
 - [x] Menu page.
-- [ ] Effects on native animals (health, productivity).
+- [x] Sick animals reduce production; treatment action (runtime test pending).
+- [x] Visible dirt in the barn and on animals, warning symbols, messages (runtime test pending).
+- [ ] Effects on native animal health.
 - [ ] Arrivals of a subtype that is already in the barn.
 - [ ] Vehicle, equipment and visitor contacts.
 

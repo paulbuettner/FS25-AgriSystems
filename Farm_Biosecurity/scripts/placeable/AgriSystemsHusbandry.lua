@@ -5,6 +5,7 @@ AgriSystemsHusbandry = {}
 local Spec = AgriSystemsHusbandry
 local Mod = AgriSystemsFarmBiosecurity
 local Simulation = Mod.Simulation
+local MOD_NAME = g_currentModName
 local SPEC_TABLE_NAME = "spec_agriSystemsBiosecurity"
 local MAX_CLOCK_HOURS = 100000000
 local COST_TYPE = MoneyType.ANIMAL_UPKEEP or MoneyType.NEW_ANIMALS_COST
@@ -50,10 +51,12 @@ end
 
 function Spec.registerOverwrittenFunctions(placeableType)
     SpecializationUtil.registerOverwrittenFunction(placeableType, "getNeedHourChanged", Spec.getNeedHourChanged)
+    SpecializationUtil.registerOverwrittenFunction(placeableType, "updateProduction", Spec.updateProduction)
+    SpecializationUtil.registerOverwrittenFunction(placeableType, "updateInfo", Spec.updateInfo)
 end
 
 function Spec.registerEventListeners(placeableType)
-    for _, name in ipairs({"onLoad", "onHusbandryAnimalsUpdate", "onHourChanged", "onWriteStream",
+    for _, name in ipairs({"onLoad", "onDelete", "onHusbandryAnimalsUpdate", "onHourChanged", "onWriteStream",
         "onReadStream", "onWriteUpdateStream", "onReadUpdateStream"}) do
         SpecializationUtil.registerEventListener(placeableType, name, Spec)
     end
@@ -61,6 +64,64 @@ end
 
 function Spec:getNeedHourChanged(superFunc)
     return superFunc(self) or true
+end
+
+-- Sick animals give less milk, wool or eggs. Health and reproduction stay native.
+function Spec:updateProduction(superFunc, foodFactor)
+    local factor = superFunc(self, foodFactor)
+    local spec = self[SPEC_TABLE_NAME]
+    return spec ~= nil and factor * Simulation.getProductivity(spec.state, Mod.CONFIG) or factor
+end
+
+local function getText(key)
+    return g_i18n:getText(key, MOD_NAME)
+end
+
+function Spec.getCohortTitle(id)
+    local subType = g_currentMission.animalSystem:getSubTypeByName(id)
+    local title = subType ~= nil and g_fillTypeManager:getFillTypeTitleByIndex(subType.fillTypeIndex) or nil
+    return title or id
+end
+
+-- Rows for the info box while standing at the barn.
+function Spec:updateInfo(superFunc, infoTable)
+    superFunc(self, infoTable)
+    local spec = self[SPEC_TABLE_NAME]
+    if spec == nil or next(spec.state.groups) == nil then return end
+    local barn = Simulation.getBarn(spec.state)
+    local function addPercent(key, value, isBad)
+        table.insert(infoTable, {title = getText(key), text = string.format("%d %%", value * 100), accentuate = isBad})
+    end
+    addPercent("agsBio_dirt", barn.dirt, barn.dirt >= Mod.CONFIG.hygiene.dirtyThreshold)
+    addPercent("agsBio_contamination", barn.contamination, barn.contamination >= 0.33)
+    for _, id in ipairs(Simulation.getGroupIds(spec.state)) do
+        local record = spec.state.groups[id]
+        if Mod.DiseaseModel.isSick(record.disease) then
+            table.insert(infoTable, {title = Spec.getCohortTitle(id), text = getText("agsBio_status_" .. record.disease.status), accentuate = true})
+        elseif record.quarantine ~= nil then
+            table.insert(infoTable, {title = Spec.getCohortTitle(id), text = getText("agsBio_column_quarantine")})
+        end
+    end
+end
+
+-- Runs on every machine with a player; the dedicated server has nobody to tell.
+local function notifyOwner(placeable, oldState, newState)
+    if not placeable.isClient or placeable:getOwnerFarmId() ~= g_currentMission:getFarmId() then return end
+    for _, event in ipairs(Simulation.getEvents(oldState, newState, Mod.CONFIG)) do
+        local kind = FSBaseMission.INGAME_NOTIFICATION_OK
+        if event.name == "outbreak" then
+            kind = FSBaseMission.INGAME_NOTIFICATION_CRITICAL
+        elseif event.name == "dirty" then
+            kind = FSBaseMission.INGAME_NOTIFICATION_INFO
+        end
+        local title = event.groupId ~= nil and Spec.getCohortTitle(event.groupId) or ""
+        g_currentMission:addIngameNotification(kind,
+            string.format(getText("agsBio_notify_" .. event.name), placeable:getName(), title))
+    end
+end
+
+function Spec:onDelete()
+    if AgriSystemsBarnVisuals ~= nil then AgriSystemsBarnVisuals:removeBarn(self) end
 end
 
 local function loadState(xmlFile, base)
@@ -164,7 +225,9 @@ function Spec:onHourChanged()
     )
     spec.adoptExisting = false
     state = Simulation.removeEmptyCohorts(state, counts)
+    local before = spec.state
     spec.state = Simulation.advanceHour(state, spec.clockHours, Mod.CONFIG, math.random)
+    notifyOwner(self, before, spec.state)
     self:raiseDirtyFlags(spec.dirtyFlag)
 end
 
@@ -184,7 +247,7 @@ function Spec:requestAgriSystemsBiosecurityAction(actionName, groupId, connectio
     local state, done = Simulation.runAction(spec.state, actionName, groupId, spec.clockHours, Mod.CONFIG)
     if not done then return false end
 
-    local cost, farmId = Simulation.getCost(actionName, Mod.CONFIG), self:getOwnerFarmId()
+    local cost, farmId = Simulation.getCost(spec.state, actionName, groupId, Mod.CONFIG), self:getOwnerFarmId()
     if cost > 0 then
         if g_currentMission:getMoney(farmId) < cost then return false end
         g_farmManager:updateFarmStats(farmId, "expenses", cost)
@@ -300,6 +363,9 @@ end
 
 function Spec:onReadUpdateStream(streamId, timestamp, connection)
     if connection:getIsServer() and streamReadBool(streamId) then
-        readState(streamId, self[SPEC_TABLE_NAME])
+        local spec = self[SPEC_TABLE_NAME]
+        local before = spec.state
+        readState(streamId, spec)
+        notifyOwner(self, before, spec.state)
     end
 end

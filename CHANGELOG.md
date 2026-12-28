@@ -2,6 +2,17 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
+## [Spray & Hygiene 1.4.0.0, Farm Biosecurity 1.3.0.0] - 2026-12-28
+Not tested in the game yet.
+### Added
+- Spray: blocked nozzles sputter and fail one by one (visual only), flushing sprays from the unfolded boom.
+- Spray: display while driving (left Alt + H), cleaning key (left Alt + J), info box, cleaning message, wind hint.
+- Farm: manure, mud, straw and puddles in twelve variants around the animals of a dirty barn; dirt on animals and barn parts whose model supports it.
+- Farm: warning symbol above barns, info box rows, messages, paid treatment of sick groups.
+### Changed
+- Spray: nozzles block five times faster and follow the wear rate. From 30 % blockage the machine takes extra native damage.
+- Farm: sick animals reduce the native production of the barn.
+
 ## [Spray & Hygiene 1.3.4.0, Farm Biosecurity 1.2.4.0] - 2026-12-28
 ### Changed
 - `descVersion` 117 for game version 1.26, as GIANTS TestRunner 0.9.25 requires. Three overlong Lua lines are wrapped.

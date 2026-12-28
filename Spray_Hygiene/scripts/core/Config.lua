@@ -13,6 +13,7 @@ Config.DEFAULTS = {
     wearEnabled = true,
     calibrationEnabled = true,
     wearRateMultiplier = 1.0,
+    showHud = true,
     modules = {
         sprayDrift = false,
         sprayerEngineering = false,
@@ -27,7 +28,8 @@ Config.DEFAULTS = {
     engineering = {
         conditionLossPerHectare = 0.02,
         wearPerHour = 0.75,
-        blockagePerHour = 4,
+        blockagePerHour = 20,
+        damagePerHour = 0.1, -- native damage share per hour with fully blocked nozzles
         minimumCoverage = 0.5
     },
     -- Share of the remaining capacity that fills up per hour of spraying.
@@ -82,6 +84,7 @@ function Config.createDefaults()
         wearEnabled = defaults.wearEnabled,
         calibrationEnabled = defaults.calibrationEnabled,
         wearRateMultiplier = defaults.wearRateMultiplier,
+        showHud = defaults.showHud,
         modules = {
             sprayDrift = defaults.modules.sprayDrift,
             sprayerEngineering = defaults.modules.sprayerEngineering,
@@ -97,6 +100,7 @@ function Config.createDefaults()
             conditionLossPerHectare = defaults.engineering.conditionLossPerHectare,
             wearPerHour = defaults.engineering.wearPerHour,
             blockagePerHour = defaults.engineering.blockagePerHour,
+            damagePerHour = defaults.engineering.damagePerHour,
             minimumCoverage = defaults.engineering.minimumCoverage
         },
         residue = {
@@ -137,6 +141,7 @@ function Config.validate(candidate)
     result.enabled = candidate.enabled ~= false
     result.wearEnabled = candidate.wearEnabled ~= false
     result.calibrationEnabled = candidate.calibrationEnabled ~= false
+    result.showHud = candidate.showHud ~= false
     result.wearRateMultiplier = clampNumber(candidate.wearRateMultiplier, 0, 3, result.wearRateMultiplier)
 
     if type(candidate.modules) == "table" then
@@ -155,6 +160,7 @@ function Config.validate(candidate)
         result.engineering.conditionLossPerHectare = clampNumber(candidate.engineering.conditionLossPerHectare, 0, 10, result.engineering.conditionLossPerHectare)
         result.engineering.wearPerHour = clampNumber(candidate.engineering.wearPerHour, 0, 10, result.engineering.wearPerHour)
         result.engineering.blockagePerHour = clampNumber(candidate.engineering.blockagePerHour, 0, 100, result.engineering.blockagePerHour)
+        result.engineering.damagePerHour = clampNumber(candidate.engineering.damagePerHour, 0, 1, result.engineering.damagePerHour)
         result.engineering.minimumCoverage = clampNumber(candidate.engineering.minimumCoverage, 0, 1, result.engineering.minimumCoverage)
     end
 

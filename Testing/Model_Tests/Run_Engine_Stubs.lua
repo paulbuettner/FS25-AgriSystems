@@ -11,11 +11,14 @@ Logging = {info = noop, warning = noop, xmlWarning = noop,
     error = function(m, ...) error(string.format(m, ...)) end}
 Sprayer, PlaceableHusbandryAnimals = {}, {}
 MoneyType = {VEHICLE_RUNNING_COSTS = 1, NEW_ANIMALS_COST = 2}
-FillType = {UNKNOWN = 1, WATER = 2, HERBICIDE = 3}
+FillType = {UNKNOWN = 1, WATER = 2, HERBICIDE = 3, LIQUIDFERTILIZER = 4}
 Event = {new = function(mt) return setmetatable({}, mt) end}
 InitEventClass = noop
 MessageType = {}
-InputAction = {MENU_BACK = "back", MENU_ACTIVATE = "activate", MENU_EXTRA_1 = "extra1", MENU_EXTRA_2 = "extra2"}
+InputAction = {MENU_BACK = "back", MENU_ACTIVATE = "activate", MENU_EXTRA_1 = "extra1", MENU_EXTRA_2 = "extra2",
+    MENU_CANCEL = "cancel", AGS_CLEAN_SPRAYER = "clean", AGS_TOGGLE_HUD = "hud"}
+GS_PRIO_NORMAL, ClassIds = 3, {SHAPE = 1}
+FSBaseMission = {INGAME_NOTIFICATION_OK = "ok", INGAME_NOTIFICATION_INFO = "info", INGAME_NOTIFICATION_CRITICAL = "critical"}
 TabbedMenuFrameElement = {
     new = function(_, mt) return setmetatable({}, mt) end,
     setMenuButtonInfo = function(self, info) self.buttons = info end,
@@ -128,9 +131,9 @@ g_server, g_currentModDirectory = {}, "Spray_Hygiene/"
 g_currentModName = "FS25_AgriSystems_SprayHygiene"
 FSCareerMissionInfo = {saveToXMLFile = noop}
 print = noop
-for _, f in ipairs({"core/Config", "core/SprayerCondition", "core/SprayerCleaning", "core/SprayDrift",
+for _, f in ipairs({"core/Config", "core/SprayerCondition", "core/SprayerCleaning", "core/NozzleModel", "core/SprayDrift",
     "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
-    "gui/AgriSystemsSprayHygieneMenuPage"}) do
+    "gui/AgriSystemsSprayHygieneMenuPage", "gui/AgriSystemsSprayerHud"}) do
     dofile("Spray_Hygiene/scripts/" .. f .. ".lua")
 end
 assert(rawget(_G, "Page_mt") == nil, "menu page leaks a global")
@@ -153,10 +156,11 @@ g_farmManager = {
 mod:loadMap()
 mod.CONFIG.wearEnabled = false
 mod.CONFIG.wearRateMultiplier = 2.5
+mod.CONFIG.showHud = false
 FSCareerMissionInfo.saveToXMLFile(g_currentMission.missionInfo)
 mod:deleteMap()
 mod:loadMap()
-assert(mod.CONFIG.wearEnabled == false and mod.CONFIG.wearRateMultiplier == 2.5, "settings not restored")
+assert(mod.CONFIG.wearEnabled == false and mod.CONFIG.wearRateMultiplier == 2.5 and mod.CONFIG.showHud == false, "settings not restored")
 
 local Spec = AgriSystemsSprayer
 local specKey = "spec_" .. g_currentModName .. ".agriSystemsSprayer"
@@ -244,6 +248,112 @@ g_server, g_client = nil, {getServerConnection = function() return {sendEvent = 
 sprayPage:onFrameOpen()
 assert(sprayPage.optModEnabled.disabled and sprayPage.txtSettingsStatus.text == "ags_settings_host_only")
 g_server, g_client = host, nil
+
+-- Failed nozzles: only the visible effects change, and a native restart is corrected again.
+local function newEffects(count)
+    local effects = {}
+    for i = 1, count do effects[i] = {on = false} end
+    return effects
+end
+g_effectManager = {
+    startEffect = function(_, e) e.on = true end, stopEffect = function(_, e) e.on = false end
+}
+local function nativeUpdateEffects(self)
+    local state = Spec.getAreEffectsVisible(self, function() return self.nativeSpraying end)
+    if state ~= self.spec_sprayer.lastEffectsState then
+        for _, e in ipairs(self.spec_sprayer.effects) do e.on = state end
+        self.spec_sprayer.lastEffectsState = state
+    end
+end
+local function countOn(effects)
+    local count = 0
+    for _, e in ipairs(effects) do if e.on then count = count + 1 end end
+    return count
+end
+local notes = {}
+g_currentMission.addIngameNotification = function(_, kind, text) notes[#notes + 1] = {kind, text} end
+g_currentMission.showBlinkingWarning = function(_, text) notes[#notes + 1] = {"blink", text} end
+g_time = 0
+local boom, boomSpec = newSprayer(true)
+boom.isClient, boom.nativeSpraying, boom.fillType = true, true, FillType.HERBICIDE
+boom.spec_sprayer.effects = newEffects(12)
+function boom:getName() return "Boom" end
+function boom:getActiveSprayType() return nil end
+function boom:getSprayerFillUnitIndex() return 1 end
+function boom:getFillUnitLastValidFillType() return self.fillType end
+function boom:getAgriSystemsProductClass() return "HERBICIDE" end
+function boom:updateSprayerEffects(force) Spec.updateSprayerEffects(self, nativeUpdateEffects, force) end
+function boom:getIsTurnedOn() return self.nativeSpraying end
+boom:updateSprayerEffects()
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 12, "clean nozzles fail")
+boomSpec.condition.nozzleBlockage["1"] = 60
+Spec.onUpdate(boom, 200)
+local failing = countOn(boom.spec_sprayer.effects)
+assert(failing > 0 and failing < 12, "blocked nozzles keep spraying")
+boom.nativeSpraying = false
+boom:updateSprayerEffects()
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 0, "nozzles spray while the machine is off")
+boom.nativeSpraying = true
+boom:updateSprayerEffects()
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == failing, "failed nozzles come back after a restart")
+boom.spec_variableWorkWidth = {sections = {{isActive = false, effects = boom.spec_sprayer.effects}}}
+for _, e in ipairs(boom.spec_sprayer.effects) do e.on = false end
+boomSpec.condition.nozzleBlockage["1"] = 0
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 0, "closed section restarted")
+boom.spec_variableWorkWidth = nil
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == failing or countOn(boom.spec_sprayer.effects) > 0)
+
+-- Flushing shows the spray, its end is reported. The key refuses while the sprayer works.
+Spec.actionEventClean(boom)
+assert(notes[#notes][2] == "ags_clean_turn_off")
+boom.nativeSpraying = false
+boom:updateSprayerEffects()
+boomSpec.cleaning = mod.SprayerCleaning.addResidue(mod.SprayerCleaning.createState(), "lines", "HERBICIDE", 0.9)
+boom.requestAgriSystemsCleaningAction = Spec.requestAgriSystemsCleaningAction
+function boom:getIsSynchronized() return true end
+dofile("Spray_Hygiene/scripts/events/AgriSystemsCleaningActionEvent.lua")
+Spec.actionEventClean(boom)
+assert(boomSpec.cleaning.activeAction.name == "flushLines", "key does not start the cleaning")
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 12, "flushing is invisible")
+boomSpec.cleaning.activeAction = nil
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 0 and notes[#notes][1] == "ok", "flushing does not end")
+
+-- Neglected nozzles add native damage; the info box lists the state.
+local damage, lines = 0, {}
+worker.addDamageAmount = function(_, amount) damage = damage + amount end
+workerSpec.condition.nozzleBlockage["1"] = 50
+worker.spec_sprayer.workAreaParameters.sprayFillType = FillType.HERBICIDE
+mod.CONFIG = mod.Config.createDefaults()
+for _ = 1, 10 do Spec.onEndWorkAreaProcessing(worker, 500, true) end
+assert(damage > 0 and damage < 0.001, "damage out of range")
+Spec.showInfo(worker, noop, {addLine = function(_, title) lines[#lines + 1] = title end})
+assert(#lines == 3)
+
+-- Display while driving.
+local texts = {}
+RenderText = {ALIGN_LEFT = 0, ALIGN_RIGHT = 1, ALIGN_CENTER = 2}
+drawFilledRect, new2DLayer, setTextBold, setTextColor, setTextAlignment = noop, noop, noop, noop, noop
+getCorrectTextSize = function(size) return size end
+renderText = function(_, _, _, text) texts[#texts + 1] = text end
+g_gui = {getIsGuiVisible = function() return false end}
+g_client = {}
+g_currentMission.controlledVehicle = boom
+boomSpec.condition.nozzleBlockage["1"] = 60
+AgriSystemsSprayerHud:update(1000)
+AgriSystemsSprayerHud:draw()
+assert(#texts == 7 and texts[7] == "ags_hud_nozzles_failed", "display incomplete")
+Spec.actionEventToggleHud(boom)
+texts = {}
+AgriSystemsSprayerHud:draw()
+assert(#texts == 0, "display cannot be switched off")
+g_client = nil
 
 -- Farm Biosecurity -----------------------------------------------------------
 g_currentModName, g_currentModDirectory = "FS25_AgriSystems_FarmBiosecurity", "Farm_Biosecurity/"
@@ -355,6 +465,7 @@ assert(page.txtName2.text == "" and not page.rowCohort2.visible)
 assert(not page.buttons[2].disabled and page.buttons[3].disabled)
 page.buttons[2].callback()
 assert(g_currentMission.money == 700, "menu action did not run")
+assert(page.buttons[5].disabled and page.buttons[5].inputAction == InputAction.MENU_CANCEL)
 page.buttons[4].callback()
 assert(barnSpec.state.groups.COW_HOLSTEIN.quarantine.releaseRequested)
 
@@ -409,5 +520,98 @@ local function checkArtwork(folder, guiScript, pageName)
 end
 checkArtwork("Spray_Hygiene", "AgriSystemsSprayHygieneGui", "spray page")
 checkArtwork("Farm_Biosecurity", "AgriSystemsBiosecurityGui", "biosecurity page")
+
+-- Outbreak: message, info box, production, treatment.
+notes = {}
+barn.isClient, barn.clusters = true, herd(4)
+H.onHusbandryAnimalsUpdate(barn, barn.clusters)
+local cow = barnSpec.state.groups.COW_HOLSTEIN.disease
+cow.status, cow.diseaseId, cow.elapsedHours = "incubating", "respiratory", 23.5
+H.onHourChanged(barn, 3)
+assert(#notes == 1 and notes[1][1] == "critical", "outbreak not reported once")
+barnSpec.state.groups.COW_HOLSTEIN.disease.severity = 0.5
+assert(H.updateProduction(barn, function(_, food) return food end, 0.8) < 0.8, "sick animals produce normally")
+local info = {}
+H.updateInfo(barn, noop, info)
+assert(#info == 3 and info[3].accentuate)
+g_currentMission.money = 1000
+assert(H.requestAgriSystemsBiosecurityAction(barn, "treatGroup", "COW_HOLSTEIN", connection(7)))
+assert(g_currentMission.money == 900, "treatment is not paid per animal")
+
+-- World effects: patches follow the dirt, sit under animals and vanish after cleaning.
+local nodes, world = {}, 1
+local function newNode(parent, data)
+    data = data or {}
+    data.parent, data.children, data.visible = parent, {}, true
+    nodes[#nodes + 1] = data
+    if parent ~= nil then table.insert(nodes[parent].children, #nodes) end
+    return #nodes
+end
+newNode()
+getRootNode = function() return world end
+getParent = function(n) return nodes[n].parent or 0 end
+getNumOfChildren = function(n) return #nodes[n].children end
+getChildAt = function(n, i) return nodes[n].children[i + 1] end
+getHasClassId = function(n) return nodes[n].shader ~= nil end
+getHasShaderParameter = function(n, name) return nodes[n].shader == name end
+setShaderParameter = function(n, _, x, y) nodes[n].dirt = x or y end
+entityExists = function(n) return nodes[n] ~= nil and not nodes[n].deleted end
+delete = function(n) nodes[n].deleted = true end
+clone = function(n) assert(nodes[n]) return newNode(nil, {isPatch = true}) end
+link, setRotation, setScale, setWorldTranslation = noop, noop, noop, noop
+setVisibility = function(n, visible) nodes[n].visible = visible end
+getWorldTranslation = function(n) return nodes[n].x or 0, 0, 0 end
+raycastClosest = function(x, y, z, _, _, _, _, callback, target) target[callback](target, 5, x, 0, z, 1, 0, 1, 0) end
+MathUtil = {vector2Length = function(x, z) return math.sqrt(x * x + z * z) end,
+    vector3Length = function(x, y, z) return math.sqrt(x * x + y * y + z * z) end}
+CollisionFlag = {TERRAIN = 1, STATIC_OBJECT = 2, ROAD = 4, BUILDING = 8, ANIMAL = 16}
+g_screenAspectRatio, g_client = 16 / 9, {}
+Overlay = {new = function() return {delete = noop} end}
+g_i3DManager = {releaseSharedI3DFile = noop, loadSharedI3DFileAsync = function(_, path, _, _, callback, target)
+    assert(io.open(path)):close()
+    local root = newNode()
+    newNode(root)
+    newNode(root)
+    callback(target, root, 0, nil)
+    return 1
+end}
+g_cameraManager = {getActiveCamera = function() return world end}
+barn.rootNode = newNode(world)
+local wall = newNode(barn.rootNode, {shader = "scratches_dirt_snow_wetness"})
+local animals = {}
+for i = 1, 30 do
+    local animalRoot = newNode(world)
+    animals[i] = {root = animalRoot, collision = newNode(animalRoot, {x = i * 2}), mesh = newNode(animalRoot, {shader = "dirt"})}
+end
+overlapSphere = function(_, _, _, _, callback, target)
+    for _, animal in ipairs(animals) do target[callback](target, animal.collision) end
+end
+getAnimalFromCollisionNode = function(n) return 1, n end
+g_currentMission.husbandrySystem = {getClusterHusbandryById = function()
+    return {getPlaceable = function() return barn end,
+        getClusterByAnimalId = function() return {getSubTypeIndex = function() return 1 end} end}
+end}
+g_currentModDirectory = "Farm_Biosecurity/"
+dofile("Farm_Biosecurity/scripts/AgriSystemsBarnVisuals.lua")
+local V = AgriSystemsBarnVisuals
+V:loadMap()
+local function show(dirt)
+    barnSpec.state.hygiene = bio.Hygiene.setLoad(barnSpec.state.hygiene, "barn", dirt, 0)
+    V:update(10000)
+    local count = 0
+    for _, node in ipairs(nodes) do if node.isPatch and node.visible and not node.deleted then count = count + 1 end end
+    return count
+end
+assert(show(0) == 0 and nodes[animals[1].mesh].dirt == 0, "clean barn looks dirty")
+local half = show(0.5)
+assert(half == V.getNumPatches(0.5) and half > 5, "wrong number of patches")
+assert(nodes[wall].dirt == 0.5 and nodes[animals[30].mesh].dirt == 0.5, "dirt is invisible")
+assert(show(1) == V.getNumPatches(1))
+assert(show(0.05) == 0, "patches stay after cleaning")
+H.onDelete(barn)
+assert(next(V.barns) == nil)
+local slot = V.getSign(barnSpec.state)
+assert(slot == 4, "sick barn without symbol")
+V:deleteMap()
 
 io.write("Engine stub tests: PASS\n")

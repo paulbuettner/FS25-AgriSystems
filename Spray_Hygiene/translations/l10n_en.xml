@@ -27,5 +27,20 @@
         <text name="ags_menu_filters" text="Filters"/>
         <text name="ags_off" text="Off"/>
         <text name="ags_on" text="On"/>
+        <text name="ags_cleaning_finished" text="%s: %s finished"/>
+        <text name="ags_clean_turn_off" text="Turn off the sprayer first"/>
+        <text name="ags_clean_running" text="Cleaning is already running"/>
+        <text name="ags_clean_not_needed" text="The sprayer is clean enough"/>
+        <text name="ags_clean_no_money" text="Not enough money for cleaning"/>
+        <text name="ags_hud_condition" text="Condition"/>
+        <text name="ags_hud_blockage" text="Blockage"/>
+        <text name="ags_hud_residue" text="Residue"/>
+        <text name="ags_hud_cleaning" text="Cleaning: %d s left"/>
+        <text name="ags_hud_foreign_residue" text="Residue of another product"/>
+        <text name="ags_hud_nozzles_failed" text="%d %% of nozzles failed"/>
+        <text name="ags_hud_nozzles_sputter" text="Nozzles spray unevenly"/>
+        <text name="ags_hud_wind" text="Strong wind: %d km/h"/>
+        <text name="input_AGS_CLEAN_SPRAYER" text="Clean sprayer"/>
+        <text name="input_AGS_TOGGLE_HUD" text="Toggle sprayer display"/>
     </texts>
 </l10n>

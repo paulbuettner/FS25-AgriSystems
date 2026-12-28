@@ -20,6 +20,13 @@ GIANTS TestRunner 0.9.25 with Spray 1.3.3.0 / Farm 1.2.3.0: 14 of 15 modules pas
 
 Still open: cleaning and disease.
 
+New in Spray 1.4.0.0 / Farm 1.3.0.0, all untested:
+- Spray with a high wear rate until blockage passes 12 %: nozzles sputter, later fail one by one. The log line `separately controlled nozzles` tells how many parts the model offers.
+- Flush the lines with the boom unfolded: it sprays and stops afterwards. Left Alt + J starts cleaning, left Alt + H toggles the display.
+- Do not clean a barn for some days: patches, warning symbol and message appear, cleaning removes the patches. Check that patches lie flat, are not black and do not flicker.
+- The log lines `visible dirt on <animal>: true/false` and `parts can get dirty` tell which models support dirt.
+- Outbreak: message, less milk, treatment button and its price.
+
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.

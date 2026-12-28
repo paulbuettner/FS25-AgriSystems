@@ -31,5 +31,12 @@
         <text name="agsBio_column_group" text="Group (animals)"/>
         <text name="agsBio_column_status" text="Health"/>
         <text name="agsBio_column_quarantine" text="Quarantine"/>
+        <text name="agsBio_action_treatGroup" text="Treat group"/>
+        <text name="agsBio_notify_outbreak" text="%s: %s are sick"/>
+        <text name="agsBio_notify_recovered" text="%s: %s have recovered"/>
+        <text name="agsBio_notify_released" text="%s: quarantine for %s has ended"/>
+        <text name="agsBio_notify_dirty" text="%s: the barn is very dirty"/>
+        <text name="agsBio_sign_sick" text="Sick"/>
+        <text name="agsBio_sign_dirty" text="Dirty"/>
     </texts>
 </l10n>

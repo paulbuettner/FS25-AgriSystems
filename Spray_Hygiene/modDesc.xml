@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>1.3.4.0</version>
+    <version>1.4.0.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -14,6 +14,8 @@ Features:
 - Works with vehicles that use the sprayer function of the base game.
 - Own page in the in-game menu with condition, calibration, nozzle blockage and residues.
 - Three cleaning steps with duration and cost: rinse tank, flush lines, clean filters and nozzles.
+- Blocked nozzles visibly fail.
+- Display while driving and cleaning with a key.
 - Warning when residues of another product are still in the sprayer.
 - Repairs in the workshop restore condition and calibration.
 - The host can switch wear and calibration loss on or off and set the wear rate.
@@ -22,7 +24,15 @@ How to use:
 Get into the vehicle, open the in-game menu and select the AgriSystems page. Start cleaning with the buttons at the bottom while the sprayer is not working.
 
 Good to know:
-Application rate, consumption and yield stay as in the base game. The values show the state of the machine and do not reduce the spraying result.
+Application rate, consumption and yield stay as in the base game. You can see blocked nozzles in the spray, and they add damage to the machine.
+
+Changelog 1.4.0.0:
+- Blocked nozzles visibly sputter and then fail one by one. How finely depends on the sprayer model.
+- The unfolded boom sprays while the lines are being flushed.
+- Display while driving with condition, nozzles, residues and warnings, also for strong wind (left Alt + H).
+- Start the most important cleaning step from the vehicle (left Alt + J).
+- Info box when you stand next to the sprayer, and a message after cleaning.
+- Nozzles block faster, depending on the wear rate. From 30 % blockage the machine takes extra damage.
 
 Changelog 1.3.4.0:
 - Updated for game version 1.26.
@@ -46,6 +56,8 @@ Funktionen:
 - Funktioniert mit Fahrzeugen, die die Spritzfunktion des Grundspiels nutzen.
 - Eigene Seite im Spielmenü mit Zustand, Kalibrierung, Düsenverstopfung und Rückständen.
 - Drei Reinigungsschritte mit Dauer und Kosten: Tank spülen, Leitungen spülen, Filter und Düsen reinigen.
+- Verstopfte Düsen fallen sichtbar aus.
+- Anzeige beim Fahren und Reinigung per Taste.
 - Warnung, wenn noch Reste eines anderen Mittels im Gerät sind.
 - Eine Reparatur in der Werkstatt stellt Zustand und Kalibrierung wieder her.
 - Der Host kann Verschleiß und Kalibrierungsabnahme ein- und ausschalten und die Verschleißrate einstellen.
@@ -54,7 +66,15 @@ So geht's:
 Steig in das Fahrzeug, öffne das Spielmenü und wähle die AgriSystems-Seite. Die Reinigung startest du mit den Tasten am unteren Rand, während die Spritze nicht arbeitet.
 
 Gut zu wissen:
-Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Die Werte zeigen den Zustand des Geräts und verschlechtern das Spritzergebnis nicht.
+Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Verstopfte Düsen siehst du am Spritzbild, und sie erhöhen den Schaden am Gerät.
+
+Changelog 1.4.0.0:
+- Verstopfte Düsen sprühen sichtbar unregelmäßig und fallen einzeln aus. Wie fein, hängt vom Modell der Spritze ab.
+- Beim Spülen der Leitungen sprüht das ausgeklappte Gestänge.
+- Anzeige beim Fahren mit Zustand, Düsen, Rückständen und Warnungen, auch bei starkem Wind (Alt links + H).
+- Der wichtigste Reinigungsschritt startet direkt im Fahrzeug (Alt links + J).
+- Infobox, wenn du neben der Spritze stehst, und eine Meldung nach der Reinigung.
+- Düsen verstopfen schneller, abhängig von der Verschleißrate. Ab 30 % Verstopfung nimmt das Gerät zusätzlich Schaden.
 
 Changelog 1.3.4.0:
 - An Spielversion 1.26 angepasst.
@@ -80,6 +100,7 @@ Changelog 1.2.0.0:
         <sourceFile filename="scripts/core/Config.lua"/>
         <sourceFile filename="scripts/core/SprayerCondition.lua"/>
         <sourceFile filename="scripts/core/SprayerCleaning.lua"/>
+        <sourceFile filename="scripts/core/NozzleModel.lua"/>
         <sourceFile filename="scripts/events/AgriSystemsCleaningActionEvent.lua"/>
         <sourceFile filename="scripts/events/AgriSystemsSettingsEvent.lua"/>
         <sourceFile filename="scripts/core/SprayDrift.lua"/>
@@ -88,5 +109,18 @@ Changelog 1.2.0.0:
         <sourceFile filename="scripts/AgriSystemsSprayHygiene.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayHygieneMenuPage.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayHygieneGui.lua"/>
+        <sourceFile filename="scripts/gui/AgriSystemsSprayerHud.lua"/>
     </extraSourceFiles>
+    <actions>
+        <action name="AGS_CLEAN_SPRAYER" category="VEHICLE" axisType="HALF"/>
+        <action name="AGS_TOGGLE_HUD" category="VEHICLE" axisType="HALF"/>
+    </actions>
+    <inputBinding>
+        <actionBinding action="AGS_CLEAN_SPRAYER">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_j"/>
+        </actionBinding>
+        <actionBinding action="AGS_TOGGLE_HUD">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lalt KEY_h"/>
+        </actionBinding>
+    </inputBinding>
 </modDesc>

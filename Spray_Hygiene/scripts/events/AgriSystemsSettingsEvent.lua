@@ -29,7 +29,9 @@ function AgriSystemsSettingsEvent:readStream(streamId, connection)
         connection:sendEvent(AgriSystemsSettingsEvent.new())
         return
     end
+    local current = AgriSystemsSprayHygiene.CONFIG
     AgriSystemsSprayHygiene.CONFIG = AgriSystemsSprayHygiene.Config.validate({
+        showHud = current == nil or current.showHud, -- every player decides alone
         enabled = streamReadBool(streamId),
         wearEnabled = streamReadBool(streamId),
         calibrationEnabled = streamReadBool(streamId),

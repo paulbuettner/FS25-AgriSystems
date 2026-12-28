@@ -6,9 +6,10 @@ local PAGE_NAME = "menuAgriSystemsBiosecurity"
 -- gui/menuIcons.dds holds 4x2 white symbols of 64 px, drawn in tools/artwork.
 -- getUVs divides by the reference size only for numbers with "px".
 local ICON_FILENAME = Utils.getFilename("gui/menuIcons.dds", MOD_DIR)
+Gui.ICON_FILENAME = ICON_FILENAME
 local ATLAS_SIZE = {256, 128}
 
-local function getSlotUVs(slot)
+function Gui.getSlotUVs(slot)
     local x, y = slot % 4 * 64, math.floor(slot / 4) * 64
     -- The inset keeps neighboring slots out of filtered edges.
     return GuiUtils.getUVs(string.format("%dpx %dpx 62px 62px", x + 1, y + 1), ATLAS_SIZE)
@@ -21,7 +22,7 @@ local function applyArtwork(page)
     for _, bitmap in ipairs(bitmaps) do
         bitmap:setImageFilename(ICON_FILENAME)
         -- setImageUVs would write into Overlay.DEFAULT_UVS, which all bitmaps without own UVs share.
-        bitmap.overlay.uvs = getSlotUVs(tonumber(string.sub(bitmap.name, -1)))
+        bitmap.overlay.uvs = Gui.getSlotUVs(tonumber(string.sub(bitmap.name, -1)))
     end
 end
 
@@ -53,7 +54,7 @@ function Gui:loadMap()
         return true
     end)
 
-    g_inGameMenu:addPageTab(page, ICON_FILENAME, getSlotUVs(0))
+    g_inGameMenu:addPageTab(page, ICON_FILENAME, Gui.getSlotUVs(0))
     g_inGameMenu:rebuildTabList()
 
     page:initialize()

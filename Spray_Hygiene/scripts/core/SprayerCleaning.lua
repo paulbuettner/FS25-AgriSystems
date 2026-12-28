@@ -113,6 +113,19 @@ function Cleaning.canStartAction(state, actionName, blockage)
             or (actionName == "cleanFilters" and clamp(blockage, 0, 100, 0) > 0))
 end
 
+-- The action for the dirtiest part, nil when nothing is available. Needs below 5 % are not worth the money.
+function Cleaning.getRecommendedAction(state, blockage)
+    local best, bestNeed = nil, 0.05
+    for _, name in ipairs(Cleaning.getActionNames()) do
+        local need = Cleaning.getCompartmentResidue(state, ACTIONS[name].compartment)
+        if name == "cleanFilters" then need = math.max(need, clamp(blockage, 0, 100, 0) / 100) end
+        if need > bestNeed and Cleaning.canStartAction(state, name, blockage) then
+            best, bestNeed = name, need
+        end
+    end
+    return best
+end
+
 function Cleaning.startAction(state, actionName, config, farmId, blockage)
     local result = Cleaning.validateState(state)
     if not Cleaning.canStartAction(result, actionName, blockage) then return result, nil end

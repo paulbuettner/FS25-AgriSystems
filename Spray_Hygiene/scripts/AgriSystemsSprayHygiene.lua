@@ -4,7 +4,7 @@ local Mod = AgriSystemsSprayHygiene
 
 Mod.MOD_NAME = g_currentModName or "FS25_AgriSystems_SprayHygiene"
 Mod.MOD_DIRECTORY = g_currentModDirectory or ""
-Mod.VERSION = "1.3.4.0"
+Mod.VERSION = "1.4.0.0"
 Mod.CONFIG = nil
 Mod.STATE_STORE = nil
 
@@ -47,6 +47,7 @@ function Mod:loadSettingsFromSavegame()
         enabled = xmlFile:getBool(key .. "#enabled", self.CONFIG.enabled),
         wearEnabled = xmlFile:getBool(key .. "#wearEnabled", self.CONFIG.wearEnabled),
         calibrationEnabled = xmlFile:getBool(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled),
+        showHud = xmlFile:getBool(key .. "#showHud", self.CONFIG.showHud),
         wearRateMultiplier = xmlFile:getFloat(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier)
     }
     xmlFile:delete()
@@ -81,6 +82,7 @@ function Mod:saveSettingsToSavegame(missionInfo)
     xmlFile:setBool(key .. "#enabled", self.CONFIG.enabled ~= false)
     xmlFile:setBool(key .. "#wearEnabled", self.CONFIG.wearEnabled ~= false)
     xmlFile:setBool(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled ~= false)
+    xmlFile:setBool(key .. "#showHud", self.CONFIG.showHud ~= false)
     xmlFile:setFloat(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier or 1.0)
     local saved = xmlFile:save()
     xmlFile:delete()

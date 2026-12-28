@@ -4,6 +4,7 @@
 dofile("Spray_Hygiene/scripts/core/SprayerCondition.lua")
 dofile("Spray_Hygiene/scripts/core/Config.lua")
 dofile("Spray_Hygiene/scripts/core/SprayerCleaning.lua")
+dofile("Spray_Hygiene/scripts/core/NozzleModel.lua")
 dofile("Spray_Hygiene/scripts/core/SprayDrift.lua")
 dofile("Spray_Hygiene/scripts/core/FieldContamination.lua")
 dofile("Spray_Hygiene/scripts/core/StateStore.lua")
@@ -65,6 +66,32 @@ near(Condition.getAverageBlockage(blocked),4)
 near(Condition.getAverageBlockage(Condition.cleanNozzles(blocked,0.5)),2)
 assert(Cleaning.canStartAction(Cleaning.createState(),"cleanFilters",4))
 assert(not Cleaning.canStartAction(Cleaning.createState(),"rinseTank",4))
+
+local recommended=Cleaning.addResidue(Cleaning.createState(),"lines","HERBICIDE",0.5)
+assert(Cleaning.getRecommendedAction(recommended,20)=="flushLines")
+assert(Cleaning.getRecommendedAction(recommended,80)=="cleanFilters")
+assert(Cleaning.getRecommendedAction(Cleaning.createState(),4)==nil)
+
+-- Nozzles fail one after another, never all at once, and a single effect only sputters.
+local Nozzle=root.NozzleModel
+local function countSpraying(count,blockage)
+    local working,sputtering=0,0
+    for index=1,count do
+        local on=0
+        for time=0,1300,100 do if Nozzle.isSpraying(index,count,blockage,time) then on=on+1 end end
+        if on==14 then working=working+1 elseif on>0 then sputtering=sputtering+1 end
+    end
+    return working,sputtering
+end
+assert(countSpraying(24,0)==24)
+local working,sputtering=countSpraying(24,50)
+assert(working>4 and working<18 and sputtering>0)
+assert(countSpraying(24,90)<working)
+near(Nozzle.getFailedShare(24,0),0)
+near(Nozzle.getFailedShare(24,100),1)
+near(Nozzle.getFailedShare(1,100),0)
+working,sputtering=countSpraying(1,100)
+assert(working==0 and sputtering==1)
 
 local drift=root.SprayDrift.evaluate({windSpeedMps=8,dropletSizeMicron=100,boomHeightM=2,windToDirectionX=1,windToDirectionZ=0})
 near(drift.risk,1)

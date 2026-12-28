@@ -14,6 +14,11 @@ This document records source-level findings and runtime verification requirement
 - Listener API: `addWindChangedListener(listener)`, `removeWindChangedListener(listener)`; callback `setWindValues(dirX, dirZ, velocity, cirrusFactor)`.
 - Direction sign (wind-to vs wind-from), dedicated-server authority and lifecycle remain runtime gates.
 
+### Visual effects
+- Nozzles: `spec_sprayer.effects` and `getActiveSprayType().effects` through `g_effectManager`; Precision Farming keeps one `effectNode` per nozzle in `sprayerEffects`.
+- Animal dirt: shader parameter `dirt` via `setShaderParameter`; the base game sets it on ridden horses (`Rideable`) and on every animal shown in a livestock trailer (`LivestockTrailer:onAnimalLoaded`). There is no documented access to barn animal meshes, so `AgriSystemsBarnVisuals` climbs from the collision node.
+- Barn parts: shader parameter `scratches_dirt_snow_wetness`, second value is dirt.
+
 ### Sprayer
 - Source-reviewed callbacks: `onStartWorkAreaProcessing`, `processSprayerArea`, `onEndWorkAreaProcessing`, `onFillUnitFillLevelChanged`.
 - Base game selects native or external fill source, computes usage, applies the density map and deducts native usage on successful processing.

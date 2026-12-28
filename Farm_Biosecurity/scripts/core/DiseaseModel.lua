@@ -65,6 +65,15 @@ function Disease.advance(state,elapsed,immunityHours)
  end
  return r
 end
+-- Medicine stops the shedding and halves the recovery. It does not give a healthy cohort immunity.
+function Disease.treat(state)
+ local r=Disease.validateGroupState(state)
+ if r==nil or r.status~="infectious" then return r end
+ r.status="recovering"
+ r.elapsedHours=Disease.getProfile(r.diseaseId).recoveryHours/2
+ r.severity=r.severity/2
+ return r
+end
 -- Symptoms are visible; an incubating cohort is not recognizable yet.
 function Disease.isSick(state)
  return state.status=="infectious" or state.status=="recovering"

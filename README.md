@@ -8,7 +8,7 @@ The project contains two independent FS25 script mods. Each mod is designed to i
 
 > **Project status: Early implementation**
 >
-> Both mods have a complete game loop in source, covered by local tests against engine stubs. Neither has been confirmed in the game yet. No public release is available.
+> Both mods have a complete game loop in source, covered by local tests against engine stubs. Loading, menus, saving and residues are confirmed in single player; the newest features are not. No public release is available.
 
 ## Projects
 
@@ -18,6 +18,7 @@ Makes looking after the sprayer part of the job.
 - **Wear and calibration:** both get worse while spraying; a workshop repair restores them.
 - **Residues and nozzles:** residues build up in tank, lines and filters, and nozzles slowly block.
 - **Cleaning:** rinse tank, flush lines, clean filters and nozzles, each with duration and cost.
+- **Visible while playing:** blocked nozzles fail one by one, flushing sprays, a small display shows the state while driving.
 - **Menu page:** machine state, warning about residues of another product, host settings.
 
 Native application rate, consumption and yield stay unchanged. Spray drift and field contamination exist as models only and are not connected to the game yet.
@@ -28,9 +29,11 @@ Adds disease, quarantine and hygiene to animal barns.
 - **Hygiene:** barns get dirty and collect germs; clean first, then disinfect.
 - **Disease:** new animals can bring diseases, which spread between animal groups and through the barn.
 - **Quarantine:** animal types new to a barn start in quarantine; release is requested by the player.
+- **Visible while playing:** manure, mud, straw and puddles, dirty animals where the model supports it, warning symbols.
+- **Consequences:** sick animals produce less; treatment is paid per animal.
 - **Menu page:** state of each barn, its animal groups and a biosecurity score.
 
-Animals are grouped by subtype within each barn. Native animal health, reproduction and output stay unchanged.
+Animals are grouped by subtype within each barn. Native animal health and reproduction stay unchanged.
 
 ## Development status
 
