@@ -445,8 +445,11 @@ g_placeableSpecializationManager = {
     end
 }
 TypeManager = {validateTypes = noop}
+CollisionFlag = {TERRAIN = 1, STATIC_OBJECT = 2, ROAD = 4, BUILDING = 8, ANIMAL = 16}
+dofile("Farm_Biosecurity/scripts/AgriSystemsBarnWorld.lua")
 dofile("Farm_Biosecurity/scripts/register.lua")
 dofile("Farm_Biosecurity/scripts/events/AgriSystemsBiosecurityActionEvent.lua")
+dofile("Farm_Biosecurity/scripts/events/AgriSystemsBarnAnimalsEvent.lua")
 dofile("Farm_Biosecurity/scripts/gui/AgriSystemsBiosecurityMenuPage.lua")
 local bio, H = AgriSystemsFarmBiosecurity, AgriSystemsHusbandry
 local bioName = g_currentModName .. ".agriSystemsHusbandry"
@@ -709,8 +712,7 @@ getWorldTranslation = function(n) return nodes[n].x or 0, 0, 0 end
 raycastClosest = function(x, y, z, _, _, _, _, callback, target) target[callback](target, 5, x, 0, z, 1, 0, 1, 0) end
 MathUtil = {vector2Length = function(x, z) return math.sqrt(x * x + z * z) end,
     vector3Length = function(x, y, z) return math.sqrt(x * x + y * y + z * z) end}
-CollisionFlag = {TERRAIN = 1, STATIC_OBJECT = 2, ROAD = 4, BUILDING = 8, ANIMAL = 16}
-g_screenAspectRatio, g_client = 16 / 9, {}
+g_screenAspectRatio, g_client, g_server = 16 / 9, {}, {}
 Overlay = {new = function() return {delete = noop} end}
 g_i3DManager = {releaseSharedI3DFile = noop, loadSharedI3DFileAsync = function(_, path, _, _, callback, target)
     assert(io.open(path)):close()
@@ -738,10 +740,11 @@ g_currentMission.husbandrySystem = {getClusterHusbandryById = function()
 end}
 g_currentModDirectory = "Farm_Biosecurity/"
 dofile("Farm_Biosecurity/scripts/AgriSystemsBarnVisuals.lua")
-local V = AgriSystemsBarnVisuals
+local V, W = AgriSystemsBarnVisuals, AgriSystemsBarnWorld
 V:loadMap()
 local function show(dirt)
     barnSpec.state.hygiene = bio.Hygiene.setLoad(barnSpec.state.hygiene, "barn", dirt, 0)
+    W:update(10000)
     V:update(10000)
     local count = 0
     for _, node in ipairs(nodes) do if node.isPatch and node.visible and not node.deleted then count = count + 1 end end
@@ -750,10 +753,10 @@ end
 assert(show(0) == 0 and nodes[wall].dirt == 0, "clean barn looks dirty")
 barnSpec.state.groups.COW_HOLSTEIN.animals[1].dirt, barnSpec.state.groups.COW_HOLSTEIN.animals[2].dirt = 0.9, 0.2
 local half = show(0.5)
-assert(half == V.getNumPatches(0.5) and half > 5, "wrong number of patches")
+assert(half == W.getNumPatches(0.5) and half > 5, "wrong number of patches")
 assert(nodes[wall].dirt == 0.5, "dirt is invisible")
 assert(nodes[animals[1].mesh].dirt == 0.9 and nodes[animals[2].mesh].dirt == 0.2, "animals are not dirty one by one")
-assert(show(1) == V.getNumPatches(1))
+assert(show(1) == W.getNumPatches(1))
 assert(show(0.05) == 0, "patches stay after cleaning")
 
 -- Cleaning by hand: brush, high-pressure washer and shovel, on the server at most twice per second.
@@ -785,6 +788,7 @@ use(HandToolHorseBrush, brush, 3)
 assert(getCow(1) == 0.9 and nativeBrush == 0 and #texts == 3, "brush cleans without the button")
 brush.isCleaning = true
 use(HandToolHorseBrush, brush, 3)
+V:update(1)
 assert(math.abs(getCow(1) - 0.78) < 0.001 and getCow(2) == 0.2 and nodes[animals[1].mesh].dirt == getCow(1), "brush")
 assert(not H.requestAgriSystemsBiosecurityAction(barn, "brushAnimal", "COW_HOLSTEIN", nil, 1), "faster than possible")
 player.farmId = 2
@@ -795,20 +799,21 @@ use(HandToolHorseBrush, brush, 1)
 assert(nativeBrush == 2, "horses lost their brush")
 local lance, hitNode, hitX = {isActivated = true, raycastNode = 1, washDistance = 10}, animals[2].collision, 0
 local floorRay = raycastClosest
-raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1) end
+raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1, 0, 1, 0) end
 use(HandToolHPWLance, lance, 1)
 assert(math.abs(getCow(2) - 0.12) < 0.001 and nativeWash == 1, "washer does not clean animals")
 raycastClosest = floorRay
 local before = show(1)
-raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1) end
+raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1, 0, 1, 0) end
 getAnimalFromCollisionNode = function(n) return n ~= world and 1 or 0, n end
-hitNode, hitX = world, V.barns[barn].patches[3].x
-local worked = V.barns[barn].patches[3]
+hitNode, hitX = world, barnSpec.patches[3].x
+local worked = V.barns[barn].patchNodes[barnSpec.patches[3].id]
 use(HandToolHPWLance, lance, 4)
 assert(math.abs(bio.Simulation.getBarn(barnSpec.state).dirt - 0.96) < 0.001, "washer does not clean the floor")
-assert(#V.barns[barn].patches < before and nodes[worked.node].deleted, "the cleaned patch stays")
+V:update(1)
+assert(#barnSpec.patches < before and nodes[worked].deleted, "the cleaned patch stays")
 g_localPlayer = {getCurrentVehicle = function() return {getLastSpeed = function() return 5 end, rootVehicle = {childVehicles = {
-    {}, {spec_shovel = {shovelNodes = {{node = newNode(nil, {x = V.barns[barn].patches[1].x})}}}}}}} end}
+    {}, {spec_shovel = {shovelNodes = {{node = newNode(nil, {x = barnSpec.patches[1].x})}}}}}}} end}
 g_currentMission.getFarmId = function() return 1 end
 g_time = g_time + 500
 AgriSystemsHandTools:update(500)
@@ -819,13 +824,73 @@ animals = {allAnimals[1], allAnimals[2], allAnimals[3]}
 show(0)
 raycastClosest = floorRay
 assert(show(1) == 3)
-raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1) end
-hitX = V.barns[barn].patches[2].x
+raycastClosest = function(x, y, z, _, _, _, _, callback, object) object[callback](object, hitNode, hitX, 0, 0, 1, 0, 1, 0) end
+hitX = barnSpec.patches[2].x
 use(HandToolHPWLance, lance, 32)
-V:update(10000)
-assert(#V.barns[barn].patches == 2 and math.abs(bio.Simulation.getBarn(barnSpec.state).dirt - 0.7) < 0.03, "work without effect")
+W:update(10000)
+assert(#barnSpec.patches == 2 and math.abs(bio.Simulation.getBarn(barnSpec.state).dirt - 0.7) < 0.03, "work without effect")
 g_localPlayer = nil
 AgriSystemsHandTools:update(500)
+-- Multiplayer: another player sees the same dirty cows and the same patches as the server.
+barnSpec.state.groups.COW_HOLSTEIN.animals[1].dirt, barnSpec.state.groups.COW_HOLSTEIN.animals[3].dirt = 0.9, 0.6
+show(1)
+H.onWriteUpdateStream(barn, 0, connectionToClient, 1)
+H.onReadUpdateStream(clientBarn, 0, 0, connectionToServer)
+assert(#stream == 0 and #clientBarnSpec.patches == #barnSpec.patches and #barnSpec.patches == 3)
+for i, patch in ipairs(barnSpec.patches) do
+    for name, value in pairs(patch) do assert(clientBarnSpec.patches[i][name] == value, "other patch: " .. name) end
+end
+-- The other machine created its animals in another order, so its engine ids differ.
+local serverAnimals, clientAnimals, visible = animals, {}, barn
+for i = 1, 3 do
+    clientAnimals[i] = {collision = newNode(world, {x = serverAnimals[4 - i].collision and nodes[serverAnimals[4 - i].collision].x + 0.3})}
+end
+g_currentMission.husbandrySystem.getClusterHusbandryById = function()
+    return {getPlaceable = function() return visible end,
+        getClusterByAnimalId = function() return {getSubTypeIndex = function() return 1 end} end}
+end
+clientBarn.rootNode = newNode(world)
+local function dirtByPlace(place)
+    local result = {}
+    for _, animal in ipairs(W:scan(place)) do
+        result[math.floor(nodes[animal.node].x)] = math.floor(W.getAnimalState(animal).dirt * 10 + 0.5)
+    end
+    return string.format("%s %s %s", tostring(result[2]), tostring(result[4]), tostring(result[6]))
+end
+local serverView = dirtByPlace(barn)
+visible, animals = clientBarn, clientAnimals
+assert(dirtByPlace(clientBarn) ~= serverView, "test is pointless")
+-- Question and answer over the network.
+NetworkUtil = {writeNodeObject = noop, readNodeObject = noop}
+local function transfer(event, receiver, connection)
+    event:writeStream(0, connection)
+    NetworkUtil.readNodeObject = function() return receiver end
+    AgriSystemsBarnAnimalsEvent.emptyNew():readStream(0, connection)
+    assert(#stream == 0, "event mismatch")
+end
+local answer
+visible, animals = barn, serverAnimals
+transfer(AgriSystemsBarnAnimalsEvent.new(clientBarn), barn, {getIsServer = function() return false end,
+    sendEvent = function(_, event) answer = event end})
+assert(#answer.places == 3)
+visible, animals = clientBarn, clientAnimals
+transfer(answer, clientBarn, connectionToServer)
+assert(dirtByPlace(clientBarn) == serverView, "players see different animals dirty")
+-- Animals at other places: keep the numbers instead of mixing them up.
+local slotsBefore = clientBarnSpec.slots
+for _, place in ipairs(answer.places) do place.x = place.x + 50 end
+W:applyPlaces(clientBarn, answer.places)
+assert(clientBarnSpec.slots[clientAnimals[1].collision] == slotsBefore[clientAnimals[1].collision])
+visible, animals = barn, serverAnimals
+
+-- Work on the floor sends its place.
+local sentEvent = AgriSystemsBiosecurityActionEvent.new(barn, "washFloor", nil, nil, 3.5, -2)
+sentEvent:writeStream(0)
+local receivedEvent = AgriSystemsBiosecurityActionEvent.emptyNew()
+receivedEvent.run = noop
+receivedEvent:readStream(0)
+assert(#stream == 0 and receivedEvent.x == 3.5 and receivedEvent.z == -2)
+
 H.onDelete(barn)
 assert(next(V.barns) == nil)
 barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.status = "infectious"

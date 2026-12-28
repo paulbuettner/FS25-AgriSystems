@@ -1,19 +1,17 @@
 -- Shows neglect in the world: dirt patches on the floor, dirty animals and barn parts, and
--- warning symbols above barns and single animals. Client side only.
+-- warning symbols above barns and single animals. Client side only, the server decides in
+-- AgriSystemsBarnWorld.lua which animal is dirty and where the patches lie.
 AgriSystemsBarnVisuals = {}
 
 local Visuals = AgriSystemsBarnVisuals
 local Mod = AgriSystemsFarmBiosecurity
+local World = AgriSystemsBarnWorld
 local MOD_NAME = g_currentModName
 local SPEC_TABLE_NAME = "spec_agriSystemsBiosecurity"
 local PATCH_FILENAME = Utils.getFilename("Assets/dirtPatches.i3d", g_currentModDirectory)
 local REFRESH_MS = 3000
 local VIEW_DISTANCE = 200
-local ANIMAL_RADIUS = 150
-local MAX_PATCHES = 24
-local PATCH_SPACING = 1.6
-local FIRST_PATCH_DIRT = 0.1
-Visuals.FLOOR_MASK = CollisionFlag.TERRAIN + CollisionFlag.STATIC_OBJECT + CollisionFlag.ROAD + CollisionFlag.BUILDING
+local ASK_SERVER_MS = 10000
 local MAX_NODES = 4000
 local MAX_ANIMAL_NODES = 800
 local SYMBOL_HEIGHT = 7
@@ -36,7 +34,6 @@ function Visuals:onPatchLoaded(i3dNode, failedReason, args)
         return
     end
     self.patchRoot = i3dNode
-    self.numVariants = getNumOfChildren(i3dNode)
 end
 
 function Visuals:deleteMap()
@@ -51,24 +48,8 @@ end
 function Visuals:removeBarn(barn)
     local data = self.barns[barn]
     if data == nil then return end
-    for _, patch in ipairs(data.patches) do delete(patch.node) end
+    for _, node in pairs(data.patchNodes) do delete(node) end
     self.barns[barn] = nil
-end
-
--- Number of visible patches: none in a clean barn, all of them at full dirt.
-function Visuals.getNumPatches(dirt)
-    if dirt <= FIRST_PATCH_DIRT then return 0 end
-    return math.ceil((dirt - FIRST_PATCH_DIRT) / (1 - FIRST_PATCH_DIRT) * MAX_PATCHES)
-end
-
--- While somebody cleans by hand, every patch that was there stands for the same share of the dirt.
--- Otherwise a few patches in a small herd would hardly react to the work.
-local function getPatchLimit(data, dirt)
-    local limit, start = Visuals.getNumPatches(dirt), data.cleaning
-    if start ~= nil then
-        limit = math.min(limit, math.ceil(start.count * (dirt - FIRST_PATCH_DIRT) / (start.dirt - FIRST_PATCH_DIRT)))
-    end
-    return math.max(0, limit)
 end
 
 local function collectShapes(node, parameter, shapes, budget)
@@ -100,70 +81,8 @@ function Visuals:logSupport(typeName, isSupported)
     end
 end
 
--- Barn, cohort and engine id of the animal a collision node belongs to, nil for anything else.
-local function resolveAnimal(node)
-    local husbandryId, animalId = getAnimalFromCollisionNode(node)
-    if husbandryId == nil or husbandryId == 0 or animalId == nil then return nil end
-    local clusterHusbandry = g_currentMission.husbandrySystem:getClusterHusbandryById(husbandryId)
-    local barn = clusterHusbandry ~= nil and clusterHusbandry:getPlaceable() or nil
-    local cluster = barn ~= nil and barn[SPEC_TABLE_NAME] ~= nil and clusterHusbandry:getClusterByAnimalId(animalId) or nil
-    local subType = cluster ~= nil and g_currentMission.animalSystem:getSubTypeByIndex(cluster:getSubTypeIndex()) or nil
-    if subType == nil then return nil end
-    -- Horses show their own dirt from the base game.
-    return {barn = barn, groupId = subType.name, animalId = animalId, node = node, hasOwnDirt = cluster.changeDirt ~= nil}
-end
-
-function Visuals:onAnimalOverlap(node)
-    local animal = resolveAnimal(node)
-    if animal ~= nil and animal.barn == self.current and not self.seen[animal.animalId] then
-        self.seen[animal.animalId] = true
-        table.insert(self.animals, animal)
-    end
-    return true
-end
-
--- Every visible animal keeps its number in the simulated herd while it is there.
--- shortcut: numbers belong to this machine, so players in multiplayer see different animals dirty.
-local function assignNumbers(data, animals, state)
-    local slots, used = {}, {}
-    for _, animal in ipairs(animals) do
-        local index = data.slots[animal.animalId]
-        local record = state.groups[animal.groupId]
-        used[animal.groupId] = used[animal.groupId] or {}
-        if index ~= nil and record ~= nil and index <= #record.animals then
-            slots[animal.animalId], used[animal.groupId][index] = index, true
-        end
-    end
-    for _, animal in ipairs(animals) do
-        local record = state.groups[animal.groupId]
-        if slots[animal.animalId] == nil and record ~= nil and #record.animals > 0 then
-            local index = 1
-            while used[animal.groupId][index] and index < #record.animals do index = index + 1 end
-            slots[animal.animalId], used[animal.groupId][index] = index, true
-        end
-        animal.index = slots[animal.animalId]
-    end
-    data.slots = slots
-end
-
-local function getAnimalState(animal)
-    local record = animal.barn[SPEC_TABLE_NAME].state.groups[animal.groupId]
-    return record ~= nil and record.animals[animal.index] or nil
-end
-
--- The animal of an own barn that a tool points at, with its simulated state.
-function Visuals:getAnimal(node, farmId)
-    if node == nil or node == 0 or not entityExists(node) then return nil end
-    local animal = resolveAnimal(node)
-    if animal == nil or animal.barn:getOwnerFarmId() ~= farmId then return nil end
-    local data = self.barns[animal.barn]
-    animal.index = data ~= nil and data.slots[animal.animalId] or nil
-    animal.state = animal.index ~= nil and getAnimalState(animal) or nil
-    return animal.state ~= nil and animal or nil
-end
-
 function Visuals:showAnimalDirt(animal)
-    local data, state = self.barns[animal.barn], getAnimalState(animal)
+    local data, state = self.barns[animal.barn], World.getAnimalState(animal)
     if data == nil or state == nil or animal.hasOwnDirt then return end
     -- Meshes are searched once per animal.
     local shapes = data.animalShapes[animal.animalId] or findAnimalShapes(animal.node)
@@ -174,81 +93,38 @@ function Visuals:showAnimalDirt(animal)
     self:logSupport(animal.groupId, #shapes > 0)
 end
 
--- Own barn with a dirt patch within reach of a point, nil when the floor is clean there.
-function Visuals:findPatch(x, y, z, range, farmId)
-    for barn, data in pairs(self.barns) do
-        if barn:getOwnerFarmId() == farmId then
-            for _, patch in ipairs(data.patches) do
-                if math.abs(patch.y - y) < 1 and MathUtil.vector2Length(patch.x - x, patch.z - z) < range then return barn end
-            end
+-- Shows exactly the patches the server knows.
+function Visuals:showPatches(data, patches)
+    if self.patchRoot == nil then return end
+    local current = {}
+    for _, patch in ipairs(patches) do
+        current[patch.id] = true
+        if data.patchNodes[patch.id] == nil then
+            local node = clone(getChildAt(self.patchRoot, (patch.variant - 1) % getNumOfChildren(self.patchRoot)), false, false, false)
+            link(getRootNode(), node)
+            -- Overlapping patches need different heights, otherwise they flicker.
+            setWorldTranslation(node, patch.x, patch.y + 0.02 + patch.id % 24 * 0.0005, patch.z)
+            -- Any direction that lies in the floor plane.
+            local dx, dz = math.sin(patch.angle), math.cos(patch.angle)
+            local ny = math.sqrt(math.max(0.01, 1 - patch.nx * patch.nx - patch.nz * patch.nz))
+            setDirection(node, dx, -(patch.nx * dx + patch.nz * dz) / ny, dz, patch.nx, ny, patch.nz)
+            setScale(node, patch.scale, 1, patch.scale)
+            data.patchNodes[patch.id] = node
         end
     end
-    return nil
-end
-
--- Removes surplus patches, first the one next to the place where somebody cleans.
-function Visuals:trimPatches(barn, x, z)
-    local data = self.barns[barn]
-    if data == nil then return end
-    local dirt = Mod.Simulation.getBarn(barn[SPEC_TABLE_NAME].state).dirt
-    if x ~= nil and data.cleaning == nil and data.dirt > FIRST_PATCH_DIRT then
-        data.cleaning = {count = #data.patches, dirt = data.dirt}
-    elseif x == nil and data.cleaning ~= nil and (dirt <= FIRST_PATCH_DIRT or dirt >= data.cleaning.dirt) then
-        data.cleaning = nil
-    end
-    local numPatches = getPatchLimit(data, dirt)
-    while #data.patches > numPatches do
-        local best, bestDistance = #data.patches, math.huge
-        for index, patch in ipairs(x ~= nil and data.patches or {}) do
-            local distance = MathUtil.vector2Length(patch.x - x, patch.z - z)
-            if distance < bestDistance then best, bestDistance = index, distance end
+    for id, node in pairs(data.patchNodes) do
+        if not current[id] then
+            delete(node)
+            data.patchNodes[id] = nil
         end
-        delete(table.remove(data.patches, best).node)
     end
 end
 
-function Visuals:onFloorHit(node, x, y, z, distance, nx, ny, nz)
-    -- Patches follow the slope, but walls and steep banks stay clean.
-    if node ~= 0 and ny > 0.9 then self.floor = {y = y, nx = nx, ny = ny, nz = nz} end
-    return false
-end
-
--- Animals leave their dirt where they stand, so patches never appear outside the barn.
-function Visuals:addPatch(data, animalNode)
-    local x, y, z = getWorldTranslation(animalNode)
-    for _, patch in ipairs(data.patches) do
-        if MathUtil.vector2Length(patch.x - x, patch.z - z) < PATCH_SPACING then return end
-    end
-    self.floor = nil
-    raycastClosest(x, y + 0.5, z, 0, -1, 0, 4, "onFloorHit", self, Visuals.FLOOR_MASK)
-    local floor = self.floor
-    if floor == nil then return end
-    local variant = math.random(self.numVariants) - 1
-    local node = clone(getChildAt(self.patchRoot, variant), false, false, false)
-    link(getRootNode(), node)
-    local scale = 1 + math.random() * 0.9
-    setWorldTranslation(node, x, floor.y + 0.02 + #data.patches * 0.0005, z)
-    -- Any direction that lies in the floor plane.
-    local angle = math.random() * math.pi * 2
-    local dx, dz = math.sin(angle), math.cos(angle)
-    setDirection(node, dx, -(floor.nx * dx + floor.nz * dz) / floor.ny, dz, floor.nx, floor.ny, floor.nz)
-    setScale(node, scale, 1, scale)
-    table.insert(data.patches, {node = node, x = x, y = floor.y, z = z})
-end
-
-function Visuals:refreshBarn(barn, x, y, z)
-    local data = self.barns[barn]
-    if data == nil then
-        data = {patches = {}, animalShapes = {}, slots = {}}
-        data.parts = {}
-        for _, node in ipairs(collectShapes(barn.rootNode, "scratches_dirt_snow_wetness", {}, {left = MAX_NODES})) do
-            local _, ownDirt = getShaderParameter(node, "scratches_dirt_snow_wetness")
-            table.insert(data.parts, {node = node, ownDirt = ownDirt or 0})
-        end
-        self.barns[barn] = data
-        Logging.info("[%s][DIAG] %s: %d parts can get dirty", MOD_NAME, barn:getName(), #data.parts)
-    end
-    local dirt = Mod.Simulation.getBarn(barn[SPEC_TABLE_NAME].state).dirt
+-- Shows the known state again, cheap enough for every change.
+function Visuals:showBarn(barn, data)
+    local spec = barn[SPEC_TABLE_NAME]
+    data.state = spec.state
+    local dirt = Mod.Simulation.getBarn(spec.state).dirt
     if data.dirt ~= dirt then
         data.dirt = dirt
         for _, part in ipairs(data.parts) do
@@ -257,30 +133,44 @@ function Visuals:refreshBarn(barn, x, y, z)
             end
         end
     end
-
-    self.current, self.seen, self.animals = barn, {}, {}
-    overlapSphere(x, y, z, ANIMAL_RADIUS, "onAnimalOverlap", self, CollisionFlag.ANIMAL, true, true, true, false)
-    self.current = nil
-    assignNumbers(data, self.animals, barn[SPEC_TABLE_NAME].state)
-    data.animals = self.animals
-    for animalId in pairs(data.animalShapes) do
-        if not self.seen[animalId] then data.animalShapes[animalId] = nil end
+    for _, animal in ipairs(data.animals) do
+        if entityExists(animal.node) then self:showAnimalDirt(animal) end
     end
-    for _, animal in ipairs(data.animals) do self:showAnimalDirt(animal) end
+    self:showPatches(data, spec.patches)
+end
 
-    self:trimPatches(barn)
-    if self.patchRoot ~= nil then
-        local numPatches = getPatchLimit(data, dirt)
-        for _, animal in ipairs(data.animals) do
-            if #data.patches >= numPatches then break end
-            self:addPatch(data, animal.node)
+function Visuals:refreshBarn(barn)
+    local data = self.barns[barn]
+    if data == nil then
+        data = {patchNodes = {}, animalShapes = {}, animals = {}, parts = {}, askMs = 0}
+        for _, node in ipairs(collectShapes(barn.rootNode, "scratches_dirt_snow_wetness", {}, {left = MAX_NODES})) do
+            local _, ownDirt = getShaderParameter(node, "scratches_dirt_snow_wetness")
+            table.insert(data.parts, {node = node, ownDirt = ownDirt or 0})
         end
+        self.barns[barn] = data
+        Logging.info("[%s][DIAG] %s: %d parts can get dirty", MOD_NAME, barn:getName(), #data.parts)
     end
+    data.askMs = data.askMs - REFRESH_MS
+    if g_server == nil and data.askMs <= 0 then
+        data.askMs = ASK_SERVER_MS
+        g_client:getServerConnection():sendEvent(AgriSystemsBarnAnimalsEvent.new(barn))
+    end
+    data.animals = World:scan(barn)
+    local seen = {}
+    for _, animal in ipairs(data.animals) do seen[animal.animalId] = true end
+    for animalId in pairs(data.animalShapes) do
+        if not seen[animalId] then data.animalShapes[animalId] = nil end
+    end
+    self:showBarn(barn, data)
 end
 
 function Visuals:update(dt)
+    if g_client == nil or g_currentMission == nil then return end
+    for barn, data in pairs(self.barns) do
+        if data.state ~= barn[SPEC_TABLE_NAME].state then self:showBarn(barn, data) end
+    end
     self.timer = (self.timer or 0) - dt
-    if self.timer > 0 or g_client == nil or g_currentMission == nil then return end
+    if self.timer > 0 then return end
     self.timer = REFRESH_MS
     local camera = g_cameraManager:getActiveCamera()
     if camera == nil or camera == 0 then return end
@@ -290,7 +180,7 @@ function Visuals:update(dt)
         if barn[SPEC_TABLE_NAME] ~= nil and barn.rootNode ~= nil and barn:getIsSynchronized() then
             local x, y, z = getWorldTranslation(barn.rootNode)
             if MathUtil.vector3Length(x - cx, y - cy, z - cz) < VIEW_DISTANCE then
-                self:refreshBarn(barn, x, y, z)
+                self:refreshBarn(barn)
                 table.insert(self.near, {barn = barn, x = x, y = y, z = z})
             end
         end
@@ -340,7 +230,7 @@ function Visuals:draw()
             drawSign(self.symbol, slot, textKey, entry.x, entry.y + SYMBOL_HEIGHT, entry.z)
             local data = self.barns[barn]
             for _, animal in ipairs(data ~= nil and data.animals or {}) do
-                local state = animal.index ~= nil and entityExists(animal.node) and getAnimalState(animal) or nil
+                local state = animal.index ~= nil and entityExists(animal.node) and World.getAnimalState(animal) or nil
                 if state ~= nil then
                     local x, y, z = getWorldTranslation(animal.node)
                     if MathUtil.vector3Length(x - cx, y - cy, z - cz) < ANIMAL_SYMBOL_DISTANCE then

@@ -27,6 +27,7 @@ The game itself is not available here. Never call a change game-tested unless th
 - `scripts/core/`: pure models without engine calls. They return new state and clamp all input.
 - `scripts/vehicle/`, `scripts/placeable/`: specializations (load, save, streams, ticks).
 - `scripts/register*`: injects the specialization by hooking `TypeManager.validateTypes`.
+- `Farm_Biosecurity/scripts/AgriSystemsBarnWorld.lua`: what every player must see alike (patches, animal numbers). Only the server decides it; never use `math.random` in visuals.
 - `scripts/events/`, `scripts/gui/`, `gui/`: network events and menu.
 - `translations/l10n_{de,en}.xml`: both languages need the same keys.
 

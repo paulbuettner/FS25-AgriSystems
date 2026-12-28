@@ -56,7 +56,7 @@ Both mods have a complete game loop in source: Spray & Hygiene builds up wear, r
 - [x] Visible dirt in the barn and on animals, warning symbols, messages (runtime test pending).
 - [x] Dirt and illness per animal, infection from animal to animal, death (runtime test pending).
 - [x] Cleaning by hand with brush, high-pressure washer and shovel (runtime test pending).
-- [ ] Same animal numbers on every machine: in multiplayer players see different animals dirty.
+- [x] Same dirty animals and patches for all players (runtime test pending; needs the game to show animals at the same place on every machine).
 - [ ] Re-export `dirtPatches.i3d` with the GIANTS Editor: the game warns about non-binary meshes.
 - [ ] Effects on native animal health.
 - [ ] Arrivals of a subtype that is already in the barn.

@@ -48,6 +48,12 @@ New in Farm 1.5.0.0, all untested:
 - Let one animal die with the debug option: message, and the number of animals in the game drops by one.
 - The brush still works on horses.
 
+New in Farm 1.5.1.0, untested, needs two players:
+- Do both see the cows at the same place? The base game creates the visible animals on every machine, its documentation does not tell whether their places are synchronized.
+- Both stand at the same dirty barn for 15 seconds: same patches, same animals dirty and sick. One brushes a cow and washes a patch, the other sees the result.
+- The second player joins only after animals were sold or died.
+- The same on a dedicated server: do patches appear at all?
+
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.

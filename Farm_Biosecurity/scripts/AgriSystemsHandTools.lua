@@ -5,7 +5,7 @@ AgriSystemsHandTools = {}
 
 local Tools = AgriSystemsHandTools
 local MOD_NAME = g_currentModName
-local Visuals = AgriSystemsBarnVisuals
+local World = AgriSystemsBarnWorld
 local STEP_MS = 500
 local WASH_RANGE, SHOVEL_RANGE = 1.8, 2.2
 local MIN_SHOVEL_SPEED_KMH = 1
@@ -25,12 +25,7 @@ function Tools:work(dt, actionName, barn, animal, x, z)
     if self.stepMs < STEP_MS then return end
     self.stepMs = 0
     AgriSystemsBiosecurityActionEvent.sendEvent(barn, actionName, animal ~= nil and animal.groupId or nil,
-        animal ~= nil and animal.index or nil)
-    if animal ~= nil then
-        Visuals:showAnimalDirt(animal)
-    else
-        Visuals:trimPatches(barn, x, z)
-    end
+        animal ~= nil and animal.index or nil, x, z)
 end
 
 -- Same feedback as for a horse: text, moving brush and sound.
@@ -60,7 +55,7 @@ function Tools.updateBrush(tool, superFunc, dt)
     local player, spec = tool:getCarryingPlayer(), tool.spec_horseBrush
     local animal = nil
     if player ~= nil and player.isOwner then
-        animal = Visuals:getAnimal(player.targeter:getClosestTargetedNodeFromType(HandToolHorseBrush), player.farmId)
+        animal = World:getAnimal(player.targeter:getClosestTargetedNodeFromType(HandToolHorseBrush), player.farmId)
     end
     if animal ~= nil and not animal.hasOwnDirt then
         showBrushing(tool, spec, animal)
@@ -82,16 +77,16 @@ function Tools.updateWasher(tool, superFunc, dt)
     local x, y, z = getWorldTranslation(spec.raycastNode)
     local dx, dy, dz = localDirectionToWorld(spec.raycastNode, 0, 0, 1)
     Tools.hit = nil
-    raycastClosest(x, y, z, dx, dy, dz, spec.washDistance, "onWasherHit", Tools, CollisionFlag.ANIMAL + Visuals.FLOOR_MASK)
+    raycastClosest(x, y, z, dx, dy, dz, spec.washDistance, "onWasherHit", Tools, CollisionFlag.ANIMAL + World.FLOOR_MASK)
     local hit = Tools.hit
     if hit == nil then return end
-    local animal = Visuals:getAnimal(hit.node, player.farmId)
+    local animal = World:getAnimal(hit.node, player.farmId)
     if animal ~= nil then
         g_inputBinding:setActionEventText(spec.activateActionEventId, getAnimalText("agsBio_wash", animal))
         Tools:work(dt, "washAnimal", animal.barn, animal)
         return
     end
-    local barn = Visuals:findPatch(hit.x, hit.y, hit.z, WASH_RANGE, player.farmId)
+    local barn = World:findPatch(hit.x, hit.y, hit.z, WASH_RANGE, player.farmId)
     if barn ~= nil then Tools:work(dt, "washFloor", barn, nil, hit.x, hit.z) end
 end
 
@@ -102,7 +97,7 @@ function Tools:updateShovel(dt)
     for _, child in pairs(vehicle.rootVehicle.childVehicles) do
         for _, shovelNode in pairs(child.spec_shovel ~= nil and child.spec_shovel.shovelNodes or {}) do
             local x, y, z = getWorldTranslation(shovelNode.node)
-            local barn = Visuals:findPatch(x, y, z, SHOVEL_RANGE, g_currentMission:getFarmId())
+            local barn = World:findPatch(x, y, z, SHOVEL_RANGE, g_currentMission:getFarmId())
             if barn ~= nil then
                 self:work(dt, "scrapeFloor", barn, nil, x, z)
                 return

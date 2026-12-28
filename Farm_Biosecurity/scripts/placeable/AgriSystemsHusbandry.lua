@@ -201,6 +201,8 @@ function Spec:onLoad(savegame)
     local spec = {
         state = Simulation.createState(),
         clockHours = 0,
+        patches = {}, -- dirt patches on the floor
+        slots = {}, -- number in the herd by engine id of the visible animal
         dirtyFlag = self:getNextDirtyFlag()
     }
     self[SPEC_TABLE_NAME] = spec
@@ -300,9 +302,9 @@ local function isTooFast(spec, connection)
     return false
 end
 
--- The client only names the action, cohort and animal. Rules and costs are applied here.
+-- The client only names the action, cohort, animal and worked place. Rules and costs are applied here.
 -- shortcut: the distance to the player is not checked, add it if strangers cheat in multiplayer.
-function Spec:requestAgriSystemsBiosecurityAction(actionName, groupId, connection, animalIndex)
+function Spec:requestAgriSystemsBiosecurityAction(actionName, groupId, connection, animalIndex, x, z)
     local spec = self[SPEC_TABLE_NAME]
     if not self.isServer or spec == nil or not isAllowed(self, connection) then return false end
     if Simulation.CARE_ACTIONS[actionName] ~= nil and isTooFast(spec, connection) then return false end
@@ -315,7 +317,9 @@ function Spec:requestAgriSystemsBiosecurityAction(actionName, groupId, connectio
         g_farmManager:updateFarmStats(farmId, "expenses", cost)
         g_currentMission:addMoney(-cost, farmId, COST_TYPE, true, true)
     end
+    local dirtBefore = Simulation.getBarn(spec.state).dirt
     spec.state = state
+    AgriSystemsBarnWorld:trimPatches(self, x, z, dirtBefore)
     self:raiseDirtyFlags(spec.dirtyFlag)
     return true
 end
@@ -338,6 +342,7 @@ function Spec:setAgriSystemsDebugValue(name, groupId, value)
         return
     end
     spec.state = Mod.DebugValues.set(before, name, groupId, value, spec.clockHours, Mod.CONFIG)
+    AgriSystemsBarnWorld:trimPatches(self)
     notifyOwner(self, before, spec.state)
     self:raiseDirtyFlags(spec.dirtyFlag)
 end
@@ -441,6 +446,7 @@ local function writeState(streamId, spec)
     streamWriteFloat32(streamId, barn.contamination)
     streamWriteFloat32(streamId, barn.disinfectantUntilHours)
     streamWriteFloat32(streamId, barn.pendingDisinfectantEffectiveness)
+    AgriSystemsBarnWorld.writePatches(streamId, spec.patches)
 end
 
 local function readState(streamId, spec)
@@ -466,6 +472,7 @@ local function readState(streamId, spec)
     barn.pendingDisinfectantEffectiveness = streamReadFloat32(streamId)
     data.hygiene.surfaces.barn = barn
     spec.state = Simulation.validateState(data)
+    spec.patches = AgriSystemsBarnWorld.readPatches(streamId)
 end
 
 function Spec:onWriteStream(streamId, connection)

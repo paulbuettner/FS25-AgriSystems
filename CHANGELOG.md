@@ -2,6 +2,11 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
+## [Farm Biosecurity 1.5.1.0] - 2026-12-28
+Not tested in the game yet.
+### Changed
+- Multiplayer: the server owns the dirt patches (place, look, removal) and the numbers of the visible animals. Players near a barn get both, so everybody sees the same.
+
 ## [Farm Biosecurity 1.5.0.0] - 2026-12-28
 Not tested in the game yet.
 ### Added

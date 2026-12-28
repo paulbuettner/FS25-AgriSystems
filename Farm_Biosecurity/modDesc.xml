@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>1.5.0.0</version>
+ <version>1.5.1.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -22,6 +22,9 @@ Cleaning by hand is free: brush or hose down single animals, hose down dirt patc
 
 Good to know:
 Animals that are already in the barn when you install the mod count as healthy. Health and reproduction values of the animals stay as in the base game.
+
+Changelog 1.5.1.0:
+- Multiplayer: all players see the same dirt patches, and the same animals dirty and sick. The server decides.
 
 Changelog 1.5.0.0:
 - Single animals get dirty first, then sick, and infect others. A long untreated illness can kill them.
@@ -81,6 +84,9 @@ Reinigen von Hand ist kostenlos: einzelne Tiere bürsten oder abspritzen, Dreckf
 Gut zu wissen:
 Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Werte für Gesundheit und Vermehrung bleiben wie im Grundspiel.
 
+Changelog 1.5.1.0:
+- Mehrspieler: Alle sehen dieselben Dreckflecken und dieselben Tiere schmutzig und krank. Der Server gibt es vor.
+
 Changelog 1.5.0.0:
 - Zuerst verdrecken einzelne Tiere, dann werden sie krank und stecken andere an. Lange unbehandelte Krankheiten können tödlich enden.
 - Tiere mit der Pferdebürste oder dem Hochdruckreiniger säubern, den Boden mit dem Hochdruckreiniger oder einer Schaufel.
@@ -133,8 +139,10 @@ Changelog 1.1.0.0:
   <sourceFile filename="scripts/core/Simulation.lua"/>
   <sourceFile filename="scripts/core/DebugValues.lua"/>
   <sourceFile filename="scripts/AgriSystemsFarmBiosecurity.lua"/>
+  <sourceFile filename="scripts/AgriSystemsBarnWorld.lua"/>
   <sourceFile filename="scripts/register.lua"/>
   <sourceFile filename="scripts/events/AgriSystemsBiosecurityActionEvent.lua"/>
+  <sourceFile filename="scripts/events/AgriSystemsBarnAnimalsEvent.lua"/>
   <sourceFile filename="scripts/gui/AgriSystemsBiosecurityMenuPage.lua"/>
   <sourceFile filename="scripts/gui/AgriSystemsBiosecurityGui.lua"/>
   <sourceFile filename="scripts/AgriSystemsBarnVisuals.lua"/>
