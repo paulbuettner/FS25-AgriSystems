@@ -1,0 +1,52 @@
+name: Bug report / Fehler melden
+description: Something does not work in one of the mods. / Etwas funktioniert in einem der Mods nicht.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or German. Issues are public, so remove private data from your log first.
+        Du kannst auf Deutsch oder Englisch schreiben. Issues sind öffentlich, entferne private Daten vorher aus dem Log.
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Mod
+      options:
+        - Spray & Hygiene / Spritzen & Hygiene
+        - Farm Biosecurity / Hof-Biosicherheit
+        - Both / Beide
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Mod version and game version / Mod-Version und Spielversion
+      placeholder: 0.9.0.0, 1.26.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Game mode / Spielmodus
+      options:
+        - Single player / Einzelspieler
+        - Multiplayer, host / Mehrspieler, Host
+        - Multiplayer, client / Mehrspieler, Mitspieler
+        - Dedicated server / Dedizierter Server
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Map, vehicle or barn / Karte, Fahrzeug oder Stall
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened? / Was hast du gemacht, und was ist passiert?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: log.txt and screenshots / log.txt und Screenshots
+      description: Drag the files into this field. / Ziehe die Dateien in dieses Feld.
