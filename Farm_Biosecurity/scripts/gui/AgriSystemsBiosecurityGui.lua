@@ -20,7 +20,8 @@ local function applyArtwork(page)
     end)
     for _, bitmap in ipairs(bitmaps) do
         bitmap:setImageFilename(ICON_FILENAME)
-        bitmap:setImageUVs(nil, unpack(getSlotUVs(tonumber(string.sub(bitmap.name, -1)))))
+        -- setImageUVs would write into Overlay.DEFAULT_UVS, which all bitmaps without own UVs share.
+        bitmap.overlay.uvs = getSlotUVs(tonumber(string.sub(bitmap.name, -1)))
     end
 end
 

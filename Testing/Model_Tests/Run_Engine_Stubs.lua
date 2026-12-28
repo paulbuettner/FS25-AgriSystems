@@ -370,7 +370,8 @@ GuiUtils = {getUVs = function(str, ref)
     return {x, 1 - y - h, x, 1 - y, x + w, 1 - y - h, x + w, 1 - y}
 end}
 local function checkArtwork(folder, guiScript, pageName)
-    local bitmaps, tabUVs = {}, nil
+    -- As in the engine, bitmaps without own coordinates share one table and setImageUVs writes into it.
+    local bitmaps, tabUVs, defaultUVs = {}, nil, {0, 0, 0, 1, 1, 0, 1, 1}
     local paging = {addElement = noop, updateAbsolutePosition = noop, updatePageMapping = noop}
     g_inGameMenu = {controlIDs = {}, pagingElement = paging, exposeControlsAsFields = noop, registerPage = noop,
         rebuildTabList = noop, addPageTab = function(_, _, _, uvs) tabUVs = uvs end}
@@ -379,7 +380,8 @@ local function checkArtwork(folder, guiScript, pageName)
         for id in string.gmatch(gui, ' id="([^"]+)"') do guiPage[id] = newElement() end
         for name in string.gmatch(gui, ' name="([^"]+)"') do
             bitmaps[#bitmaps + 1] = {name = name, setImageFilename = function(self, file) self.file = file end,
-                setImageUVs = function(self, _, ...) self.uvs = {...} end}
+                overlay = {uvs = defaultUVs},
+                setImageUVs = function(self, _, ...) for i, v in ipairs({...}) do self.overlay.uvs[i] = v end end}
         end
         guiPage.getDescendants = function(_, predicate)
             local found = {}
@@ -396,12 +398,13 @@ local function checkArtwork(folder, guiScript, pageName)
         if slot ~= nil then
             count = count + 1
             local left, top = slot % 4 / 4, 1 - math.floor(slot / 4) / 2
-            local uvs = assert(bitmap.uvs, "no texture area for " .. bitmap.name)
+            local uvs = bitmap.overlay.uvs
             assert(io.open(bitmap.file)):close()
             assert(uvs[1] >= left and uvs[5] <= left + 0.25 and uvs[5] > uvs[1], pageName .. ": wrong u for slot " .. slot)
             assert(uvs[4] <= top and uvs[2] >= top - 0.5 and uvs[4] > uvs[2], pageName .. ": wrong v for slot " .. slot)
         end
     end
+    assert(table.concat(defaultUVs, " ") == "0 0 0 1 1 0 1 1", pageName .. ": changes the defaults of the game")
     assert(count > 10 and tabUVs[1] >= 0 and tabUVs[5] <= 0.25, pageName .. ": artwork is incomplete")
 end
 checkArtwork("Spray_Hygiene", "AgriSystemsSprayHygieneGui", "spray page")

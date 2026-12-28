@@ -2,6 +2,10 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
+## [Spray & Hygiene 1.3.3.0, Farm Biosecurity 1.2.3.0] - 2026-12-28
+### Fixed
+- All symbols inside the pages were white squares, and default texture coordinates of the game were overwritten: `setImageUVs` writes into a table shared by all bitmaps without own coordinates. Each bitmap now gets its own.
+
 ## [Spray & Hygiene 1.3.2.0, Farm Biosecurity 1.2.2.0] - 2026-12-28
 ### Fixed
 - Menu symbols, bars and lines were grey squares or invisible: `GuiUtils.getUVs` divides only numbers with `px` by the texture size, so all coordinates pointed outside the image. A test covers this.

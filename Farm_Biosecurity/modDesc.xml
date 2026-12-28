@@ -2,7 +2,7 @@
 <modDesc descVersion="116">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>1.2.2.0</version>
+ <version>1.2.3.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -19,7 +19,7 @@ Open the in-game menu, select the AgriSystems page and choose a barn. Clean firs
 Good to know:
 Animals that are already in the barn when you install the mod count as healthy. Health, reproduction and output of the animals stay as in the base game.
 
-Changelog 1.2.2.0:
+Changelog 1.2.3.0:
 - Fixed missing menu symbols.
 - The page title is no longer cut off.
 
@@ -47,7 +47,7 @@ So geht's:
 Gut zu wissen:
 Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Gesundheit, Vermehrung und Leistung der Tiere bleiben wie im Grundspiel.
 
-Changelog 1.2.2.0:
+Changelog 1.2.3.0:
 - Fehlende Menüsymbole behoben.
 - Der Seitentitel wird nicht mehr abgeschnitten.
 
