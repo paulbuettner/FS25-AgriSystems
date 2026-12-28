@@ -38,5 +38,14 @@
         <text name="agsBio_notify_dirty" text="%s: the barn is very dirty"/>
         <text name="agsBio_sign_sick" text="Sick"/>
         <text name="agsBio_sign_dirty" text="Dirty"/>
+        <text name="agsBio_status_incubating" text="Infected, not visible"/>
+        <text name="agsBio_debug_none" text="None"/>
+        <text name="agsBio_debug_dirt" text="Debug: dirt"/>
+        <text name="agsBio_debug_contamination" text="Debug: contamination"/>
+        <text name="agsBio_debug_status" text="Debug: health"/>
+        <text name="agsBio_debug_disease" text="Debug: disease"/>
+        <text name="agsBio_debug_severity" text="Debug: severity"/>
+        <text name="agsBio_debug_phaseHours" text="Debug: hours in this phase"/>
+        <text name="agsBio_debug_quarantineHours" text="Debug: quarantine left"/>
     </texts>
 </l10n>

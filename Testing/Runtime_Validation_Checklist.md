@@ -24,7 +24,8 @@ New in Spray 1.4.0.0 / Farm 1.3.0.0, all untested:
 - Quick way since 1.4.1.0: set the blockage with the debug options on the menu page.
 - Spray until blockage passes 12 %: nozzles sputter, later fail one by one. The log line `separately controlled nozzles` tells how many parts the model offers.
 - Flush the lines with the boom unfolded: it sprays and stops afterwards. Left Alt + J starts cleaning, left Alt + H toggles the display.
-- Do not clean a barn for some days: patches, warning symbol and message appear, cleaning removes the patches. Check that patches lie flat, are not black and do not flicker.
+- Barn values can be set with the debug options on the biosecurity page (since 1.3.1.0).
+- Do not clean a barn for some days, or set its dirt: patches, warning symbol and message appear, cleaning removes the patches. Check that patches lie flat, are not black and do not flicker.
 - The log lines `visible dirt on <animal>: true/false` and `parts can get dirty` tell which models support dirt.
 - Outbreak: message, less milk, treatment button and its price.
 

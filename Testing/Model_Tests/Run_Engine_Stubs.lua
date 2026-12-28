@@ -371,7 +371,7 @@ g_client = nil
 
 -- Farm Biosecurity -----------------------------------------------------------
 g_currentModName, g_currentModDirectory = "FS25_AgriSystems_FarmBiosecurity", "Farm_Biosecurity/"
-for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "BiosecurityScore", "Simulation"}) do
+for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "BiosecurityScore", "Simulation", "DebugValues"}) do
     dofile("Farm_Biosecurity/scripts/core/" .. f .. ".lua")
 end
 dofile("Farm_Biosecurity/scripts/AgriSystemsFarmBiosecurity.lua")
@@ -482,6 +482,31 @@ assert(g_currentMission.money == 700, "menu action did not run")
 assert(page.buttons[5].disabled and page.buttons[5].inputAction == InputAction.MENU_CANCEL)
 page.buttons[4].callback()
 assert(barnSpec.state.groups.COW_HOLSTEIN.quarantine.releaseRequested)
+
+-- Debug options: every value of every target can be set and is shown afterwards.
+barn.setAgriSystemsDebugValue = H.setAgriSystemsDebugValue
+local stateBefore = barnSpec.state
+assert(not page.optDebugLevel.disabled)
+for index, target in ipairs(bio.DebugValues.TARGETS) do
+    for level = #target.values, 1, -1 do
+        if target.name == "phaseHours" or target.name == "severity" then
+            H.setAgriSystemsDebugValue(barn, "status", "COW_HOLSTEIN", "infectious")
+        end
+        page.optDebugValue.state = index
+        page:onClickDebugValue()
+        page.optDebugLevel.state = level
+        page:onClickDebugLevel()
+        assert(page.optDebugLevel.state == level, "debug option ignored: " .. target.name .. " " .. level)
+        assert(#page.optDebugLevel.texts == #target.values)
+    end
+end
+H.setAgriSystemsDebugValue(barn, "status", "COW_HOLSTEIN", "susceptible")
+H.setAgriSystemsDebugValue(barn, "severity", "COW_HOLSTEIN", 0.3)
+assert(barnSpec.state.groups.COW_HOLSTEIN.disease.status == "infectious", "severity lost on a healthy group")
+local clientState = clientBarnSpec.state
+H.setAgriSystemsDebugValue(clientBarn, "dirt", nil, 1)
+assert(clientBarnSpec.state == clientState, "client changes a value")
+barnSpec.state = stateBefore
 
 -- Menu artwork -----------------------------------------------------------------
 -- getUVs follows the documented engine code: only "px" values are divided by the size.

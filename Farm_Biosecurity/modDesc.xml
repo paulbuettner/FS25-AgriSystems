@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>1.3.0.0</version>
+ <version>1.3.1.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -19,6 +19,9 @@ Open the in-game menu, select the AgriSystems page and choose a barn. Clean firs
 
 Good to know:
 Animals that are already in the barn when you install the mod count as healthy. Health and reproduction of the animals stay as in the base game.
+
+Changelog 1.3.1.0:
+- Debug options in the menu: the host can set dirt, germs, health, disease, severity and quarantine directly.
 
 Changelog 1.3.0.0:
 - Manure, mud, straw and puddles in twelve variants appear around the animals when nobody cleans the barn. Cleaning removes them.
@@ -57,6 +60,9 @@ So geht's:
 Gut zu wissen:
 Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Gesundheit und Vermehrung der Tiere bleiben wie im Grundspiel.
 
+Changelog 1.3.1.0:
+- Debug-Optionen im Menü: Der Host kann Schmutz, Keime, Gesundheit, Krankheit, Schweregrad und Quarantäne direkt einstellen.
+
 Changelog 1.3.0.0:
 - Kümmert sich niemand um den Stall, entstehen rund um die Tiere Mist, Matsch, Stroh und Pfützen in zwölf Varianten. Reinigen entfernt sie.
 - Auch Tiere und Stallteile verdrecken, wenn ihr Modell das unterstützt.
@@ -89,6 +95,7 @@ Changelog 1.1.0.0:
   <sourceFile filename="scripts/core/Hygiene.lua"/>
   <sourceFile filename="scripts/core/BiosecurityScore.lua"/>
   <sourceFile filename="scripts/core/Simulation.lua"/>
+  <sourceFile filename="scripts/core/DebugValues.lua"/>
   <sourceFile filename="scripts/AgriSystemsFarmBiosecurity.lua"/>
   <sourceFile filename="scripts/register.lua"/>
   <sourceFile filename="scripts/events/AgriSystemsBiosecurityActionEvent.lua"/>

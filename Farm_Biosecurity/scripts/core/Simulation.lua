@@ -232,6 +232,10 @@ function Simulation.getBarn(state)
     return Hygiene.getSurface(state.hygiene, SURFACE), Hygiene.getCleanliness(state.hygiene, SURFACE)
 end
 
+function Simulation.setBarnLoad(hygiene, dirt, contamination)
+    return Hygiene.setLoad(hygiene, SURFACE, dirt, contamination)
+end
+
 -- Share of the output that remains (0..1). Sick animals give less, by severity and number.
 function Simulation.getProductivity(state, config)
     local total, loss = 0, 0

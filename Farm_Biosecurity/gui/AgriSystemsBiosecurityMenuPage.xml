@@ -51,7 +51,9 @@
             </Bitmap>
             <Text profile="agsBioValue" position="384px -238px" size="92px 30px" id="txtContamination"/>
             <Bitmap profile="agsBioLine" position="24px -300px" width="452px" name="agsSlot1"/>
-            <Text profile="agsBioNote" position="24px -316px" size="452px 120px" id="txtHint"/>
+            <Text profile="agsBioNote" position="24px -312px" size="452px 80px" id="txtHint"/>
+            <MultiTextOption profile="agsBioOption" position="24px -400px" size="452px 48px" id="optDebugValue" onClick="onClickDebugValue"/>
+            <MultiTextOption profile="agsBioOption" position="24px -456px" size="452px 48px" id="optDebugLevel" onClick="onClickDebugLevel"/>
         </Bitmap>
 
         <Bitmap profile="agsBioPanel" position="520px -90px" size="840px 520px" name="agsSlot1">

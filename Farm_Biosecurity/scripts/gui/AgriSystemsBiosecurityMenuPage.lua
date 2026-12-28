@@ -86,6 +86,50 @@ function Page:onClickCohort()
     self:refresh()
 end
 
+function Page:onClickDebugValue()
+    self:refresh()
+end
+
+function Page:onClickDebugLevel()
+    local target = Mod.DebugValues.TARGETS[self.optDebugValue.state]
+    if g_server == nil or self.selectedHusbandry == nil then return end
+    self.selectedHusbandry:setAgriSystemsDebugValue(target.name, self.selectedGroupId, target.values[self.optDebugLevel.state])
+    self:refresh()
+end
+
+local function getDebugText(target, value)
+    if target.name == "status" or target.name == "disease" then
+        return g_i18n:getText("agsBio_" .. target.name .. "_" .. value)
+    elseif target.name == "quarantineHours" and value == 0 then
+        return g_i18n:getText("agsBio_debug_none")
+    elseif target.name == "quarantineHours" or target.name == "phaseHours" then
+        return string.format("%d h", value)
+    end
+    return string.format("%d %%", value * 100 + 0.5)
+end
+
+-- Two options for the host: which value, and its level. They always show the current state.
+function Page:refreshDebug(spec)
+    local names, levels = {}, {}
+    for index, target in ipairs(Mod.DebugValues.TARGETS) do
+        names[index] = g_i18n:getText("agsBio_debug_" .. target.name)
+    end
+    local targetIndex = math.min(#names, self.optDebugValue.state or 1)
+    local target = Mod.DebugValues.TARGETS[targetIndex]
+    for index, value in ipairs(target.values) do levels[index] = getDebugText(target, value) end
+    setOptions(self.optDebugValue, names, targetIndex)
+    setOptions(self.optDebugLevel, levels,
+        spec ~= nil and Mod.DebugValues.getIndex(spec.state, target, self.selectedGroupId, spec.clockHours) or 1)
+
+    local isDisabled = g_server == nil or spec == nil
+    local isLevelDisabled = isDisabled or (target.isGroup == true and self.selectedGroupId == nil)
+    if self.debugSignature ~= tostring(isDisabled) .. tostring(isLevelDisabled) then
+        self.debugSignature = tostring(isDisabled) .. tostring(isLevelDisabled)
+        self.optDebugValue:setDisabled(isDisabled)
+        self.optDebugLevel:setDisabled(isLevelDisabled)
+    end
+end
+
 function Page:requestAction(actionName)
     if self.selectedHusbandry ~= nil then
         AgriSystemsBiosecurityActionEvent.sendEvent(self.selectedHusbandry, actionName, self.selectedGroupId)
@@ -185,6 +229,7 @@ function Page:refresh()
     setOptions(self.optHusbandry, #names > 0 and names or {"-"}, index)
     setOptions(self.optCohort, #titles > 0 and titles or {"-"}, groupIndex)
     self:refreshButtons(state)
+    self:refreshDebug(spec)
 
     for row = 1, MAX_ROWS do
         local id = self.groupIds[row]
