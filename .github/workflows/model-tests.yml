@@ -33,6 +33,9 @@ jobs:
       - name: Run Farm Biosecurity model tests
         run: lua5.1 Testing/Model_Tests/Run_Farm_Biosecurity.lua
 
+      - name: Run engine stub tests
+        run: lua5.1 Testing/Model_Tests/Run_Engine_Stubs.lua
+
       - name: Build and validate both mod ZIPs
         run: python tools/build_mods.py --clean
 

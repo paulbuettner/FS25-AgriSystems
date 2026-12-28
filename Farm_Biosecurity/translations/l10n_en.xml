@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <l10n>
     <texts>
-        <text name="agsBio_modName"><en>AgriSystems Farm Biosecurity</en></text>
-        <text name="agsBio_status_development"><en>Development foundation</en></text>
-        <text name="agsBio_quarantine"><en>Quarantine</en></text>
-        <text name="agsBio_disease"><en>Disease progression</en></text>
-        <text name="agsBio_hygiene"><en>Hygiene</en></text>
-        <text name="agsBio_score"><en>Biosecurity Score</en></text>
+        <text name="agsBio_modName" text="AgriSystems Farm Biosecurity"/>
+        <text name="agsBio_status_development" text="Development foundation"/>
+        <text name="agsBio_quarantine" text="Quarantine"/>
+        <text name="agsBio_disease" text="Disease progression"/>
+        <text name="agsBio_hygiene" text="Hygiene"/>
+        <text name="agsBio_score" text="Biosecurity Score"/>
     </texts>
 </l10n>

@@ -29,7 +29,9 @@ Both independent mods have pure gameplay models, bootstraps, standalone Lua mode
 - [x] Incremental dirty-state update-stream callbacks (source implemented; runtime test pending).
 - [ ] Runtime-load, save/reload and multiplayer log validation.
 - [ ] Connect condition/coverage to measured spraying work.
-- [ ] Cleaning actions, costs and UI.
+- [x] Cleaning actions, costs and UI (source implemented; runtime test pending).
+- [ ] Build up tank, line and filter residues while spraying. Until then there is nothing to clean in the game.
+- [ ] Synchronize host settings to clients.
 - [ ] Wind provider/drift integration.
 - [ ] Mission-level farmland contamination persistence/contact adapter.
 

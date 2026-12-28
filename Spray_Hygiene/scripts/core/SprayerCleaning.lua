@@ -55,7 +55,7 @@ function Cleaning.validateState(candidate)
     if type(candidate.activeAction) == "table" and ACTIONS[candidate.activeAction.name] ~= nil then
         state.activeAction = {
             name = candidate.activeAction.name,
-            remainingMs = math.floor(clamp(candidate.activeAction.remainingMs, 0, 600000, 0)),
+            remainingMs = clamp(candidate.activeAction.remainingMs, 0, 600000, 0),
             durationMs = math.floor(clamp(candidate.activeAction.durationMs, 1, 600000, 1)),
             farmId = math.floor(clamp(candidate.activeAction.farmId, 0, 65535, 0))
         }
@@ -94,9 +94,26 @@ function Cleaning.getActionCost(action)
     return math.max(0, (action.waterLiters or 0) * (action.waterCostPerLiter or 0) + (action.agentCost or 0))
 end
 
+function Cleaning.getCompartmentResidue(state, compartment)
+    local total = 0
+    for _, amount in pairs(Cleaning.validateState(state).residues[compartment] or {}) do
+        total = total + amount
+    end
+    return total
+end
+
+-- An action is only available when idle and when there is something to clean,
+-- so nobody pays for a cleaning stage without effect.
+function Cleaning.canStartAction(state, actionName)
+    local action = ACTIONS[actionName]
+    return action ~= nil
+        and Cleaning.validateState(state).activeAction == nil
+        and Cleaning.getCompartmentResidue(state, action.compartment) > 0
+end
+
 function Cleaning.startAction(state, actionName, config, farmId)
     local result = Cleaning.validateState(state)
-    if result.activeAction ~= nil then return result, nil end
+    if not Cleaning.canStartAction(result, actionName) then return result, nil end
     local action = Cleaning.getActionDefinition(actionName, config)
     if action == nil then return result, nil end
     result.activeAction = {
@@ -112,7 +129,7 @@ function Cleaning.advanceAction(state, elapsedMs, config)
     local result = Cleaning.validateState(state)
     local active = result.activeAction
     if active == nil then return result, nil end
-    active.remainingMs = math.max(0, active.remainingMs - math.floor(clamp(elapsedMs, 0, 60000, 0)))
+    active.remainingMs = math.max(0, active.remainingMs - clamp(elapsedMs, 0, 60000, 0))
     if active.remainingMs > 0 then return result, nil end
 
     local action = Cleaning.getActionDefinition(active.name, config)

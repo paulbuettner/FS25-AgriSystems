@@ -157,11 +157,19 @@ def validate(mod_root: Path) -> str:
     if prefix is not None:
         filename_prefix = prefix.get("filenamePrefix")
         if filename_prefix:
+            keys: dict[str, set[str]] = {}
             for language in ("en", "de"):
                 target = mod_root / f"{filename_prefix}_{language}.xml"
                 if not target.is_file():
                     raise RuntimeError(f"Missing declared localization file: {target}")
-                ET.parse(target)
+                keys[language] = set()
+                for text in ET.parse(target).getroot().iter("text"):
+                    # External l10n files need the text attribute; <de>/<en> children only work in modDesc.xml.
+                    if not text.get("name") or text.get("text") is None:
+                        raise RuntimeError(f"Localization entry {text.get('name')!r} needs name and text attributes: {target}")
+                    keys[language].add(text.get("name"))
+            if keys["en"] != keys["de"]:
+                raise RuntimeError(f"Localization keys differ in {mod_root.name}: {sorted(keys['en'] ^ keys['de'])}")
 
     gui_root = mod_root / "gui"
     if gui_root.is_dir():

@@ -243,7 +243,9 @@ local function getRequestFarmId(vehicle, connection)
     local mission = g_currentMission
     local users = mission ~= nil and mission.userManager or nil
     local user = users ~= nil and users:getUserByConnection(connection) or nil
-    if user == nil or user.farmId ~= ownerFarmId then
+    -- The farm membership lives on the farm, not on the user object.
+    local farm = user ~= nil and g_farmManager ~= nil and g_farmManager:getFarmByUserId(user:getId()) or nil
+    if farm == nil or farm.farmId ~= ownerFarmId then
         return nil
     end
     return ownerFarmId
@@ -280,6 +282,7 @@ function Spec:requestAgriSystemsCleaningAction(actionName, connection)
     end
     spec.cleaning = updated
     markStateDirty(self, spec)
+    self:raiseActive()
     return true
 end
 
@@ -288,11 +291,12 @@ function Spec:onUpdateTick(dt)
     local config = AgriSystemsSprayHygiene ~= nil and AgriSystemsSprayHygiene.CONFIG or nil
     local spec = self[SPEC_TABLE_NAME]
     if config == nil or spec == nil or spec.cleaning == nil or spec.cleaning.activeAction == nil then return end
-    local wasActive = spec.cleaning.activeAction ~= nil
+    -- Parked vehicles go to sleep and would stop receiving ticks mid-cleaning.
+    self:raiseActive()
     local updated = AgriSystemsSprayHygiene.SprayerCleaning.advanceAction(spec.cleaning, dt, config)
     spec.cleaning = updated
     spec.lastCleaningReplicationMs = spec.lastCleaningReplicationMs + safeNumber(dt, 0, 60000, 0)
-    if spec.lastCleaningReplicationMs >= 500 or (wasActive and updated.activeAction == nil) then
+    if spec.lastCleaningReplicationMs >= 500 or updated.activeAction == nil then
         spec.lastCleaningReplicationMs = 0
         markStateDirty(self, spec)
     end
@@ -418,7 +422,7 @@ function Spec:saveToXMLFile(xmlFile, key, usedModNames)
     for compartment, residues in pairs(spec.cleaning.residues) do
         for productClass, amount in pairs(residues) do
             if index >= MAX_RESIDUE_ENTRIES then
-                return
+                break
             end
             local residueKey = string.format("%s.residue(%d)", base, index)
             xmlFile:setValue(residueKey .. "#compartment", compartment)
@@ -431,7 +435,7 @@ function Spec:saveToXMLFile(xmlFile, key, usedModNames)
     if active ~= nil then
         local actionKey = base .. ".activeAction"
         xmlFile:setValue(actionKey .. "#name", active.name)
-        xmlFile:setValue(actionKey .. "#remainingMs", active.remainingMs)
+        xmlFile:setValue(actionKey .. "#remainingMs", math.floor(active.remainingMs))
         xmlFile:setValue(actionKey .. "#durationMs", active.durationMs)
         xmlFile:setValue(actionKey .. "#farmId", active.farmId)
     end

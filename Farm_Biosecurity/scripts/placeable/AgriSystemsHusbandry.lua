@@ -1,6 +1,10 @@
 AgriSystemsHusbandry = {}
 local Spec=AgriSystemsHusbandry
-local ROOT="agriSystemsHusbandry"
+-- Savegame node name. Must equal the registered specialization name, which the
+-- engine prefixes with the mod name; register.lua stores the resolved key.
+local function getRootKey()
+ return AgriSystemsFarmBiosecurity.HUSBANDRY_SPEC_NAME or "agriSystemsHusbandry"
+end
 local MAX_GROUPS=512
 local MAX_SURFACES=128
 
@@ -51,6 +55,7 @@ end
 
 function Spec.registerEventListeners(placeableType)
  SpecializationUtil.registerEventListener(placeableType,"onLoad",Spec)
+ SpecializationUtil.registerEventListener(placeableType,"onDelete",Spec)
  SpecializationUtil.registerEventListener(placeableType,"onFinalizePlacement",Spec)
  SpecializationUtil.registerEventListener(placeableType,"onHusbandryAnimalsUpdate",Spec)
  SpecializationUtil.registerEventListener(placeableType,"onHourChanged",Spec)
@@ -59,9 +64,9 @@ function Spec.registerEventListeners(placeableType)
 end
 
 local function makeCohortId(subType)
- if type(subType)~="table" or type(subType.type)~="string" or subType.type=="" then return nil end
- if type(subType.subTypeId)~="number" or subType.subTypeId<1 then return nil end
- return string.format("%s:%d",subType.type,math.floor(subType.subTypeId))
+ -- The base game persists animals by subType.name, so it is stable across saves and map changes.
+ if type(subType)~="table" or type(subType.name)~="string" or subType.name=="" then return nil end
+ return subType.name
 end
 
 function Spec:onLoad(savegame)
@@ -78,14 +83,14 @@ function Spec:onLoad(savegame)
  if savegame==nil or savegame.resetVehicles then return end
 
  local xmlFile=savegame.xmlFile
- local base=savegame.key.."."..ROOT
- spec.clockHours=math.max(0,math.min(100000000,xmlFile:getValue(base.."#clockHours",0)))
+ local base=savegame.key.."."..getRootKey()
  if not xmlFile:hasProperty(base) then return end
  local schemaVersion=xmlFile:getValue(base.."#schemaVersion",1)
  if schemaVersion~=1 then
   Logging.xmlWarning(xmlFile,"Unsupported AgriSystems Biosecurity schema %s; defaults used",tostring(schemaVersion))
   return
  end
+ spec.clockHours=math.max(0,math.min(100000000,xmlFile:getValue(base.."#clockHours",0)))
 
  local data={groups={},hygiene={surfaces={}}}
  local groupCount=0
@@ -133,10 +138,11 @@ function Spec:onLoad(savegame)
  spec.loaded=true
 end
 
--- Cohort identity is stable within a husbandry: animal type + configured subtype ID.
+-- Cohort identity is stable within a husbandry: the subtype name.
 -- Engine cluster IDs are deliberately not persisted; clusters of the same subtype
 -- are aggregated into one logical cohort so split/merge cannot lose its state.
 function Spec:onFinalizePlacement()
+ if not self.isServer then return end
  local spec=self.spec_agriSystemsBiosecurity
  if spec~=nil and (spec.husbandryId==nil or spec.husbandryId=="") then
   self:onLoad(spec.savegame)
@@ -249,6 +255,8 @@ function Spec:onWriteStream(streamId,connection)
  local spec=self.spec_agriSystemsBiosecurity
  local store=getStore()
  local data=spec~=nil and spec.husbandryId~=nil and store~=nil and store:getHusbandryState(spec.husbandryId) or nil
+ -- Bought placeables have no uniqueId on clients, so the snapshot carries its own key.
+ streamWriteString(streamId,spec~=nil and spec.husbandryId or "")
  streamWriteFloat32(streamId,spec~=nil and spec.clockHours or 0)
  local groupList={}
  for id,record in pairs((data~=nil and data.groups) or {}) do
@@ -292,7 +300,8 @@ function Spec:onReadStream(streamId,connection)
  local spec=self.spec_agriSystemsBiosecurity
  if spec==nil then return end
  local store=getStore()
- local husbandryId=spec.husbandryId
+ local husbandryId=streamReadString(streamId)
+ if husbandryId~="" then spec.husbandryId=husbandryId end
  spec.clockHours=math.max(0,math.min(100000000,streamReadFloat32(streamId)))
  local data={groups={},hygiene={surfaces={}}}
  local groupCount=math.min(streamReadUInt16(streamId),MAX_GROUPS)
@@ -323,7 +332,8 @@ end
 function Spec:onDelete()
  local spec=self.spec_agriSystemsBiosecurity
  if spec~=nil and spec.husbandryId~=nil then
-  local store=getStore()
-  if store~=nil then store:clearClusterBindings() end
+  -- Do not use getStore(): it would recreate the store during map unload.
+  local store=AgriSystemsFarmBiosecurity.STATE_STORE
+  if store~=nil then store:removeHusbandry(spec.husbandryId) end
  end
 end

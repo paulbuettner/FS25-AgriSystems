@@ -10,6 +10,23 @@
 ## [Unreleased]
 - Continue FS25 runtime integration and validation.
 
+### Fixed (Spray & Hygiene)
+- Cleaning requests from multiplayer clients resolve the farm through the farm manager.
+- Cleaning continues on parked vehicles, which would otherwise stop receiving ticks.
+- Cleaning stages without residue are no longer charged; their buttons are disabled.
+- An active cleaning action is no longer lost on save when the residue table is full.
+- Host settings use schema-free XML accessors and no longer rely on an undocumented callback to load.
+- The menu no longer repeats a diagnostic log line every second and no longer passes a stray font size.
+
+### Fixed (Farm Biosecurity)
+- The husbandry specialization is registered, saved and loaded under its effective name.
+- Cohorts are identified by the engine's subtype name; the previous fields are not part of the documented subtype data.
+- Clients receive the state of bought husbandries, and sold husbandries are removed from the store.
+- German and English texts use the format required for external localization files.
+
+### Added
+- Engine stub tests, localization checks in the build, `CLAUDE.md` and project skills.
+
 ## [Spray & Hygiene 1.0.1.0] - 2026-11-08
 ### Added
 - Incremental server-to-client synchronization for sprayer condition and cleaning state through FS25 vehicle dirty flags and update streams.

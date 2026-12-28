@@ -62,7 +62,7 @@ Source-level research and design specifications are complete. Runtime validation
 The public FS25 LUADOC confirms the following implementation details:
 
 ### Specialization names and type injection
-- `SpecializationManager:addSpecialization(name, className, filename, customEnvironment)` stores the exact supplied `name` as the manager key. It does not prepend the mod name automatically.
+- `SpecializationManager:addSpecialization(name, className, filename, customEnvironment)` stores the exact supplied `name` as the manager key. The global manager adds no prefix, but the manager a mod script sees stores mod specializations as `<modName>.<name>`.
 - `TypeManager:addSpecialization(typeName, specName)` looks up that exact name through its specialization manager and records the same name in `specializationNames` and `specializationsByName`.
 - `TypeManager.validateTypes()` queues validation tasks; the current implementation injects the specialization after those tasks are queued and before the async queue executes them. This ordering still requires runtime confirmation with the installed patch.
 - `TypeManager.finalizeTypes()` later registers specialization functions, overwritten functions and event listeners from the finalized type entries.
@@ -76,7 +76,7 @@ The public FS25 LUADOC confirms the following implementation details:
 - The base `Placeable:getNeedHourChanged()` returns false. A specialization that needs hourly callbacks must override it to return true; the base subscribes to the hour-changed message only when this method is true.
 
 ### Implications for AgriSystems
-- The registration scripts use the plain names `agriSystemsSprayer` and `agriSystemsHusbandry`, matching the manager API.
+- The effective keys are `<modName>.agriSystemsSprayer` and `<modName>.agriSystemsHusbandry`. The husbandry script resolves the key at runtime.
 - Per-specialization savegame schema, load and save keys use those exact specialization names; no extra nested namespace is added.
 - Farm Biosecurity overrides `getNeedHourChanged` so its hourly progression callback is actually scheduled by the base Placeable.
 

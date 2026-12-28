@@ -6,5 +6,6 @@ From the repository root, with Lua 5.1 or a compatible Lua interpreter:
 
     lua Testing/Model_Tests/Run_Spray_Hygiene.lua
     lua Testing/Model_Tests/Run_Farm_Biosecurity.lua
+    lua Testing/Model_Tests/Run_Engine_Stubs.lua
 
-The scripts load the pure model files directly and use Lua assertions. They do not test modDesc loading, XMLFile behavior, network streams, specialization registration, dedicated servers or savegame reloads.
+`Run_Engine_Stubs.lua` loads the engine-facing scripts against minimal stubs and checks save/load, stream layout, cleaning requests and registration. The other scripts load the pure model files directly. None of them prove behavior in the real game, on dedicated servers or with other mods.

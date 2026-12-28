@@ -16,7 +16,7 @@ local SETTINGS_ROOT = "agriSystemsSprayHygiene"
 local SETTINGS_FILENAME = "AgriSystemsSprayHygiene.xml"
 
 function Mod:loadSettingsFromSavegame()
-    if g_server == nil or self.CONFIG == nil then
+    if g_server == nil or self.CONFIG == nil or self._settingsLoaded then
         return
     end
 
@@ -28,6 +28,7 @@ function Mod:loadSettingsFromSavegame()
         return
     end
 
+    self._settingsLoaded = true
     local path = savegameDirectory .. "/" .. SETTINGS_FILENAME
     if fileExists == nil or not fileExists(path) then
         log("No saved settings found; defaults are active.")
@@ -40,12 +41,13 @@ function Mod:loadSettingsFromSavegame()
         return
     end
 
+    -- Typed accessors: getValue/setValue need an XML schema, which this file does not have.
     local key = SETTINGS_ROOT .. ".settings"
     local candidate = {
-        enabled = xmlFile:getValue(key .. "#enabled", self.CONFIG.enabled),
-        wearEnabled = xmlFile:getValue(key .. "#wearEnabled", self.CONFIG.wearEnabled),
-        calibrationEnabled = xmlFile:getValue(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled),
-        wearRateMultiplier = xmlFile:getValue(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier)
+        enabled = xmlFile:getBool(key .. "#enabled", self.CONFIG.enabled),
+        wearEnabled = xmlFile:getBool(key .. "#wearEnabled", self.CONFIG.wearEnabled),
+        calibrationEnabled = xmlFile:getBool(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled),
+        wearRateMultiplier = xmlFile:getFloat(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier)
     }
     xmlFile:delete()
 
@@ -76,10 +78,10 @@ function Mod:saveSettingsToSavegame(missionInfo)
     end
 
     local key = SETTINGS_ROOT .. ".settings"
-    xmlFile:setValue(key .. "#enabled", self.CONFIG.enabled ~= false)
-    xmlFile:setValue(key .. "#wearEnabled", self.CONFIG.wearEnabled ~= false)
-    xmlFile:setValue(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled ~= false)
-    xmlFile:setValue(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier or 1.0)
+    xmlFile:setBool(key .. "#enabled", self.CONFIG.enabled ~= false)
+    xmlFile:setBool(key .. "#wearEnabled", self.CONFIG.wearEnabled ~= false)
+    xmlFile:setBool(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled ~= false)
+    xmlFile:setFloat(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier or 1.0)
     local saved = xmlFile:save()
     xmlFile:delete()
 
@@ -119,6 +121,10 @@ function Mod:loadMap()
 
     self.CONFIG = self.Config.validate(nil)
     self:installSavegameSettingsHook()
+    self:loadSettingsFromSavegame()
+    if not self._settingsLoaded then
+        self:scheduleSettingsLoad()
+    end
 
     if self.SprayerCondition == nil or self.SprayerCleaning == nil
         or self.SprayDrift == nil or self.FieldContamination == nil
@@ -138,9 +144,9 @@ function Mod:loadMap()
     ))
 end
 
-function Mod:loadMapFinished()
-    -- The savegame directory is finalized when the current mission starts.
-    -- Loading earlier can silently miss existing settings on newer FS25 builds.
+-- Fallback when the savegame directory is not known yet during loadMap.
+-- Scheduled from loadMap because loadMapFinished is not a documented mod listener callback.
+function Mod:scheduleSettingsLoad()
     if g_messageCenter ~= nil and MessageType ~= nil and MessageType.CURRENT_MISSION_START ~= nil then
         g_messageCenter:subscribeOneshot(
             MessageType.CURRENT_MISSION_START,
@@ -156,6 +162,7 @@ end
 function Mod:deleteMap()
     self.STATE_STORE = nil
     self.CONFIG = nil
+    self._settingsLoaded = false
 end
 
 function Mod:getConfiguration()

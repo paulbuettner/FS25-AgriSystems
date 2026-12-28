@@ -25,6 +25,11 @@ function Store:ensureHusbandry(husbandryId)
  end
  return true
 end
+function Store:removeHusbandry(husbandryId)
+ if husbandryId==nil or self.state.husbandries[husbandryId]==nil then return false end
+ self.state.husbandries[husbandryId]=nil; self.dirty=true
+ return true
+end
 function Store:ensureGroup(husbandryId,groupId)
  if not self:ensureHusbandry(husbandryId) or not validId(groupId) then return nil end
  local h=self.state.husbandries[husbandryId]

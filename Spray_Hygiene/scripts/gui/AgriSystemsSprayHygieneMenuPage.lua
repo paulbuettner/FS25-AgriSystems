@@ -5,8 +5,13 @@ Page.CLASS_NAME = "AgriSystemsSprayHygieneMenuPage"
 Page.MENU_PAGE_NAME = "menuAgriSystemsSprayHygiene"
 Page.SPRAYER_SPEC_TABLE = "spec_" .. (g_currentModName or "FS25_AgriSystems_SprayHygiene") .. ".agriSystemsSprayer"
 Page._diagnosedVehicles = setmetatable({}, {__mode = "k"})
-Page_mt = Class(Page, TabbedMenuFrameElement)
+local Page_mt = Class(Page, TabbedMenuFrameElement)
 
+local CLEANING_BUTTONS = {
+    btnRinseTank = "rinseTank",
+    btnFlushLines = "flushLines",
+    btnCleanFilters = "cleanFilters"
+}
 local WEAR_RATE_VALUES = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
 
 function Page.new()
@@ -105,6 +110,18 @@ function Page:requestCleaningAction(actionName)
     AgriSystemsCleaningActionEvent.sendEvent(vehicle, actionName)
 end
 
+function Page:refreshCleaningButtons(spec)
+    local cleaningModel = AgriSystemsSprayHygiene ~= nil and AgriSystemsSprayHygiene.SprayerCleaning or nil
+    for elementId, actionName in pairs(CLEANING_BUTTONS) do
+        local button = self[elementId]
+        if button ~= nil then
+            local available = spec ~= nil and cleaningModel ~= nil
+                and cleaningModel.canStartAction(spec.cleaning, actionName)
+            button:setDisabled(not available)
+        end
+    end
+end
+
 function Page:onClickRinseTank()
     self:requestCleaningAction("rinseTank")
 end
@@ -119,12 +136,12 @@ end
 
 local function formatPercent(value)
     if type(value) ~= "number" then return "-" end
-    return string.format("%.1f %%", value):gsub("%.", ",")
+    return (string.format("%.1f %%", value):gsub("%.", ","))
 end
 
 local function formatAmount(value)
     if type(value) ~= "number" then return "-" end
-    return string.format("%.3f", value):gsub("%.", ",")
+    return (string.format("%.3f", value):gsub("%.", ","))
 end
 
 local function getControlledVehicle()
@@ -235,6 +252,7 @@ function Page:refresh()
     if self._lastControlledVehicle ~= controlledVehicle then
         self._lastControlledVehicle = controlledVehicle
         self._lastSelectedSprayer = vehicle
+        self._loggedEmptyScan = false
         Logging.info(string.format(
             "[AgriSystems Spray & Hygiene][DIAG] controlled vehicle changed: vehicle=%s source=%s sprayer=%s",
             tostring(controlledVehicle ~= nil and (controlledVehicle.configFileName or controlledVehicle.typeName or "unknown") or "none"),
@@ -245,12 +263,14 @@ function Page:refresh()
         Logging.info(string.format("[AgriSystems Spray & Hygiene][DIAG] selected sprayer changed: vehicle=%s",
             tostring(vehicle ~= nil and (vehicle.configFileName or vehicle.typeName or "unknown") or "none")))
     end
-    if spec == nil and controlledVehicle ~= nil and not self._loggedEmptyScan then
-        self._loggedEmptyScan = true
-        Logging.info(string.format(
-            "[AgriSystems Spray & Hygiene][DIAG] no AgriSystems sprayer on currently controlled vehicle: vehicle=%s specKey=%s",
-            tostring(controlledVehicle.configFileName or controlledVehicle.typeName or "unknown"), Page.SPRAYER_SPEC_TABLE
-        ))
+    if spec == nil and controlledVehicle ~= nil then
+        if not self._loggedEmptyScan then
+            self._loggedEmptyScan = true
+            Logging.info(string.format(
+                "[AgriSystems Spray & Hygiene][DIAG] no AgriSystems sprayer on currently controlled vehicle: vehicle=%s specKey=%s",
+                tostring(controlledVehicle.configFileName or controlledVehicle.typeName or "unknown"), Page.SPRAYER_SPEC_TABLE
+            ))
+        end
     elseif spec ~= nil then
         self._loggedEmptyScan = false
         if self._lastLoggedFoundSprayer ~= vehicle then
@@ -262,6 +282,8 @@ function Page:refresh()
         self._loggedEmptyScan = false
         self._lastLoggedFoundSprayer = nil
     end
+
+    self:refreshCleaningButtons(spec)
 
     local displayVehicle = vehicle or controlledVehicle
     if self.txtVehicleName ~= nil then self.txtVehicleName:setText(getVehicleName(displayVehicle)) end
