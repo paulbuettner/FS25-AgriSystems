@@ -1,7 +1,5 @@
 **English** · [[Deutsch|Erste-Schritte]]
 
-# Getting started
-
 ## Install a test build
 
 1. Back up your savegame.

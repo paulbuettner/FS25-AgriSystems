@@ -1,7 +1,5 @@
 **English** · [[Deutsch|Hof-Biosicherheit]]
 
-# Farm Biosecurity
-
 <img src="https://raw.githubusercontent.com/paulbuettner/FS25-AgriSystems/main/Documentation/images/logo_biosecurity.png" width="128" alt="Farm Biosecurity">
 
 Every barn has its own state. All times on this page are in-game hours.

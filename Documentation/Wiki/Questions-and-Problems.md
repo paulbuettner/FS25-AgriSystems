@@ -1,7 +1,5 @@
 **English** · [[Deutsch|Fragen-und-Probleme]]
 
-# Questions and problems
-
 ## Questions
 
 **Do I need both mods?**

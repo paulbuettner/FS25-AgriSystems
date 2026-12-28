@@ -1,7 +1,5 @@
 [[English|Spray-and-Hygiene]] · **Deutsch**
 
-# Spritzen & Hygiene
-
 <img src="https://raw.githubusercontent.com/paulbuettner/FS25-AgriSystems/main/Documentation/images/logo_spray.png" width="128" alt="Spritzen & Hygiene">
 
 Funktioniert mit Fahrzeugen, die die Spritzfunktion des Grundspiels nutzen. Die Werte ändern sich nur, während das Gerät wirklich spritzt.

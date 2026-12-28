@@ -1,7 +1,5 @@
 **English** · [[Deutsch|Mehrspieler-und-Debug]]
 
-# Multiplayer and debug
-
 ## Multiplayer
 
 Both mods are built for multiplayer, but this has **not been tested in the game yet**. Reports are very welcome.

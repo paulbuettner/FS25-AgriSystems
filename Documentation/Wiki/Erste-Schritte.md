@@ -1,7 +1,5 @@
 [[English|Getting-Started]] · **Deutsch**
 
-# Erste Schritte
-
 ## Testversion installieren
 
 1. Sichere deinen Spielstand.

@@ -1,7 +1,5 @@
 [[English|Farm-Biosecurity]] · **Deutsch**
 
-# Hof-Biosicherheit
-
 <img src="https://raw.githubusercontent.com/paulbuettner/FS25-AgriSystems/main/Documentation/images/logo_biosecurity.png" width="128" alt="Hof-Biosicherheit">
 
 Jeder Stall hat seinen eigenen Zustand. Alle Zeiten auf dieser Seite sind Spielstunden.

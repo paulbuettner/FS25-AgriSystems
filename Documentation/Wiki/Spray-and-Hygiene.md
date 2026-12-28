@@ -1,7 +1,5 @@
 **English** · [[Deutsch|Spritzen-und-Hygiene]]
 
-# Spray & Hygiene
-
 <img src="https://raw.githubusercontent.com/paulbuettner/FS25-AgriSystems/main/Documentation/images/logo_spray.png" width="128" alt="Spray & Hygiene">
 
 Works with vehicles that use the sprayer function of the base game. Values only change while the machine is really spraying.
