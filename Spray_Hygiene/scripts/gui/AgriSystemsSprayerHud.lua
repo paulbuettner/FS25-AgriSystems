@@ -15,6 +15,11 @@ function Hud:update(dt)
     if self.timer > 0 then return end
     self.timer = SEARCH_MS
     self.vehicle, self.spec = nil, nil
+    -- A joining client asks once for the settings of the host.
+    if not self.hasSettings and g_server == nil and g_client ~= nil then
+        self.hasSettings = true
+        AgriSystemsSettingsEvent.synchronize()
+    end
     if g_currentMission ~= nil and g_client ~= nil then
         self.vehicle, self.spec = AgriSystemsSprayHygieneMenuPage.getCurrentSprayer()
     end
@@ -42,7 +47,7 @@ function Hud.getHint(vehicle, spec, windSpeed)
         return g_i18n:getText("ags_hud_foreign_residue", MOD_NAME), BAD
     end
     local blockage = Mod.SprayerCondition.getAverageBlockage(spec.condition) or 0
-    if blockage >= 12 then
+    if Mod.NozzleModel.hasSymptoms(spec.numNozzles or 0, blockage) then
         local share = Mod.NozzleModel.getFailedShare(spec.numNozzles or 0, blockage)
         if share > 0 then
             return string.format(g_i18n:getText("ags_hud_nozzles_failed", MOD_NAME), math.ceil(share * 100)), BAD
@@ -112,7 +117,7 @@ function Hud:draw()
 end
 
 function Hud:deleteMap()
-    self.vehicle, self.spec = nil, nil
+    self.vehicle, self.spec, self.hasSettings = nil, nil, nil
 end
 
 addModEventListener(Hud)

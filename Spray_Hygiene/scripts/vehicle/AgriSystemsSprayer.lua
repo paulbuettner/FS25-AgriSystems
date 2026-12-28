@@ -9,6 +9,7 @@ local MAX_NOZZLE_GROUPS = 32
 local TEXT_BY_ACTION = {
     rinseTank = "ags_cleaning_rinse_tank", flushLines = "ags_cleaning_flush_lines", cleanFilters = "ags_cleaning_clean_filters"
 }
+local PRECISION_SPRAYER = "spec_FS25_precisionFarming.extendedSprayer"
 local NOZZLE_GROUP = 1 -- the whole boom is modeled as one group
 
 local function safeNumber(value, minimum, maximum, fallback)
@@ -151,6 +152,7 @@ end
 
 function Spec.registerFunctions(vehicleType)
     SpecializationUtil.registerFunction(vehicleType, "requestAgriSystemsCleaningAction", Spec.requestAgriSystemsCleaningAction)
+    SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsCleaningObstacle", Spec.getAgriSystemsCleaningObstacle)
     SpecializationUtil.registerFunction(vehicleType, "setAgriSystemsDebugValue", Spec.setAgriSystemsDebugValue)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsProductClass", Spec.getAgriSystemsProductClass)
 end
@@ -159,8 +161,10 @@ end
 function Spec.registerOverwrittenFunctions(vehicleType)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "repairVehicle", Spec.repairVehicle)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getAreEffectsVisible", Spec.getAreEffectsVisible)
-    SpecializationUtil.registerOverwrittenFunction(vehicleType, "updateSprayerEffects", Spec.updateSprayerEffects)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "showInfo", Spec.showInfo)
+    for _, name in ipairs({"getCanBeTurnedOn", "getTurnedOnNotAllowedWarning", "getIsFoldAllowed", "getCanImplementBeUsedForAI"}) do
+        SpecializationUtil.registerOverwrittenFunction(vehicleType, name, Spec[name])
+    end
 end
 
 -- A native workshop repair also restores condition, wear and calibration.
@@ -207,7 +211,7 @@ function Spec:onLoad(savegame)
         tostring(self.spec_sprayer ~= nil)
     ))
 
-    if not self.isServer or savegame == nil or savegame.resetVehicles then
+    if not self.isServer or savegame == nil then
         return
     end
 
@@ -265,12 +269,43 @@ function Spec:onLoad(savegame)
     spec.cleaning = AgriSystemsSprayHygiene.SprayerCleaning.validateState(residueState)
 end
 
+local function isWorking(vehicle)
+    local parameters = vehicle.spec_sprayer ~= nil and vehicle.spec_sprayer.workAreaParameters or nil
+    return parameters ~= nil and parameters.isActive == true
+        or vehicle.getIsTurnedOn ~= nil and vehicle:getIsTurnedOn()
+        or vehicle.getIsAIActive ~= nil and vehicle:getIsAIActive()
+end
+
+local function isCleaning(vehicle)
+    local spec = vehicle[SPEC_TABLE_NAME]
+    return spec ~= nil and spec.cleaning.activeAction ~= nil
+end
+
+-- While a cleaning step runs, the machine cannot be turned on, folded or handed to a helper.
+function Spec:getCanBeTurnedOn(superFunc)
+    return not isCleaning(self) and superFunc(self)
+end
+
+function Spec:getTurnedOnNotAllowedWarning(superFunc)
+    if isCleaning(self) then return g_i18n:getText("ags_clean_wait", MOD_NAME) end
+    return superFunc(self)
+end
+
+function Spec:getIsFoldAllowed(superFunc, direction, onAiTurnOn)
+    if isCleaning(self) then return false, g_i18n:getText("ags_clean_wait", MOD_NAME) end
+    return superFunc(self, direction, onAiTurnOn)
+end
+
+function Spec:getCanImplementBeUsedForAI(superFunc)
+    return not isCleaning(self) and superFunc(self)
+end
+
 local function getRequestFarmId(vehicle, connection)
     local ownerFarmId = type(vehicle.getOwnerFarmId) == "function" and vehicle:getOwnerFarmId() or 0
-    if connection == nil then
-        return ownerFarmId
-    end
     local mission = g_currentMission
+    if connection == nil then
+        return mission ~= nil and mission:getFarmId() == ownerFarmId and ownerFarmId or nil
+    end
     local users = mission ~= nil and mission.userManager or nil
     local user = users ~= nil and users:getUserByConnection(connection) or nil
     -- The farm membership lives on the farm, not on the user object.
@@ -291,10 +326,7 @@ function Spec:requestAgriSystemsCleaningAction(actionName, connection)
         or config.modules.sprayerCleaning ~= true or spec == nil then
         return false
     end
-    local spraySpec = self.spec_sprayer
-    if spraySpec ~= nil and spraySpec.workAreaParameters ~= nil and spraySpec.workAreaParameters.isActive == true then
-        return false
-    end
+    if isWorking(self) then return false end
     local farmId = getRequestFarmId(self, connection)
     if farmId == nil then return false end
     local updated, action = AgriSystemsSprayHygiene.SprayerCleaning.startAction(
@@ -326,6 +358,8 @@ function Spec:onUpdateTick(dt)
     if config == nil or spec == nil or spec.cleaning == nil or spec.cleaning.activeAction == nil then return end
     -- Parked vehicles go to sleep and would stop receiving ticks mid-cleaning.
     self:raiseActive()
+    -- Cleaning waits while the machine works anyway, for example a tool without a switch.
+    if self.spec_sprayer.workAreaParameters.isActive == true then return end
     local updated, finished = AgriSystemsSprayHygiene.SprayerCleaning.advanceAction(spec.cleaning, dt, config)
     if finished ~= nil and finished.name == "cleanFilters" then
         spec.condition = AgriSystemsSprayHygiene.SprayerCondition.cleanNozzles(spec.condition, finished.effectiveness)
@@ -357,6 +391,11 @@ local function getBlockage(spec)
     return AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or 0
 end
 
+-- Only these products go through fine nozzles, spreaders and slurry tools do not block.
+local function isLiquid(fillType)
+    return fillType == FillType.HERBICIDE or fillType == FillType.LIQUIDFERTILIZER
+end
+
 local function isShape(node)
     return getHasClassId(node, ClassIds.SHAPE)
 end
@@ -372,7 +411,9 @@ local function getNozzles(vehicle)
     end
     local function addEffects(effects)
         for _, effect in ipairs(effects or {}) do
-            local numChildren = effect.node ~= nil and getNumOfChildren(effect.node) or 0
+            -- Children of a mesh are its detail levels, only a plain group holds separate nozzles.
+            local isGroup = effect.node ~= nil and not isShape(effect.node)
+            local numChildren = isGroup and getNumOfChildren(effect.node) or 0
             if numChildren > 1 and isShape(getChildAt(effect.node, 0)) then
                 for i = 0, numChildren - 1 do
                     table.insert(nozzles, {key = getChildAt(effect.node, i), node = getChildAt(effect.node, i)})
@@ -393,7 +434,10 @@ local function getNozzles(vehicle)
     local sprayType = vehicle:getActiveSprayType()
     addEffects(vehicle.spec_sprayer.effects)
     addEffects(sprayType ~= nil and sprayType.effects or nil)
-    return nozzles, vehicle.spec_sprayer.lastEffectsState == true
+    -- Precision Farming starts the native effects itself and keeps its own state for that.
+    local extended = vehicle[PRECISION_SPRAYER]
+    return nozzles, vehicle.spec_sprayer.lastEffectsState == true or vehicle[SPEC_TABLE_NAME].isFlushing
+        or (extended ~= nil and extended.lastSprayerEffectState == true)
 end
 
 local function setNozzleSpraying(nozzle, isSpraying)
@@ -408,7 +452,8 @@ end
 
 -- Visual only: the native spray usage and the sprayed area stay untouched.
 local function updateNozzles(vehicle, spec)
-    local blockage = getBlockage(spec)
+    local blockage = isLiquid(vehicle:getFillUnitLastValidFillType(vehicle:getSprayerFillUnitIndex())) and getBlockage(spec) or 0
+    if spec.numNozzles == nil then spec.numNozzles = #getNozzles(vehicle) end
     if blockage <= AgriSystemsSprayHygiene.NozzleModel.FIRST_SYMPTOM and next(spec.failedNozzles) == nil then return end
     local nozzles, isSpraying = getNozzles(vehicle)
     if not isSpraying then return end
@@ -419,7 +464,10 @@ local function updateNozzles(vehicle, spec)
     end
     for index, nozzle in ipairs(nozzles) do
         local works = AgriSystemsSprayHygiene.NozzleModel.isSpraying(index, #nozzles, blockage, g_time)
-        if not nozzle.isSwitchedOff and works == (spec.failedNozzles[nozzle.key] == true) then
+        local hasFailed = spec.failedNozzles[nozzle.key] == true
+        -- The game restarts all effects at once, for example after a change of the working width.
+        local isRestarted = hasFailed and nozzle.effect ~= nil and nozzle.effect:isRunning()
+        if not nozzle.isSwitchedOff and (works == hasFailed or (not works and isRestarted)) then
             spec.failedNozzles[nozzle.key] = not works or nil
             setNozzleSpraying(nozzle, works)
         end
@@ -432,24 +480,27 @@ local function getIsFlushing(vehicle, spec)
     if active == nil or active.name ~= "flushLines" then return false end
     if vehicle.getIsUnfolded ~= nil and not vehicle:getIsUnfolded() then return false end
     local fillType = vehicle:getFillUnitLastValidFillType(vehicle:getSprayerFillUnitIndex())
-    return fillType == FillType.HERBICIDE or fillType == FillType.LIQUIDFERTILIZER
+    return isLiquid(fillType)
+end
+
+-- With Precision Farming updateSprayerEffects is empty, so start and stop the effects here.
+local function setFlushingEffects(vehicle, isFlushing)
+    local extended = vehicle[PRECISION_SPRAYER]
+    if extended == nil or extended.lastSprayerEffectState == true then return end
+    local sprayType = vehicle:getActiveSprayType()
+    for _, effects in ipairs({vehicle.spec_sprayer.effects, sprayType ~= nil and sprayType.effects or nil}) do
+        if isFlushing then
+            g_effectManager:setEffectTypeInfo(effects, vehicle:getFillUnitLastValidFillType(vehicle:getSprayerFillUnitIndex()))
+            g_effectManager:startEffects(effects)
+        else
+            g_effectManager:stopEffects(effects)
+        end
+    end
 end
 
 function Spec:getAreEffectsVisible(superFunc)
     local spec = self[SPEC_TABLE_NAME]
     return superFunc(self) or (spec ~= nil and spec.isFlushing == true)
-end
-
--- The native code starts all effects at once, so the failed nozzles have to be applied again.
-function Spec:updateSprayerEffects(superFunc, force)
-    local before = self.spec_sprayer.lastEffectsState
-    superFunc(self, force)
-    local spec = self[SPEC_TABLE_NAME]
-    if spec ~= nil and (force or before ~= self.spec_sprayer.lastEffectsState) then
-        for key in pairs(spec.failedNozzles) do
-            if type(key) == "table" then spec.failedNozzles[key] = nil end
-        end
-    end
 end
 
 local function notifyFinishedCleaning(vehicle, actionName)
@@ -471,6 +522,7 @@ function Spec:onUpdate(dt)
     if isFlushing ~= spec.isFlushing then
         spec.isFlushing = isFlushing
         self:updateSprayerEffects()
+        setFlushingEffects(self, isFlushing)
     end
     spec.nozzleTimerMs = (spec.nozzleTimerMs or 0) - dt
     if spec.nozzleTimerMs <= 0 then
@@ -507,7 +559,13 @@ function Spec:onRegisterActionEvents(isActiveForInput, isActiveForInputIgnoreSel
     end
 end
 
+-- Every attached sprayer registers the keys, but only the one on the display may react.
+local function isCurrentSprayer(vehicle)
+    return AgriSystemsSprayHygieneMenuPage.getCurrentSprayer() == vehicle
+end
+
 function Spec:actionEventToggleHud()
+    if not isCurrentSprayer(self) then return end
     local config = AgriSystemsSprayHygiene.CONFIG
     if config ~= nil then config.showHud = not config.showHud end
 end
@@ -525,6 +583,13 @@ function Spec:setAgriSystemsDebugValue(name, percent)
         condition[name] = percent
         condition.wear = 100 - condition.condition
         spec.condition = condition
+    elseif name == "damage" then
+        if self.setDamageAmount ~= nil then self:setDamageAmount(percent / 100, true) end
+    elseif name == "foreign" then
+        local product = self:getAgriSystemsProductClass() or "HERBICIDE"
+        spec.cleaning = Cleaning.removeForeignResidue(spec.cleaning, product)
+        spec.cleaning = Cleaning.addResidue(spec.cleaning, "tank",
+            product == "HERBICIDE" and "LIQUIDFERTILIZER" or "HERBICIDE", percent / 100)
     elseif spec.cleaning.residues[name] ~= nil then
         spec.cleaning = Cleaning.cleanCompartment(spec.cleaning, name, 1)
         spec.cleaning = Cleaning.addResidue(spec.cleaning, name, self:getAgriSystemsProductClass() or "HERBICIDE", percent / 100)
@@ -532,22 +597,30 @@ function Spec:setAgriSystemsDebugValue(name, percent)
     markStateDirty(self, spec)
 end
 
+-- Text key that tells the player why a cleaning step cannot start now, nil when it can.
+function Spec:getAgriSystemsCleaningObstacle(actionName)
+    local config, spec = AgriSystemsSprayHygiene.CONFIG, self[SPEC_TABLE_NAME]
+    local Cleaning = AgriSystemsSprayHygiene.SprayerCleaning
+    if config == nil or config.enabled == false then
+        return "ags_clean_disabled"
+    elseif spec.cleaning.activeAction ~= nil then
+        return "ags_clean_running"
+    elseif isWorking(self) then
+        return "ags_clean_turn_off"
+    elseif not Cleaning.canStartAction(spec.cleaning, actionName, getBlockage(spec)) then
+        return "ags_clean_not_needed"
+    elseif g_currentMission:getMoney(self:getOwnerFarmId()) < Cleaning.getActionCost(Cleaning.getActionDefinition(actionName, config)) then
+        return "ags_clean_no_money"
+    end
+    return nil
+end
+
 -- Only asks for the most useful step, the server decides.
 function Spec:actionEventClean()
     local config, spec = AgriSystemsSprayHygiene.CONFIG, self[SPEC_TABLE_NAME]
-    if config == nil or config.enabled == false then return end
-    local Cleaning, text = AgriSystemsSprayHygiene.SprayerCleaning, nil
-    local actionName = Cleaning.getRecommendedAction(spec.cleaning, getBlockage(spec))
-    local cost = Cleaning.getActionCost(Cleaning.getActionDefinition(actionName, config))
-    if self.getIsTurnedOn ~= nil and self:getIsTurnedOn() then
-        text = "ags_clean_turn_off"
-    elseif spec.cleaning.activeAction ~= nil then
-        text = "ags_clean_running"
-    elseif actionName == nil then
-        text = "ags_clean_not_needed"
-    elseif g_currentMission:getMoney(self:getOwnerFarmId()) < cost then
-        text = "ags_clean_no_money"
-    end
+    if config == nil or config.enabled == false or not isCurrentSprayer(self) then return end
+    local actionName = AgriSystemsSprayHygiene.SprayerCleaning.getRecommendedAction(spec.cleaning, getBlockage(spec))
+    local text = self:getAgriSystemsCleaningObstacle(actionName)
     if text ~= nil then
         g_currentMission:showBlinkingWarning(g_i18n:getText(text, MOD_NAME), 2000)
     else
@@ -585,16 +658,20 @@ function Spec:onEndWorkAreaProcessing(dt, hasProcessed)
     local productClass = getProductClass(spraySpec.workAreaParameters.sprayFillType)
     if config.modules.sprayerCleaning and productClass ~= nil then
         spec.cleaning = Cleaning.applySpraying(spec.cleaning, productClass, updateMs, config.residue)
-        spec.condition = Condition.applyBlockage(
-            spec.condition, NOZZLE_GROUP, updateMs,
-            config.engineering.blockagePerHour * safeNumber(config.wearRateMultiplier, 0, 3, 1),
-            Cleaning.getCompartmentResidue(spec.cleaning, "filters")
-        )
+        if config.wearEnabled ~= false and isLiquid(spraySpec.workAreaParameters.sprayFillType) then
+            spec.condition = Condition.applyBlockage(
+                spec.condition, NOZZLE_GROUP, updateMs,
+                config.engineering.blockagePerHour * safeNumber(config.wearRateMultiplier, 0, 3, 1),
+                Cleaning.getCompartmentResidue(spec.cleaning, "filters")
+            )
+        end
     end
 
     -- The pump works against blocked nozzles: neglect ends up on the native repair bill.
     local blockage = Condition.getAverageBlockage(spec.condition) or 0
-    if config.wearEnabled ~= false and blockage >= 30 and self.addDamageAmount ~= nil then
+    if config.wearEnabled ~= false and blockage >= 30 and self.addDamageAmount ~= nil
+        and isLiquid(spraySpec.workAreaParameters.sprayFillType)
+        and (self.getUsageCausesDamage == nil or self:getUsageCausesDamage()) then
         self:addDamageAmount(config.engineering.damagePerHour * blockage / 100 * updateMs / 3600000)
     end
     markStateDirty(self, spec)

@@ -40,8 +40,11 @@
         <text name="agsBio_sign_dirty" text="Dirty"/>
         <text name="agsBio_status_incubating" text="Infected, not visible"/>
         <text name="agsBio_debug_none" text="None"/>
+        <text name="agsBio_disease_none" text="None"/>
+        <text name="agsBio_outputLoss" text="Output lost to disease"/>
+        <text name="agsBio_debug_advanceHours" text="Debug: fast-forward barn time"/>
         <text name="agsBio_debug_dirt" text="Debug: dirt"/>
-        <text name="agsBio_debug_contamination" text="Debug: contamination"/>
+        <text name="agsBio_debug_contamination" text="Debug: germ load"/>
         <text name="agsBio_debug_status" text="Debug: health"/>
         <text name="agsBio_debug_disease" text="Debug: disease"/>
         <text name="agsBio_debug_severity" text="Debug: severity"/>

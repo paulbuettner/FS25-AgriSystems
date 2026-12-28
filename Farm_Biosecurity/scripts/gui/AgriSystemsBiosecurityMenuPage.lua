@@ -102,6 +102,8 @@ local function getDebugText(target, value)
         return g_i18n:getText("agsBio_" .. target.name .. "_" .. value)
     elseif target.name == "quarantineHours" and value == 0 then
         return g_i18n:getText("agsBio_debug_none")
+    elseif target.name == "advanceHours" then
+        return value == 0 and "< 24 h    1 h >" or string.format("+%d h", value)
     elseif target.name == "quarantineHours" or target.name == "phaseHours" then
         return string.format("%d h", value)
     end
@@ -151,6 +153,7 @@ function Page:refreshButtons(state)
         if state ~= nil then cost = Simulation.getCost(state, actionName, self.selectedGroupId, Mod.CONFIG) end
         if cost > 0 then text = string.format("%s (%s)", text, g_i18n:formatMoney(cost, 0, true, true)) end
         local available = state ~= nil and Simulation.canRunAction(state, actionName, self.selectedGroupId, Mod.CONFIG)
+            and g_currentMission:getMoney(self.selectedHusbandry:getOwnerFarmId()) >= cost
         table.insert(buttons, {
             inputAction = entry[1],
             text = text,

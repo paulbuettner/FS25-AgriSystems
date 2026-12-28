@@ -71,11 +71,19 @@ assert(adopted.groups.PIG==nil,"input state was modified")
 state,changed=Sim.addCohorts(state,{COW=10,PIG=5},0,config,always,false)
 assert(not changed)
 
--- A healthy barn stays healthy whatever the dice say.
+-- A clean healthy barn stays healthy whatever the dice say, a neglected one does not.
 local healthy=adopted
-for hour=1,200 do healthy=Sim.advanceHour(healthy,hour,config,always) end
+for hour=1,200 do
+    healthy.hygiene=root.Hygiene.setLoad(healthy.hygiene,"barn",0,0)
+    config.hygiene.dirtPerHour,config.hygiene.dirtPerHourFullBarn=0,0
+    healthy=Sim.advanceHour(healthy,hour,config,always)
+end
+config=root.Config.createDefaults()
 assert(healthy.groups.COW.disease.status=="susceptible","spontaneous infection")
-assert(Sim.getBarn(healthy).dirt>0.5)
+local neglected=adopted
+for hour=1,200 do neglected=Sim.advanceHour(neglected,hour,config,never) end
+assert(Sim.getBarn(neglected).dirt>0.5 and neglected.groups.COW.disease.status=="susceptible")
+assert(Sim.advanceHour(neglected,201,config,always).groups.COW.disease.diseaseId=="digestive")
 
 -- Infection passes from the sick cohort to the healthy one, not without luck.
 for hour=1,30 do state=Sim.advanceHour(state,hour,config,never) end
@@ -145,7 +153,18 @@ local dirty=Sim.addCohorts(Sim.createState(),{COW=10},0,config,always,false)
 dirty.hygiene=root.Hygiene.setLoad(dirty.hygiene,"barn",0.6,0)
 assert(names(quiet,dirty)=="dirty" and names(dirty,quiet)=="")
 
-state=Sim.removeEmptyCohorts(adopted,{})
-assert(next(state.groups)==nil)
+state,changed=Sim.removeEmptyCohorts(adopted,{})
+assert(changed and next(state.groups)==nil and state.away.COW~=nil)
+local back=Sim.addCohorts(state,{COW=4},1,config,always,false)
+assert(back.groups.COW.quarantine==nil and back.groups.COW.numAnimals==4 and back.away.COW==nil)
+for hour=1,24 do state=Sim.advanceHour(state,hour,config,never) end
+assert(state.away.COW==nil,"sold animals are remembered forever")
+
+-- Nobody pays for a barn that shows 0 %, and a high severity does not drop by itself.
+local tiny=Sim.createState()
+tiny.hygiene=root.Hygiene.setLoad(tiny.hygiene,"barn",0.004,0.004)
+assert(not Sim.canRunAction(tiny,"cleanBarn",nil,config) and not Sim.canRunAction(tiny,"disinfectBarn",nil,config))
+assert(Sim.getBarn(Sim.advanceHour(tiny,1,config,never)).contamination==0)
+assert(root.DiseaseModel.advance({groupId="A",status="infectious",diseaseId="generic",severity=1},1).severity==1)
 
 print("Farm Biosecurity model tests: PASS")

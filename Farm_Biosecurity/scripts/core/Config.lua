@@ -13,8 +13,9 @@ local VALUES = {
     disease = {
         arrivalRisk = {0.1, 0, 1},
         baseRate = {0.03, 0, 1},
+        dirtInfectionRate = {0.0015, 0, 1}, -- at full dirt, falls with the square of the dirt
         sheddingPerHour = {0.03, 0, 1},
-        immunityHours = {720, 1, 100000},
+        immunityHours = {360, 1, 100000},
         productivityLoss = {0.6, 0, 1} -- at full severity in the whole barn
     },
     hygiene = {

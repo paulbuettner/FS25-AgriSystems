@@ -14,7 +14,7 @@ local CLEANING_BUTTONS = {
     {input = "MENU_EXTRA_2", action = "cleanFilters", text = "ags_cleaning_clean_filters"}
 }
 local FOREIGN_RESIDUE_WARNING = 0.05
-local DEBUG_VALUES = {"condition", "calibration", "blockage", "tank", "lines", "filters"}
+local DEBUG_VALUES = {"condition", "calibration", "blockage", "tank", "lines", "filters", "foreign", "damage"}
 local WEAR_RATE_VALUES = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
 
 function Page.new()
@@ -108,7 +108,7 @@ function Page:onClickDebugLevel()
 end
 
 -- Shows the current value of the sprayer in steps of ten.
-function Page:refreshDebug(spec)
+function Page:refreshDebug(vehicle, spec)
     local isDisabled = g_server == nil or spec == nil
     if self._isDebugDisabled ~= isDisabled then
         self._isDebugDisabled = isDisabled
@@ -120,6 +120,11 @@ function Page:refreshDebug(spec)
     local percent = spec.condition[name]
     if name == "blockage" then
         percent = AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or 0
+    elseif name == "damage" then
+        percent = vehicle.getDamageAmount ~= nil and vehicle:getDamageAmount() * 100 or 0
+    elseif name == "foreign" then
+        percent = math.min(100, 100 * AgriSystemsSprayHygiene.SprayerCleaning.getForeignResidue(
+            spec.cleaning, vehicle:getAgriSystemsProductClass() or "HERBICIDE"))
     elseif percent == nil then
         percent = math.min(100, AgriSystemsSprayHygiene.SprayerCleaning.getCompartmentResidue(spec.cleaning, name) * 100)
     end
@@ -129,25 +134,27 @@ end
 function Page:requestCleaningAction(actionName)
     local vehicle = self._lastSelectedSprayer
     if vehicle == nil or AgriSystemsCleaningActionEvent == nil then return end
+    local obstacle = vehicle:getAgriSystemsCleaningObstacle(actionName)
+    if obstacle ~= nil then
+        InfoDialog.show(g_i18n:getText(obstacle))
+        return
+    end
     AgriSystemsCleaningActionEvent.sendEvent(vehicle, actionName)
 end
 
 -- The menu rebuilds its footer when marked dirty, so only do that on a change.
 function Page:refreshCleaningButtons(spec)
     local model, config = AgriSystemsSprayHygiene.SprayerCleaning, getConfig()
-    local blockage = spec ~= nil and AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or nil
     local buttons, signature = {self.btnBack}, ""
     for _, entry in ipairs(CLEANING_BUTTONS) do
-        local available = spec ~= nil and config ~= nil and config.enabled ~= false
-            and model.canStartAction(spec.cleaning, entry.action, blockage)
         local cost = model.getActionCost(model.getActionDefinition(entry.action, config))
         table.insert(buttons, {
             inputAction = InputAction[entry.input],
             text = string.format("%s (%s)", g_i18n:getText(entry.text), g_i18n:formatMoney(cost, 0, true, true)),
-            disabled = not available,
+            disabled = spec == nil, -- otherwise a click explains why it does not work
             callback = function() self:requestCleaningAction(entry.action) end
         })
-        signature = signature .. tostring(available)
+        signature = signature .. tostring(spec == nil)
     end
     if signature ~= self._buttonSignature then
         self._buttonSignature = signature
@@ -158,7 +165,7 @@ end
 
 local function formatPercent(value)
     if type(value) ~= "number" then return "-" end
-    return (string.format("%.1f %%", value):gsub("%.", ","))
+    return string.format("%d %%", math.floor(value + 0.5))
 end
 
 -- percent is nil without a sprayer.
@@ -215,7 +222,9 @@ local function findAgriSystemsSprayer(vehicle, visited, depth)
             tostring(vehicle.spec_sprayer ~= nil), attachmentCount
         ))
     end
-    if spec ~= nil then return vehicle, spec end
+    -- A slurry barrel hands the work over to its attached tool.
+    local barrel = vehicle.spec_manureBarrel
+    if spec ~= nil and (barrel == nil or barrel.attachedTool == nil) then return vehicle, spec end
     for _, attachment in pairs(attachments) do
         local implement = attachment ~= nil and (attachment.object or attachment) or nil
         if type(implement) == "table" or type(implement) == "userdata" then
@@ -321,7 +330,7 @@ function Page:refresh()
     end
 
     self:refreshCleaningButtons(spec)
-    self:refreshDebug(spec)
+    self:refreshDebug(vehicle, spec)
 
     local displayVehicle = vehicle or controlledVehicle
     self.txtVehicleName:setText(getVehicleName(displayVehicle))

@@ -8,8 +8,8 @@ local MOD_NAME = g_currentModName
 local SPEC_TABLE_NAME = "spec_agriSystemsBiosecurity"
 local PATCH_FILENAME = Utils.getFilename("Assets/dirtPatches.i3d", g_currentModDirectory)
 local REFRESH_MS = 3000
-local VIEW_DISTANCE = 120
-local ANIMAL_RADIUS = 60
+local VIEW_DISTANCE = 200
+local ANIMAL_RADIUS = 150
 local MAX_PATCHES = 24
 local PATCH_SPACING = 1.6
 local FIRST_PATCH_DIRT = 0.1
@@ -70,7 +70,7 @@ end
 -- The collision node is only a part of the animal, so climb until the mesh is found.
 local function findAnimalShapes(node)
     local world, budget = getRootNode(), {left = MAX_ANIMAL_NODES}
-    for _ = 1, 6 do
+    for _ = 1, 4 do
         local shapes = collectShapes(node, "dirt", {}, budget)
         if #shapes > 0 then return shapes end
         local parent = getParent(node)
@@ -82,7 +82,7 @@ end
 
 -- Tells in the log once per animal type whether its model can get dirty.
 function Visuals:logSupport(typeName, isSupported)
-    if self.loggedTypes[typeName] == nil then
+    if not self.loggedTypes[typeName] and self.loggedTypes[typeName] ~= isSupported then
         self.loggedTypes[typeName] = isSupported
         Logging.info("[%s][DIAG] visible dirt on %s: %s", MOD_NAME, typeName, tostring(isSupported))
     end
@@ -100,7 +100,6 @@ function Visuals:onAnimalOverlap(node)
     if cluster == nil or cluster.changeDirt ~= nil then return true end
     local subType = g_currentMission.animalSystem:getSubTypeByIndex(cluster:getSubTypeIndex())
     local typeName = subType ~= nil and subType.name or "UNKNOWN"
-    if self.loggedTypes[typeName] == false then return true end
     local cache = self.barns[self.current].animalShapes
     local shapes = cache[node] or findAnimalShapes(node)
     self.currentShapes[node] = shapes
@@ -112,8 +111,8 @@ function Visuals:onAnimalOverlap(node)
 end
 
 function Visuals:onFloorHit(node, x, y, z, distance, nx, ny, nz)
-    -- Flat patches would stick out of steep ground.
-    if node ~= 0 and ny > 0.96 then self.floorY = y end
+    -- Patches follow the slope, but walls and steep banks stay clean.
+    if node ~= 0 and ny > 0.9 then self.floor = {y = y, nx = nx, ny = ny, nz = nz} end
     return false
 end
 
@@ -123,15 +122,19 @@ function Visuals:addPatch(data, animalNode)
     for _, patch in ipairs(data.patches) do
         if MathUtil.vector2Length(patch.x - x, patch.z - z) < PATCH_SPACING then return end
     end
-    self.floorY = nil
+    self.floor = nil
     raycastClosest(x, y + 0.5, z, 0, -1, 0, 4, "onFloorHit", self, FLOOR_MASK)
-    if self.floorY == nil then return end
+    local floor = self.floor
+    if floor == nil then return end
     local variant = math.random(self.numVariants) - 1
     local node = clone(getChildAt(self.patchRoot, variant), false, false, false)
     link(getRootNode(), node)
     local scale = 1 + math.random() * 0.9
-    setWorldTranslation(node, x, self.floorY + 0.02 + #data.patches * 0.0005, z)
-    setRotation(node, 0, math.random() * math.pi * 2, 0)
+    setWorldTranslation(node, x, floor.y + 0.02 + #data.patches * 0.0005, z)
+    -- Any direction that lies in the floor plane.
+    local angle = math.random() * math.pi * 2
+    local dx, dz = math.sin(angle), math.cos(angle)
+    setDirection(node, dx, -(floor.nx * dx + floor.nz * dz) / floor.ny, dz, floor.nx, floor.ny, floor.nz)
     setScale(node, scale, 1, scale)
     table.insert(data.patches, {node = node, x = x, z = z})
 end
@@ -140,13 +143,22 @@ function Visuals:refreshBarn(barn, x, y, z)
     local data = self.barns[barn]
     if data == nil then
         data = {patches = {}, animalShapes = {}}
-        data.parts = collectShapes(barn.rootNode, "scratches_dirt_snow_wetness", {}, {left = MAX_NODES})
+        data.parts = {}
+        for _, node in ipairs(collectShapes(barn.rootNode, "scratches_dirt_snow_wetness", {}, {left = MAX_NODES})) do
+            local _, ownDirt = getShaderParameter(node, "scratches_dirt_snow_wetness")
+            table.insert(data.parts, {node = node, ownDirt = ownDirt or 0})
+        end
         self.barns[barn] = data
         Logging.info("[%s][DIAG] %s: %d parts can get dirty", MOD_NAME, barn:getName(), #data.parts)
     end
     local dirt = Mod.Simulation.getBarn(barn[SPEC_TABLE_NAME].state).dirt
-    for _, part in ipairs(data.parts) do
-        if entityExists(part) then setShaderParameter(part, "scratches_dirt_snow_wetness", nil, dirt, nil, nil, false) end
+    if data.dirt ~= dirt then
+        data.dirt = dirt
+        for _, part in ipairs(data.parts) do
+            if entityExists(part.node) then
+                setShaderParameter(part.node, "scratches_dirt_snow_wetness", nil, math.max(part.ownDirt, dirt), nil, nil, false)
+            end
+        end
     end
 
     self.current, self.currentDirt, self.seen, self.animalNodes = barn, dirt, {}, {}

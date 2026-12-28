@@ -37,6 +37,7 @@ function Spec.registerSavegameXMLPaths(schema, basePath)
     schema:register(XMLValueType.FLOAT, group .. "#quarantineDuration", "Quarantine duration")
     schema:register(XMLValueType.BOOL, group .. "#hygieneCompliant", "Quarantine hygiene compliance")
     schema:register(XMLValueType.BOOL, group .. "#releaseRequested", "Quarantine release requested")
+    schema:register(XMLValueType.INT, group .. "#awayHours", "Hours since the cohort left the barn")
     schema:register(XMLValueType.STRING, surface .. "#id", "Hygiene surface ID")
     schema:register(XMLValueType.FLOAT, surface .. "#dirt", "Surface dirt load")
     schema:register(XMLValueType.FLOAT, surface .. "#contamination", "Surface contamination")
@@ -91,10 +92,13 @@ function Spec:updateInfo(superFunc, infoTable)
     if spec == nil or next(spec.state.groups) == nil then return end
     local barn = Simulation.getBarn(spec.state)
     local function addPercent(key, value, isBad)
-        table.insert(infoTable, {title = getText(key), text = string.format("%d %%", value * 100), accentuate = isBad})
+        table.insert(infoTable, {title = getText(key), text = string.format("%d %%", value * 100 + 0.5), accentuate = isBad})
     end
     addPercent("agsBio_dirt", barn.dirt, barn.dirt >= Mod.CONFIG.hygiene.dirtyThreshold)
     addPercent("agsBio_contamination", barn.contamination, barn.contamination >= 0.33)
+    -- The production display of the game does not know about this loss.
+    local productivity = Simulation.getProductivity(spec.state, Mod.CONFIG)
+    if productivity < 0.995 then addPercent("agsBio_outputLoss", 1 - productivity, true) end
     for _, id in ipairs(Simulation.getGroupIds(spec.state)) do
         local record = spec.state.groups[id]
         if Mod.DiseaseModel.isSick(record.disease) then
@@ -126,7 +130,7 @@ function Spec:onDelete()
 end
 
 local function loadState(xmlFile, base)
-    local data = {groups = {}, hygiene = {surfaces = {}}}
+    local data = {groups = {}, away = {}, hygiene = {surfaces = {}}}
     for _, key in xmlFile:iterator(base .. ".group") do
         local id = xmlFile:getValue(key .. "#id")
         if id ~= nil and id ~= "" then
@@ -141,7 +145,7 @@ local function loadState(xmlFile, base)
                     releaseRequested = xmlFile:getValue(key .. "#releaseRequested", false)
                 }
             end
-            data.groups[id] = {
+            local record = {
                 quarantine = quarantine,
                 disease = {
                     groupId = id,
@@ -152,6 +156,12 @@ local function loadState(xmlFile, base)
                     severity = xmlFile:getValue(key .. "#severity", 0)
                 }
             }
+            local awayHours = xmlFile:getValue(key .. "#awayHours")
+            if awayHours ~= nil then
+                data.away[id] = {record = record, hours = awayHours}
+            else
+                data.groups[id] = record
+            end
         end
     end
     for _, key in xmlFile:iterator(base .. ".surface") do
@@ -209,16 +219,16 @@ end
 function Spec:onHusbandryAnimalsUpdate(clusters)
     local spec = self[SPEC_TABLE_NAME]
     if not self.isServer or spec == nil then return end
+    local counts = countCohorts(clusters)
+    local state, removed = Simulation.removeEmptyCohorts(spec.state, counts)
     local changed
     spec.state, changed = Simulation.addCohorts(
-        spec.state, countCohorts(clusters), spec.clockHours, Mod.CONFIG, math.random, spec.adoptExisting
+        state, counts, spec.clockHours, Mod.CONFIG, math.random, spec.adoptExisting
     )
-    if changed then self:raiseDirtyFlags(spec.dirtyFlag) end
+    if changed or removed then self:raiseDirtyFlags(spec.dirtyFlag) end
 end
 
-function Spec:onHourChanged()
-    local spec = self[SPEC_TABLE_NAME]
-    if not self.isServer or spec == nil then return end
+local function advanceHour(self, spec)
     spec.clockHours = math.min(MAX_CLOCK_HOURS, spec.clockHours + 1)
     local counts = countCohorts(self:getClusters())
     local state = Simulation.addCohorts(
@@ -230,6 +240,11 @@ function Spec:onHourChanged()
     spec.state = Simulation.advanceHour(state, spec.clockHours, Mod.CONFIG, math.random)
     notifyOwner(self, before, spec.state)
     self:raiseDirtyFlags(spec.dirtyFlag)
+end
+
+function Spec:onHourChanged()
+    local spec = self[SPEC_TABLE_NAME]
+    if self.isServer and spec ~= nil then advanceHour(self, spec) end
 end
 
 -- connection is nil for the host itself. Only members of the owning farm may act.
@@ -263,10 +278,31 @@ end
 function Spec:setAgriSystemsDebugValue(name, groupId, value)
     local spec = self[SPEC_TABLE_NAME]
     if not self.isServer or spec == nil or value == nil then return end
+    if name == "advanceHours" then
+        for _ = 1, value do advanceHour(self, spec) end
+        return
+    end
     local before = spec.state
-    spec.state = Mod.DebugValues.set(before, name, groupId, value, spec.clockHours)
+    spec.state = Mod.DebugValues.set(before, name, groupId, value, spec.clockHours, Mod.CONFIG)
     notifyOwner(self, before, spec.state)
     self:raiseDirtyFlags(spec.dirtyFlag)
+end
+
+local function saveGroup(xmlFile, groupKey, id, record)
+    local disease, quarantine = record.disease, record.quarantine
+    xmlFile:setValue(groupKey .. "#id", id)
+    xmlFile:setValue(groupKey .. "#status", disease.status)
+    if disease.diseaseId ~= nil then xmlFile:setValue(groupKey .. "#diseaseId", disease.diseaseId) end
+    xmlFile:setValue(groupKey .. "#elapsedHours", disease.elapsedHours)
+    xmlFile:setValue(groupKey .. "#exposureLoad", disease.exposureLoad)
+    xmlFile:setValue(groupKey .. "#severity", disease.severity)
+    if quarantine ~= nil then
+        xmlFile:setValue(groupKey .. "#quarantineActive", quarantine.active)
+        xmlFile:setValue(groupKey .. "#quarantineStart", quarantine.startedAtHours)
+        xmlFile:setValue(groupKey .. "#quarantineDuration", quarantine.durationHours)
+        xmlFile:setValue(groupKey .. "#hygieneCompliant", quarantine.hygieneCompliant)
+        xmlFile:setValue(groupKey .. "#releaseRequested", quarantine.releaseRequested)
+    end
 end
 
 function Spec:saveToXMLFile(xmlFile, key, usedModNames)
@@ -274,22 +310,16 @@ function Spec:saveToXMLFile(xmlFile, key, usedModNames)
     if not self.isServer or spec == nil then return end
     xmlFile:setValue(key .. "#schemaVersion", 1)
     xmlFile:setValue(key .. "#clockHours", spec.clockHours)
-    for index, id in ipairs(Simulation.getGroupIds(spec.state)) do
-        local groupKey = string.format("%s.group(%d)", key, index - 1)
-        local disease, quarantine = spec.state.groups[id].disease, spec.state.groups[id].quarantine
-        xmlFile:setValue(groupKey .. "#id", id)
-        xmlFile:setValue(groupKey .. "#status", disease.status)
-        if disease.diseaseId ~= nil then xmlFile:setValue(groupKey .. "#diseaseId", disease.diseaseId) end
-        xmlFile:setValue(groupKey .. "#elapsedHours", disease.elapsedHours)
-        xmlFile:setValue(groupKey .. "#exposureLoad", disease.exposureLoad)
-        xmlFile:setValue(groupKey .. "#severity", disease.severity)
-        if quarantine ~= nil then
-            xmlFile:setValue(groupKey .. "#quarantineActive", quarantine.active)
-            xmlFile:setValue(groupKey .. "#quarantineStart", quarantine.startedAtHours)
-            xmlFile:setValue(groupKey .. "#quarantineDuration", quarantine.durationHours)
-            xmlFile:setValue(groupKey .. "#hygieneCompliant", quarantine.hygieneCompliant)
-            xmlFile:setValue(groupKey .. "#releaseRequested", quarantine.releaseRequested)
-        end
+    local numGroups = 0
+    local function getNextKey()
+        numGroups = numGroups + 1
+        return string.format("%s.group(%d)", key, numGroups - 1)
+    end
+    for id, record in pairs(spec.state.groups) do saveGroup(xmlFile, getNextKey(), id, record) end
+    for id, away in pairs(spec.state.away) do
+        local groupKey = getNextKey()
+        saveGroup(xmlFile, groupKey, id, away.record)
+        xmlFile:setValue(groupKey .. "#awayHours", away.hours)
     end
     local index = 0
     for id, surface in pairs(spec.state.hygiene.surfaces) do

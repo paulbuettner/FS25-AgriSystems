@@ -27,7 +27,7 @@ Config.DEFAULTS = {
     },
     engineering = {
         conditionLossPerHectare = 0.02,
-        wearPerHour = 0.75,
+        wearPerHour = 3,
         blockagePerHour = 20,
         damagePerHour = 0.1, -- native damage share per hour with fully blocked nozzles
         minimumCoverage = 0.5

@@ -2,6 +2,19 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
+## [Spray & Hygiene 1.5.0.0, Farm Biosecurity 1.4.0.0] - 2026-12-28
+Not tested in the game yet.
+### Added
+- Spray: cleaning buttons explain why a step cannot start. A running step blocks turning on, folding and helpers.
+- Spray debug: residue of another product, native damage. Farm debug: fast-forward by 1 or 24 hours, no disease.
+- Farm: heavy dirt can start a digestive disease; info box row for the lost output.
+### Changed
+- Spray: condition drops four times faster, percentages without decimals.
+- Farm: immunity lasts 360 instead of 720 hours. Cleaning needs at least 1 % dirt or germs.
+### Fixed
+- Spray: nozzle failures and flushing with Precision Farming; blockage only for herbicide and liquid fertilizer and only with wear enabled; keys react only for the displayed sprayer; joining clients get the host settings at once; no extra damage where the game disables wear; state survives a vehicle reset.
+- Farm: ridden horses came back as new animals; high severity dropped by itself; patches stuck out of slopes and were missing far from the barn center; the own dirt of barn parts was overwritten.
+
 ## [Spray & Hygiene 1.4.1.0, Farm Biosecurity 1.3.1.0] - 2026-12-28
 Not tested in the game yet.
 ### Added

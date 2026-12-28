@@ -194,6 +194,14 @@ function Cleaning.getForeignResidue(state, productClass)
     return total
 end
 
+function Cleaning.removeForeignResidue(state, productClass)
+    local result = Cleaning.validateState(state)
+    for _, compartment in ipairs(COMPARTMENTS) do
+        result.residues[compartment] = {[productClass] = result.residues[compartment][productClass]}
+    end
+    return result
+end
+
 function Cleaning.cleanCompartment(state, compartment, effectiveness)
     local result = Cleaning.validateState(state)
     local residues = result.residues[compartment]

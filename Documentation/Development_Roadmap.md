@@ -4,6 +4,12 @@
 
 Both mods have a complete game loop in source: Spray & Hygiene builds up wear, residues and blockage while spraying and offers cleaning and repair; Farm Biosecurity simulates barn hygiene, disease and quarantine per husbandry and offers actions in its own menu page. Models and engine-facing code are covered by local tests against stubs. Confirmed in-game results are listed in `Testing/Runtime_Validation_Checklist.md`. No public release is available.
 
+## Requested by the user, not started
+- [ ] Dirt patches: the transparent area still shines in low sun, so the square edges are visible.
+- [ ] Single animals get dirty and sick first, infect others and can finally die.
+- [ ] Clean animals by hand: brush and high-pressure washer. Clean barns by real work instead of only a menu button.
+- [ ] Undecided: failed nozzles leave really untreated strips. This would change the rule to never touch native spraying.
+
 ## Phase 1 — Research and specifications
 - [x] Project structure, conventions and technical specifications.
 - [x] Public GDN/API research and local FS25 source audit.

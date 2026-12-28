@@ -58,7 +58,7 @@ function Disease.advance(state,elapsed,immunityHours)
  local p=Disease.getProfile(r.diseaseId)
  if r.status=="incubating" and r.elapsedHours>=p.incubationHours then r.status="infectious"; r.elapsedHours=r.elapsedHours-p.incubationHours end
  if r.status=="infectious" and r.elapsedHours>=p.infectiousHours then r.status="recovering"; r.elapsedHours=r.elapsedHours-p.infectiousHours end
- if r.status=="infectious" then r.severity=math.min(p.severity,r.severity+hours/p.infectiousHours*p.severity) end
+ if r.status=="infectious" then r.severity=math.max(r.severity,math.min(p.severity,r.severity+hours/p.infectiousHours*p.severity)) end
  if r.status=="recovering" then
   r.severity=math.max(0,r.severity-hours/p.recoveryHours*p.severity)
   if r.elapsedHours>=p.recoveryHours then r.status="recovered"; r.elapsedHours=0; r.severity=0; r.exposureLoad=0 end
@@ -77,6 +77,13 @@ end
 -- Symptoms are visible; an incubating cohort is not recognizable yet.
 function Disease.isSick(state)
  return state.status=="infectious" or state.status=="recovering"
+end
+
+-- Length of the current phase, nil for a healthy cohort.
+function Disease.getPhaseHours(state,immunityHours)
+ if state.status=="recovered" then return immunityHours end
+ local keys={incubating="incubationHours",infectious="infectiousHours",recovering="recoveryHours"}
+ return Disease.getProfile(state.diseaseId)[keys[state.status]]
 end
 
 function Disease.getProfileIds() return {"respiratory","digestive","generic"} end

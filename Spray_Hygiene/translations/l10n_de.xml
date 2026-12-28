@@ -12,7 +12,7 @@
         <text name="ags_menu_residues" text="Rückstände"/>
         <text name="ags_menu_select_sprayer" text="Kein AgriSystems-fähiges Spritzgerät ausgewählt."/>
         <text name="ags_menu_status_live_wear" text="Verschleiß und Rückstände entstehen beim Spritzen. Reparatur in der Werkstatt, Reinigung über die Tasten unten."/>
-        <text name="ags_menu_status_foreign_residue" text="Reste eines anderen Mittels im Gerät. Vor dem Wechsel reinigen."/>
+        <text name="ags_menu_status_foreign_residue" text="Reste eines anderen Mittels im Gerät. Vor dem Spritzen reinigen."/>
         <text name="ags_settings_title" text="Mod-Einstellungen (nur Host)"/>
         <text name="ags_setting_mod_enabled" text="AgriSystems aktiv"/><text name="ags_setting_wear_enabled" text="Verschleiß"/>
         <text name="ags_setting_calibration_enabled" text="Kalibrierungsabnahme"/><text name="ags_setting_wear_rate" text="Verschleißrate"/>
@@ -31,6 +31,8 @@
         <text name="ags_clean_turn_off" text="Schalte zuerst die Spritze aus"/>
         <text name="ags_clean_running" text="Die Reinigung läuft bereits"/>
         <text name="ags_clean_not_needed" text="Die Spritze ist sauber genug"/>
+        <text name="ags_clean_disabled" text="Der Mod ist in den Einstellungen ausgeschaltet"/>
+        <text name="ags_clean_wait" text="Warte, bis die Reinigung fertig ist"/>
         <text name="ags_clean_no_money" text="Zu wenig Geld für die Reinigung"/>
         <text name="ags_hud_condition" text="Zustand"/>
         <text name="ags_hud_blockage" text="Verstopfung"/>
@@ -42,6 +44,8 @@
         <text name="ags_hud_wind" text="Starker Wind: %d km/h"/>
         <text name="input_AGS_CLEAN_SPRAYER" text="Spritze reinigen"/>
         <text name="input_AGS_TOGGLE_HUD" text="Spritzenanzeige ein/aus"/>
+        <text name="ags_debug_foreign" text="Rest eines anderen Mittels"/>
+        <text name="ags_debug_damage" text="Schaden (Werkstatt)"/>
         <text name="ags_debug_value" text="Debug: Wert"/>
         <text name="ags_debug_level" text="Debug: Einstellen auf"/>
     </texts>

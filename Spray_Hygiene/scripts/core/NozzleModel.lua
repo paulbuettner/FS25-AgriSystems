@@ -27,6 +27,14 @@ function Nozzle.isSpraying(index, count, blockage, timeMs)
     return (timeMs + index * 373) % SPUTTER_PERIOD_MS < SPUTTER_PERIOD_MS * onShare
 end
 
+-- Whether at least one nozzle of this boom sputters or has failed.
+function Nozzle.hasSymptoms(count, blockage)
+    for index = 1, count do
+        if Nozzle.getFailurePoint(index) - (blockage or 0) < SPUTTER_RANGE then return true end
+    end
+    return false
+end
+
 -- Share of failed nozzles (0..1) for the display.
 function Nozzle.getFailedShare(count, blockage)
     if count <= 1 then return 0 end

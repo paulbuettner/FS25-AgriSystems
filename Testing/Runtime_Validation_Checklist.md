@@ -29,6 +29,14 @@ New in Spray 1.4.0.0 / Farm 1.3.0.0, all untested:
 - The log lines `visible dirt on <animal>: true/false` and `parts can get dirty` tell which models support dirt.
 - Outbreak: message, less milk, treatment button and its price.
 
+Seen by the user on 2026-12-28 (version not stated): dirt patches appear under a cow on the pasture. Known fault, not fixed yet: in low sun the whole square of a patch shines, so its edges are visible.
+
+New in Spray 1.5.0.0 / Farm 1.4.0.0, all untested:
+- Click a cleaning button while the sprayer is on, without money and during a cleaning step: a message names the reason.
+- During a cleaning step try to turn on, fold and hire a helper: all are refused, the first two with a message.
+- With Precision Farming: nozzles fail and flushing is visible.
+- Fast-forward the barn with the debug option; ride a horse and bring it back: no new quarantine.
+
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.

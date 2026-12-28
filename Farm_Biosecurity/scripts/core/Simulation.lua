@@ -1,5 +1,6 @@
 -- Hourly barn simulation. Pure functions over one husbandry state:
---   {groups = {[cohortId] = {disease, quarantine, numAnimals}}, hygiene = {surfaces}}
+--   {groups = {[cohortId] = {disease, quarantine, numAnimals}}, hygiene = {surfaces},
+--    away = {[cohortId] = {record = <group>, hours}}} (away exists on the server only)
 -- Every function returns a new state and leaves its input untouched.
 AgriSystemsFarmBiosecurity = AgriSystemsFarmBiosecurity or {}
 AgriSystemsFarmBiosecurity.Simulation = {}
@@ -10,6 +11,8 @@ local Quarantine = AgriSystemsFarmBiosecurity.Quarantine
 local Hygiene = AgriSystemsFarmBiosecurity.Hygiene
 local SURFACE = "barn"
 local MAX_GROUPS = 64
+local MAX_AWAY_HOURS = 24
+local MIN_LOAD = 0.01 -- below this the menu shows 0 or 1 %, so nobody should pay for it
 -- Contaminated surfaces are modeled as the faecal-oral route.
 local SURFACE_DISEASE = "digestive"
 
@@ -22,7 +25,17 @@ local function toCount(value)
 end
 
 function Simulation.createState()
-    return {groups = {}, hygiene = Hygiene.createState()}
+    return {groups = {}, away = {}, hygiene = Hygiene.createState()}
+end
+
+local function validateRecord(id, record)
+    local disease = type(record) == "table" and Disease.validateGroupState(record.disease) or nil
+    if disease == nil or disease.groupId ~= id then return nil end
+    return {
+        disease = disease,
+        quarantine = Quarantine.validateState(record.quarantine),
+        numAnimals = toCount(record.numAnimals)
+    }
 end
 
 function Simulation.validateState(candidate)
@@ -31,14 +44,16 @@ function Simulation.validateState(candidate)
     result.hygiene = Hygiene.validateState(candidate.hygiene)
     local count = 0
     for id, record in pairs(type(candidate.groups) == "table" and candidate.groups or {}) do
-        local disease = type(record) == "table" and Disease.validateGroupState(record.disease) or nil
-        if disease ~= nil and disease.groupId == id and count < MAX_GROUPS then
-            result.groups[id] = {
-                disease = disease,
-                quarantine = Quarantine.validateState(record.quarantine),
-                numAnimals = toCount(record.numAnimals)
-            }
+        local valid = validateRecord(id, record)
+        if valid ~= nil and count < MAX_GROUPS then
+            result.groups[id] = valid
             count = count + 1
+        end
+    end
+    for id, entry in pairs(type(candidate.away) == "table" and candidate.away or {}) do
+        local valid = type(entry) == "table" and validateRecord(id, entry.record) or nil
+        if valid ~= nil and toCount(entry.hours) < MAX_AWAY_HOURS then
+            result.away[id] = {record = valid, hours = toCount(entry.hours)}
         end
     end
     return result
@@ -73,8 +88,12 @@ function Simulation.addCohorts(state, counts, now, config, random, adopt)
     end
     table.sort(newIds)
     for _, id in ipairs(newIds) do
-        local disease = Disease.createGroupState(id)
-        if disease ~= nil and #Simulation.getGroupIds(result) < MAX_GROUPS then
+        local disease, away = Disease.createGroupState(id), result.away[id]
+        if away ~= nil then
+            result.groups[id], result.away[id] = away.record, nil
+            result.groups[id].numAnimals = toCount(counts[id])
+            changed = true
+        elseif disease ~= nil and #Simulation.getGroupIds(result) < MAX_GROUPS then
             local quarantine = nil
             if not adopt then
                 quarantine = Quarantine.createState(id, now, config.quarantine.durationHours)
@@ -90,13 +109,18 @@ function Simulation.addCohorts(state, counts, now, config, random, adopt)
     return result, changed
 end
 
--- Cohorts without animals are gone; the same subtype counts as new when it returns.
+-- Cohorts without animals leave the barn. Ridden horses come back soon, so their record waits
+-- for a day; after that the same subtype counts as new.
 function Simulation.removeEmptyCohorts(state, counts)
-    local result = Simulation.validateState(state)
-    for id in pairs(result.groups) do
-        if toCount(counts[id]) == 0 then result.groups[id] = nil end
+    local result, changed = Simulation.validateState(state), false
+    for _, id in ipairs(Simulation.getGroupIds(result)) do
+        if toCount(counts[id]) == 0 then
+            result.away[id] = {record = result.groups[id], hours = 0}
+            result.groups[id] = nil
+            changed = true
+        end
     end
-    return result
+    return result, changed
 end
 
 local function advanceSurface(result, now, config)
@@ -118,6 +142,7 @@ local function advanceSurface(result, now, config)
                 * Disease.getProfile(record.disease.diseaseId).infectiousness
         end
     end
+    if contamination < MIN_LOAD / 2 then contamination = 0 end
     result.hygiene = Hygiene.setLoad(result.hygiene, SURFACE, dirt, contamination)
 end
 
@@ -141,10 +166,16 @@ local function exposeCohort(id, record, sources, surface, config, random)
         )
         if infected then return Disease.applyExposure(record.disease, SURFACE_DISEASE, risk) end
     end
+    if surface.dirt > 0 then
+        local risk, infected = Disease.evaluateExposure(
+            1, surface.dirt * surface.dirt, 1, 1, 1, config.disease.dirtInfectionRate, random()
+        )
+        if infected then return Disease.applyExposure(record.disease, SURFACE_DISEASE, risk) end
+    end
     return record.disease
 end
 
--- Infection only starts from an infectious cohort or a contaminated barn.
+-- Infection starts from an infectious cohort, a contaminated barn or a neglected dirty one.
 function Simulation.advanceHour(state, now, config, random)
     local result = Simulation.validateState(state)
     advanceSurface(result, now, config)
@@ -176,6 +207,11 @@ function Simulation.advanceHour(state, now, config, random)
             if not record.quarantine.active then record.quarantine = nil end
         end
     end
+    for id, away in pairs(result.away) do
+        away.hours = away.hours + 1
+        away.record.disease = Disease.advance(away.record.disease, 1, config.disease.immunityHours)
+        if away.hours >= MAX_AWAY_HOURS then result.away[id] = nil end
+    end
     return result
 end
 
@@ -190,9 +226,9 @@ end
 function Simulation.canRunAction(state, actionName, groupId, config)
     local surface = Hygiene.getSurface(state.hygiene, SURFACE)
     if actionName == "cleanBarn" then
-        return surface.dirt > 0
+        return surface.dirt >= MIN_LOAD
     elseif actionName == "disinfectBarn" then
-        return surface.contamination > 0 and surface.pendingDisinfectantEffectiveness == 0
+        return surface.contamination >= MIN_LOAD and surface.pendingDisinfectantEffectiveness == 0
             and surface.dirt <= config.hygiene.requiredDirtThreshold
     end
     local record = groupId ~= nil and state.groups[groupId] or nil

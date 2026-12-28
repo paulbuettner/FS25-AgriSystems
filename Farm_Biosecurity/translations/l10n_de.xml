@@ -40,6 +40,9 @@
         <text name="agsBio_sign_dirty" text="Schmutzig"/>
         <text name="agsBio_status_incubating" text="Angesteckt, unsichtbar"/>
         <text name="agsBio_debug_none" text="Keine"/>
+        <text name="agsBio_disease_none" text="Keine"/>
+        <text name="agsBio_outputLoss" text="Ertragsausfall durch Krankheit"/>
+        <text name="agsBio_debug_advanceHours" text="Debug: Zeit im Stall vorspulen"/>
         <text name="agsBio_debug_dirt" text="Debug: Verschmutzung"/>
         <text name="agsBio_debug_contamination" text="Debug: Keimbelastung"/>
         <text name="agsBio_debug_status" text="Debug: Gesundheit"/>

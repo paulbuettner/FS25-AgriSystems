@@ -169,6 +169,7 @@ local function newSprayer(isServer, savegame)
     function v:getOwnerFarmId() return 1 end
     function v:getNextDirtyFlag() return 1 end
     function v:raiseDirtyFlags() end
+    v.getAgriSystemsCleaningObstacle = Spec.getAgriSystemsCleaningObstacle
     function v:raiseActive() self.active = self.active + 1 end
     Spec.onLoad(v, savegame)
     return v, v[specKey]
@@ -241,20 +242,50 @@ assert(sprayPage.txtCondition.text == "-" and not sprayPage.boxCleaning.visible)
 vehicle.getAgriSystemsProductClass = function() return "HERBICIDE" end
 g_currentMission.controlledVehicle = vehicle
 sprayPage:refresh()
-assert(sprayPage.txtCondition.text == "100,0 %" and sprayPage.barCondition.size[1] == 1)
-assert(sprayPage.boxCleaning.visible and sprayPage.txtLines.text == "100,0 %")
+assert(sprayPage.txtCondition.text == "100 %" and sprayPage.barCondition.size[1] == 1)
+assert(sprayPage.boxCleaning.visible and sprayPage.txtLines.text == "100 %")
 -- Debug options set the chosen value and show the current one.
 vehicle.setAgriSystemsDebugValue = Spec.setAgriSystemsDebugValue
 for state, key in ipairs({"Condition", "Calibration", "Blockage", "Tank", "Lines", "Filters"}) do
     sprayPage.optDebugValue.state, sprayPage.optDebugLevel.state = state, 7
     sprayPage:onClickDebugLevel()
-    assert(sprayPage["txt" .. key].text == "60,0 %" and sprayPage.optDebugLevel.state == 7, "debug option ignored: " .. key)
+    assert(sprayPage["txt" .. key].text == "60 %" and sprayPage.optDebugLevel.state == 7, "debug option ignored: " .. key)
 end
 assert(spec.condition.wear == 40 and not sprayPage.optDebugLevel.disabled)
 sprayPage.optDebugValue.state = 1
 sprayPage.optDebugLevel.state = 11
 sprayPage:onClickDebugLevel()
-assert(sprayPage.txtCondition.text == "100,0 %")
+assert(sprayPage.txtCondition.text == "100 %")
+Spec.setAgriSystemsDebugValue(vehicle, "foreign", 50)
+assert(mod.SprayerCleaning.getForeignResidue(spec.cleaning, "HERBICIDE") == 0.5, "foreign residue not set")
+dofile("Spray_Hygiene/scripts/events/AgriSystemsCleaningActionEvent.lua")
+-- A click that cannot start a step says why and starts nothing.
+local dialog
+InfoDialog = {show = function(text) dialog = text end}
+local function clickCleaning()
+    dialog = nil
+    sprayPage:refresh()
+    assert(not sprayPage.buttons[2].disabled)
+    sprayPage.buttons[2].callback()
+    return dialog
+end
+assert(clickCleaning() == "ags_clean_running")
+local runningAction = spec.cleaning.activeAction
+spec.cleaning.activeAction = nil
+vehicle.getIsTurnedOn = function() return true end
+assert(clickCleaning() == "ags_clean_turn_off")
+assert(not Spec.requestAgriSystemsCleaningAction(vehicle, "rinseTank", nil), "cleaning starts while the sprayer is on")
+vehicle.getIsTurnedOn = nil
+g_currentMission.money = 0
+assert(clickCleaning() == "ags_clean_no_money" and spec.cleaning.activeAction == nil)
+g_currentMission.money = 998
+-- A running step blocks switching on, folding and helpers.
+local function yes() return true end
+assert(Spec.getCanBeTurnedOn(vehicle, yes) and Spec.getIsFoldAllowed(vehicle, yes) and Spec.getCanImplementBeUsedForAI(vehicle, yes))
+spec.cleaning.activeAction = runningAction
+local foldAllowed, foldWarning = Spec.getIsFoldAllowed(vehicle, yes)
+assert(not foldAllowed and foldWarning == "ags_clean_wait" and Spec.getTurnedOnNotAllowedWarning(vehicle, noop) == "ags_clean_wait")
+assert(not Spec.getCanBeTurnedOn(vehicle, yes) and not Spec.getCanImplementBeUsedForAI(vehicle, yes))
 Spec.setAgriSystemsDebugValue(client, "condition", 0)
 assert(clientSpec.condition.condition == 100, "client changes a value")
 local host = g_server
@@ -266,11 +297,13 @@ g_server, g_client = host, nil
 -- Failed nozzles: only the visible effects change, and a native restart is corrected again.
 local function newEffects(count)
     local effects = {}
-    for i = 1, count do effects[i] = {on = false} end
+    for i = 1, count do effects[i] = {on = false, isRunning = function(self) return self.on end} end
     return effects
 end
 g_effectManager = {
-    startEffect = function(_, e) e.on = true end, stopEffect = function(_, e) e.on = false end
+    startEffect = function(_, e) e.on = true end, stopEffect = function(_, e) e.on = false end, setEffectTypeInfo = noop,
+    startEffects = function(_, list) for _, e in ipairs(list) do e.on = true end end,
+    stopEffects = function(_, list) for _, e in ipairs(list) do e.on = false end end
 }
 local function nativeUpdateEffects(self)
     local state = Spec.getAreEffectsVisible(self, function() return self.nativeSpraying end)
@@ -296,7 +329,7 @@ function boom:getActiveSprayType() return nil end
 function boom:getSprayerFillUnitIndex() return 1 end
 function boom:getFillUnitLastValidFillType() return self.fillType end
 function boom:getAgriSystemsProductClass() return "HERBICIDE" end
-function boom:updateSprayerEffects(force) Spec.updateSprayerEffects(self, nativeUpdateEffects, force) end
+function boom:updateSprayerEffects() nativeUpdateEffects(self) end
 function boom:getIsTurnedOn() return self.nativeSpraying end
 boom:updateSprayerEffects()
 Spec.onUpdate(boom, 200)
@@ -322,6 +355,33 @@ boom.spec_variableWorkWidth = nil
 Spec.onUpdate(boom, 200)
 assert(countOn(boom.spec_sprayer.effects) == failing or countOn(boom.spec_sprayer.effects) > 0)
 
+-- Precision Farming: updateSprayerEffects is empty and its own flag tells whether it sprays.
+local nativeUpdate = boom.updateSprayerEffects
+local precisionKey = "spec_FS25_precisionFarming.extendedSprayer"
+boom.updateSprayerEffects, boom.spec_sprayer.lastEffectsState = noop, false
+boom[precisionKey] = {lastSprayerEffectState = true}
+for _, e in ipairs(boom.spec_sprayer.effects) do e.on = true end
+boomSpec.condition.nozzleBlockage["1"] = 60
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == failing, "nozzles do not fail with Precision Farming")
+boom[precisionKey].lastSprayerEffectState = false
+g_effectManager:stopEffects(boom.spec_sprayer.effects)
+boomSpec.condition.nozzleBlockage["1"] = 0
+boomSpec.cleaning.activeAction = {name = "flushLines", remainingMs = 1000, durationMs = 1000, farmId = 1}
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 12, "flushing is invisible with Precision Farming")
+boomSpec.cleaning.activeAction = nil
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 0)
+boom[precisionKey], boom.updateSprayerEffects = nil, nativeUpdate
+boom:updateSprayerEffects()
+
+-- Keys of a sprayer that is not on the display do nothing.
+local numNotes = #notes
+Spec.actionEventClean(boom)
+assert(#notes == numNotes)
+g_currentMission.controlledVehicle = boom
+
 -- Flushing shows the spray, its end is reported. The key refuses while the sprayer works.
 Spec.actionEventClean(boom)
 assert(notes[#notes][2] == "ags_clean_turn_off")
@@ -330,7 +390,6 @@ boom:updateSprayerEffects()
 boomSpec.cleaning = mod.SprayerCleaning.addResidue(mod.SprayerCleaning.createState(), "lines", "HERBICIDE", 0.9)
 boom.requestAgriSystemsCleaningAction = Spec.requestAgriSystemsCleaningAction
 function boom:getIsSynchronized() return true end
-dofile("Spray_Hygiene/scripts/events/AgriSystemsCleaningActionEvent.lua")
 Spec.actionEventClean(boom)
 assert(boomSpec.cleaning.activeAction.name == "flushLines", "key does not start the cleaning")
 Spec.onUpdate(boom, 200)
@@ -429,6 +488,7 @@ H.onHourChanged(barn, 1)
 assert(barnSpec.clockHours == 1 and barn.dirty == 2)
 
 -- Farm check, funds and costs are decided on the server.
+barnSpec.state.hygiene = bio.Hygiene.setLoad(barnSpec.state.hygiene, "barn", 0.3, 0)
 g_currentMission.money = 100
 assert(not H.requestAgriSystemsBiosecurityAction(barn, "cleanBarn", nil, nil), "cleaning without funds")
 assert(bio.Simulation.getBarn(barnSpec.state).dirt > 0)
@@ -447,6 +507,14 @@ assert(loadedSpec.state.groups.COW_HOLSTEIN.numAnimals == 5)
 loaded.clusters = {}
 H.onHourChanged(loaded, 2)
 assert(loadedSpec.state.groups.COW_HOLSTEIN == nil, "sold cohort stays")
+-- Ridden horses return with their old record, also after a reload.
+saved = {}
+H.saveToXMLFile(loaded, newXml(saved, true), saveKey .. "." .. bioName)
+local ridden, riddenSpec = newBarn(true, {xmlFile = newXml(saved, true), key = saveKey})
+assert(riddenSpec.state.groups.COW_HOLSTEIN == nil and riddenSpec.state.away.COW_HOLSTEIN.hours == 1)
+riddenSpec.state.away.COW_HOLSTEIN.record.quarantine = nil
+H.onHusbandryAnimalsUpdate(ridden, ridden.clusters)
+assert(riddenSpec.state.groups.COW_HOLSTEIN.quarantine == nil, "returning animals count as new")
 
 -- Mod added to a running game: existing animals are no arrivals.
 local old, oldSpec = newBarn(true, {xmlFile = newXml({}, true), key = saveKey})
@@ -496,11 +564,21 @@ for index, target in ipairs(bio.DebugValues.TARGETS) do
         page:onClickDebugValue()
         page.optDebugLevel.state = level
         page:onClickDebugLevel()
-        assert(page.optDebugLevel.state == level, "debug option ignored: " .. target.name .. " " .. level)
+        local expected = level
+        if target.name == "advanceHours" then expected = 1 end
+        if target.name == "phaseHours" then
+            expected = math.min(level, bio.DebugValues.getIndex(barnSpec.state, target, "COW_HOLSTEIN", 0))
+        end
+        assert(page.optDebugLevel.state == expected, "debug option ignored: " .. target.name .. " " .. level)
         assert(#page.optDebugLevel.texts == #target.values)
     end
 end
 H.setAgriSystemsDebugValue(barn, "status", "COW_HOLSTEIN", "susceptible")
+H.setAgriSystemsDebugValue(barn, "phaseHours", "COW_HOLSTEIN", 48)
+assert(barnSpec.state.groups.COW_HOLSTEIN.disease.elapsedHours == 0, "phase of a healthy group")
+local clock = barnSpec.clockHours
+H.setAgriSystemsDebugValue(barn, "advanceHours", nil, 24)
+assert(barnSpec.clockHours == clock + 24, "fast-forward ignored")
 H.setAgriSystemsDebugValue(barn, "severity", "COW_HOLSTEIN", 0.3)
 assert(barnSpec.state.groups.COW_HOLSTEIN.disease.status == "infectious", "severity lost on a healthy group")
 local clientState = clientBarnSpec.state
@@ -572,7 +650,7 @@ barnSpec.state.groups.COW_HOLSTEIN.disease.severity = 0.5
 assert(H.updateProduction(barn, function(_, food) return food end, 0.8) < 0.8, "sick animals produce normally")
 local info = {}
 H.updateInfo(barn, noop, info)
-assert(#info == 3 and info[3].accentuate)
+assert(#info == 4 and info[3].title == "agsBio_outputLoss" and info[4].accentuate)
 g_currentMission.money = 1000
 assert(H.requestAgriSystemsBiosecurityAction(barn, "treatGroup", "COW_HOLSTEIN", connection(7)))
 assert(g_currentMission.money == 900, "treatment is not paid per animal")
@@ -593,11 +671,12 @@ getNumOfChildren = function(n) return #nodes[n].children end
 getChildAt = function(n, i) return nodes[n].children[i + 1] end
 getHasClassId = function(n) return nodes[n].shader ~= nil end
 getHasShaderParameter = function(n, name) return nodes[n].shader == name end
+getShaderParameter = function(n) return 0, nodes[n].dirt or 0, 0, 0 end
 setShaderParameter = function(n, _, x, y) nodes[n].dirt = x or y end
 entityExists = function(n) return nodes[n] ~= nil and not nodes[n].deleted end
 delete = function(n) nodes[n].deleted = true end
 clone = function(n) assert(nodes[n]) return newNode(nil, {isPatch = true}) end
-link, setRotation, setScale, setWorldTranslation = noop, noop, noop, noop
+link, setDirection, setScale, setWorldTranslation = noop, noop, noop, noop
 setVisibility = function(n, visible) nodes[n].visible = visible end
 getWorldTranslation = function(n) return nodes[n].x or 0, 0, 0 end
 raycastClosest = function(x, y, z, _, _, _, _, callback, target) target[callback](target, 5, x, 0, z, 1, 0, 1, 0) end

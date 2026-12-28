@@ -90,6 +90,7 @@ assert(countSpraying(24,90)<working)
 near(Nozzle.getFailedShare(24,0),0)
 near(Nozzle.getFailedShare(24,100),1)
 near(Nozzle.getFailedShare(1,100),0)
+assert(not Nozzle.hasSymptoms(24,0) and Nozzle.hasSymptoms(24,30))
 working,sputtering=countSpraying(1,100)
 assert(working==0 and sputtering==1)
 

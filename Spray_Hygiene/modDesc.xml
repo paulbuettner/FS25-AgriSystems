@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>1.4.1.0</version>
+    <version>1.5.0.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -25,6 +25,13 @@ Get into the vehicle, open the in-game menu and select the AgriSystems page. Sta
 
 Good to know:
 Application rate, consumption and yield stay as in the base game. You can see blocked nozzles in the spray, and they add damage to the machine.
+
+Changelog 1.5.0.0:
+- A click on a cleaning button that cannot start now tells you why.
+- While a cleaning step runs, the sprayer cannot be turned on or folded, and no helper can use it.
+- Condition drops faster. Only liquid sprayers block, spreaders and slurry tools do not.
+- Nozzle failures and flushing also work with Precision Farming.
+- Percentages without decimals, more debug options.
 
 Changelog 1.4.1.0:
 - Debug options in the menu: the host can set condition, calibration, blockage and residues directly.
@@ -70,6 +77,13 @@ Steig in das Fahrzeug, öffne das Spielmenü und wähle die AgriSystems-Seite. D
 
 Gut zu wissen:
 Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Verstopfte Düsen siehst du am Spritzbild, und sie erhöhen den Schaden am Gerät.
+
+Changelog 1.5.0.0:
+- Ein Klick auf eine Reinigung, die gerade nicht möglich ist, nennt jetzt den Grund.
+- Während einer Reinigung lässt sich die Spritze nicht einschalten oder klappen und kein Helfer kann sie nutzen.
+- Der Zustand sinkt schneller. Nur Spritzen für flüssige Mittel verstopfen, Streuer und Gülletechnik nicht.
+- Düsenausfälle und Spülen funktionieren auch mit Precision Farming.
+- Prozentwerte ohne Nachkommastellen, weitere Debug-Optionen.
 
 Changelog 1.4.1.0:
 - Debug-Optionen im Menü: Der Host kann Zustand, Kalibrierung, Verstopfung und Rückstände direkt einstellen.

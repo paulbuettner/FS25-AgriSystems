@@ -12,7 +12,7 @@
         <text name="ags_menu_residues" text="Residues"/>
         <text name="ags_menu_select_sprayer" text="No AgriSystems-compatible sprayer selected."/>
         <text name="ags_menu_status_live_wear" text="Wear and residue build up while spraying. Repair in the workshop, clean with the buttons below."/>
-        <text name="ags_menu_status_foreign_residue" text="Residue of another product in the sprayer. Clean it before switching."/>
+        <text name="ags_menu_status_foreign_residue" text="Residue of another product in the sprayer. Clean it before spraying."/>
         <text name="ags_settings_title" text="Mod settings (host only)"/>
         <text name="ags_setting_mod_enabled" text="AgriSystems enabled"/><text name="ags_setting_wear_enabled" text="Wear"/>
         <text name="ags_setting_calibration_enabled" text="Calibration degradation"/><text name="ags_setting_wear_rate" text="Wear rate"/>
@@ -31,6 +31,8 @@
         <text name="ags_clean_turn_off" text="Turn off the sprayer first"/>
         <text name="ags_clean_running" text="Cleaning is already running"/>
         <text name="ags_clean_not_needed" text="The sprayer is clean enough"/>
+        <text name="ags_clean_disabled" text="The mod is switched off in the settings"/>
+        <text name="ags_clean_wait" text="Wait until cleaning is finished"/>
         <text name="ags_clean_no_money" text="Not enough money for cleaning"/>
         <text name="ags_hud_condition" text="Condition"/>
         <text name="ags_hud_blockage" text="Blockage"/>
@@ -42,6 +44,8 @@
         <text name="ags_hud_wind" text="Strong wind: %d km/h"/>
         <text name="input_AGS_CLEAN_SPRAYER" text="Clean sprayer"/>
         <text name="input_AGS_TOGGLE_HUD" text="Toggle sprayer display"/>
+        <text name="ags_debug_foreign" text="Residue of another product"/>
+        <text name="ags_debug_damage" text="Damage (workshop)"/>
         <text name="ags_debug_value" text="Debug: value"/>
         <text name="ags_debug_level" text="Debug: set to"/>
     </texts>
