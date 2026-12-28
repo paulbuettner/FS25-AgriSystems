@@ -1,6 +1,16 @@
 # Runtime Validation — User Test Gate
 
-The repository has source-reviewed engine integration, but it has not been run inside Farming Simulator 25. Do not use a valuable save without a backup.
+Do not use a valuable save without a backup.
+
+## Confirmed by user logs
+2026-12-28, game 1.26.0.0, mapUS, single player, both mods together (Spray 1.2.0.0, Farm 1.1.0.0):
+
+- Both mods load without errors, warnings or Lua call stacks of their own.
+- Sprayer specialization added to 13 vehicle types, husbandry specialization to 14 placeable types.
+- Three sprayers loaded with the specialization; an attached sprayer is found from the tractor.
+- Both menu pages register. Saving twice completed.
+
+Not shown by that log: reload of saved values, cleaning, animals and disease, and the redesigned menu of Spray 1.3.0.0 / Farm 1.2.0.0.
 
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
