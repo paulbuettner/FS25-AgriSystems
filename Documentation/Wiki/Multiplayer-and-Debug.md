@@ -1,0 +1,32 @@
+**English** · [[Deutsch|Mehrspieler-und-Debug]]
+
+# Multiplayer and debug
+
+## Multiplayer
+
+Both mods are built for multiplayer, but this has **not been tested in the game yet**. Reports are very welcome.
+
+- Everyone needs the same version of the mods.
+- The host decides all values. All players should see the same dirty and sick animals, the same dirt patches and the same failed nozzles.
+- Cleaning and treatment are paid by the farm that owns the machine or barn.
+- Only the host can change the settings and debug values. On a dedicated server nobody can change them in the menu yet.
+- Every player can switch the sprayer display on or off.
+
+## Debug options
+
+On both menu pages the host can choose a value and set it directly. This saves hours of waiting when you test.
+
+**Spray & Hygiene:** condition, calibration, nozzle blockage, residues in tank, lines and filters, residue of another product, damage.
+
+**Farm Biosecurity:** dirt and germ load of the barn. For the selected animal group: dirt, share of sick animals, health, disease, severity, hours in the current phase and remaining quarantine. You can also fast-forward the barn and let one animal die.
+
+> [!WARNING]
+> Debug values change your real savegame. "Let one animal die" removes an animal for good.
+
+## Quick tests
+
+| To see | Set |
+|---|---|
+| Sputtering and failed nozzles | Nozzle blockage to 50 %, then spray |
+| Dirt patches in the barn | Dirt to 100 % |
+| A single outbreak | Share of sick animals to 20 %, then fast-forward |

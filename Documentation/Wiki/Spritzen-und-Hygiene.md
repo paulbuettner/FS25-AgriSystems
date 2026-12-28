@@ -1,0 +1,48 @@
+[[English|Spray-and-Hygiene]] · **Deutsch**
+
+# Spritzen & Hygiene
+
+<img src="https://raw.githubusercontent.com/paulbuettner/FS25-AgriSystems/main/Documentation/images/logo_spray.png" width="128" alt="Spritzen & Hygiene">
+
+Funktioniert mit Fahrzeugen, die die Spritzfunktion des Grundspiels nutzen. Die Werte ändern sich nur, während das Gerät wirklich spritzt.
+
+## Was verschleißt und sich ansammelt
+
+| Wert | Was passiert | Was hilft |
+|---|---|---|
+| Gerätezustand | Sinkt um etwa 3 Punkte je Stunde Spritzen | Reparatur in der Werkstatt |
+| Kalibrierung | Sinkt halb so schnell wie der Zustand | Reparatur in der Werkstatt |
+| Rückstände | Sammeln sich in Tank, Leitungen und Filtern, für jedes Mittel getrennt | Drei Reinigungsschritte |
+| Düsenverstopfung | Etwa 20 Punkte je Stunde Spritzen, mit schmutzigen Filtern bis doppelt so schnell | Filter/Düsen reinigen |
+
+Die Zahlen gelten bei Verschleißrate 1. Eine Stunde meint echte Spritzzeit, nicht Spielzeit. Düsen verstopfen nur bei Herbizid und Flüssigdünger.
+
+Zustand und Kalibrierung werden angezeigt, verändern das Spritzen aber noch nicht.
+
+## Verstopfte Düsen
+
+- Eine Düse sprüht erst ungleichmäßig und fällt dann aus.
+- Sie fallen nacheinander aus: die erste frühestens bei 12 % Verstopfung, die letzte spätestens bei 95 %.
+- Wie fein man das sieht, hängt vom Fahrzeugmodell ab. Manche Modelle können nur ganze Abschnitte abschalten. Eine Spritze mit nur einem Sprüheffekt sprüht nur ungleichmäßig.
+- Ab 30 % Verstopfung nimmt das Gerät beim Spritzen zusätzlich Schaden. Den bezahlst du in der Werkstatt.
+- **Der Ausfall ist nur optisch.** Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Die Fläche hinter einer ausgefallenen Düse gilt also trotzdem als gespritzt.
+
+## Reinigung
+
+| Schritt | Dauer | Kosten | Wirkung |
+|---|---|---|---|
+| Tank spülen | 30 s | 2 | Entfernt 50 % der Rückstände im Tank |
+| Leitungen spülen | 45 s | 28 | Entfernt 75 % der Rückstände in den Leitungen |
+| Filter/Düsen reinigen | 60 s | etwa 61 | Entfernt 90 % der Filterrückstände und der Düsenverstopfung |
+
+- Die Spritze muss ausgeschaltet sein. Während der Reinigung kannst du sie nicht einschalten, nicht einklappen und keinem Helfer geben. Eine Meldung nennt den Grund.
+- Spülst du die Leitungen mit ausgeklapptem Gestänge, siehst du es sprühen.
+- Das Wasser ist im Preis enthalten. Du musst keines einfüllen.
+
+## Reste eines anderen Mittels
+
+Wechselst du das Mittel ohne Reinigung, warnt dich die Anzeige, solange mindestens 5 % übrig sind. Das ist bisher nur ein Hinweis, deinen Pflanzen schadet es nicht.
+
+## Einstellungen
+
+Auf der Menüseite kann der Host den ganzen Mod, den Verschleiß und die Kalibrierungsabnahme ein- und ausschalten und die Verschleißrate einstellen.

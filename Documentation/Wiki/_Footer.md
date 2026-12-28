@@ -1,0 +1,1 @@
+[Repository](https://github.com/paulbuettner/FS25-AgriSystems) · [Issues](https://github.com/paulbuettner/FS25-AgriSystems/issues) · MIT · Not affiliated with GIANTS Software / Keine Verbindung zu GIANTS Software

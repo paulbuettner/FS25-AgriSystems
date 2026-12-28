@@ -90,7 +90,7 @@ The ZIPs land in `Releases/`. Development happens on the branch `dev`.
 | `Documentation/` | [Roadmap](Documentation/Development_Roadmap.md), architecture and API research |
 | `tools/` | Build script and sources of the artwork |
 
-More: [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+More: [Wiki](https://github.com/paulbuettner/FS25-AgriSystems/wiki) (sources in `Documentation/Wiki/`) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 ## License
 
