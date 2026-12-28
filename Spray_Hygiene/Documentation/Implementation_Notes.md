@@ -1,6 +1,13 @@
 # Spray & Hygiene — Implementation Notes
 
-## Version 1.2.0.0
+State of version 0.9.0.0.
+
+## Overview
+- `scripts/core/NozzleModel.lua` decides which nozzles sputter or fail at a given blockage. It is deterministic, so all players see the same failed nozzles. The effect is visual only.
+- From 30 % blockage on, spraying liquids adds native damage.
+- While a cleaning step runs, turning on, folding and helpers are refused. A refused step names the reason.
+- `scripts/gui/AgriSystemsSprayerHud.lua` shows condition, blockage, residue and the most urgent hint while driving.
+- The host can set all values directly with the debug options of the menu page.
 - Spraying adds residue of the sprayed fill type to tank, lines and filters. Water adds none. Rates are in `scripts/core/Config.lua`.
 - Nozzle blockage grows while spraying, faster with dirty filters. Filter cleaning also clears nozzles.
 - `repairVehicle` is extended: a workshop repair restores condition, wear and calibration.
@@ -8,9 +15,8 @@
 - Cleaning is started with the native footer buttons of the menu page.
 - The menu warns when residue of another product is in the sprayer. This has no effect on the field.
 
-## Development build 1.1.0.0
+## Foundation
 
-The current development foundation includes:
 - Four pure Lua gameplay models and validated configuration.
 - Engine-independent server-gated state container.
 - Sprayer-only specialization registration and per-vehicle XML save/load code.
