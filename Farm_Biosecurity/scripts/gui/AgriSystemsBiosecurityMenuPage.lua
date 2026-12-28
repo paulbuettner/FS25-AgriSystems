@@ -73,11 +73,11 @@ local function setBar(element, share, quality)
     element:setVisible(share > 0)
     element:setSize(element.parent.size[1] * share)
     if quality >= 0.66 then
-        element:setImageColor(nil, 0.25, 0.45, 0.02, 1)
+        element:setImageColor(nil, 0.25, 0.45, 0.02, 0.28)
     elseif quality >= 0.33 then
-        element:setImageColor(nil, 0.85, 0.35, 0.02, 1)
+        element:setImageColor(nil, 0.85, 0.35, 0.02, 0.28)
     else
-        element:setImageColor(nil, 0.6, 0.04, 0.02, 1)
+        element:setImageColor(nil, 0.6, 0.04, 0.02, 0.28)
     end
 end
 

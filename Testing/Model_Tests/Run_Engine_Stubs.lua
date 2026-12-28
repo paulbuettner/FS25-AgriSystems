@@ -358,4 +358,53 @@ assert(g_currentMission.money == 700, "menu action did not run")
 page.buttons[4].callback()
 assert(barnSpec.state.groups.COW_HOLSTEIN.quarantine.releaseRequested)
 
+-- Menu artwork -----------------------------------------------------------------
+-- getUVs follows the documented engine code: only "px" values are divided by the size.
+GuiUtils = {getUVs = function(str, ref)
+    local values = {}
+    for part in string.gmatch(str, "%S+") do
+        local pixels = string.match(part, "^(.-)px$")
+        values[#values + 1] = pixels and tonumber(pixels) / (ref or {1024, 1024})[#values % 2 + 1] or tonumber(part)
+    end
+    local x, y, w, h = unpack(values)
+    return {x, 1 - y - h, x, 1 - y, x + w, 1 - y - h, x + w, 1 - y}
+end}
+local function checkArtwork(folder, guiScript, pageName)
+    local bitmaps, tabUVs = {}, nil
+    local paging = {addElement = noop, updateAbsolutePosition = noop, updatePageMapping = noop}
+    g_inGameMenu = {controlIDs = {}, pagingElement = paging, exposeControlsAsFields = noop, registerPage = noop,
+        rebuildTabList = noop, addPageTab = function(_, _, _, uvs) tabUVs = uvs end}
+    g_gui = {loadGui = function(_, path, _, guiPage)
+        local gui = assert(io.open(path)):read("*a")
+        for id in string.gmatch(gui, ' id="([^"]+)"') do guiPage[id] = newElement() end
+        for name in string.gmatch(gui, ' name="([^"]+)"') do
+            bitmaps[#bitmaps + 1] = {name = name, setImageFilename = function(self, file) self.file = file end,
+                setImageUVs = function(self, _, ...) self.uvs = {...} end}
+        end
+        guiPage.getDescendants = function(_, predicate)
+            local found = {}
+            for _, bitmap in ipairs(bitmaps) do if predicate(bitmap) then found[#found + 1] = bitmap end end
+            return found
+        end
+    end}
+    g_currentModDirectory = folder .. "/"
+    dofile(folder .. "/scripts/gui/" .. guiScript .. ".lua")
+    _G[guiScript]:loadMap()
+    local count = 0
+    for _, bitmap in ipairs(bitmaps) do
+        local slot = tonumber(string.match(bitmap.name, "^agsSlot(%d)$"))
+        if slot ~= nil then
+            count = count + 1
+            local left, top = slot % 4 / 4, 1 - math.floor(slot / 4) / 2
+            local uvs = assert(bitmap.uvs, "no texture area for " .. bitmap.name)
+            assert(io.open(bitmap.file)):close()
+            assert(uvs[1] >= left and uvs[5] <= left + 0.25 and uvs[5] > uvs[1], pageName .. ": wrong u for slot " .. slot)
+            assert(uvs[4] <= top and uvs[2] >= top - 0.5 and uvs[4] > uvs[2], pageName .. ": wrong v for slot " .. slot)
+        end
+    end
+    assert(count > 10 and tabUVs[1] >= 0 and tabUVs[5] <= 0.25, pageName .. ": artwork is incomplete")
+end
+checkArtwork("Spray_Hygiene", "AgriSystemsSprayHygieneGui", "spray page")
+checkArtwork("Farm_Biosecurity", "AgriSystemsBiosecurityGui", "biosecurity page")
+
 io.write("Engine stub tests: PASS\n")

@@ -24,7 +24,7 @@ const JOBS = [
     // Transparent pixels must be white, otherwise filtered edges turn dark.
     const fix = compression === "dxt5" ? ["-channel", "RGB", "-evaluate", "set", "100%", "+channel"] : ["-alpha", "off"];
     execFileSync("convert", [png, ...fix, "-define", `dds:compression=${compression}`,
-      "-define", "dds:mipmaps=0", // the game streams only the smallest mipmap of menu images
+      "-define", "dds:mipmaps=0",
       "-define", "dds:cluster-fit=true", path.join(root, target)]);
   }
   await browser.close();

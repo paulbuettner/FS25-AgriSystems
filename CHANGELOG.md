@@ -2,17 +2,24 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
-## [Spray & Hygiene 1.3.1.0, Farm Biosecurity 1.2.1.0] - 2026-12-28
+## [Spray & Hygiene 1.3.2.0, Farm Biosecurity 1.2.2.0] - 2026-12-28
 ### Fixed
-- Menu symbols appeared as grey squares and bars looked pale: the game streamed only the smallest mipmap of `menuIcons.dds`. The file no longer has mipmaps, and the build checks this.
-- The page title was cut off, and the panels were not aligned with it.
+- Menu symbols, bars and lines were grey squares or invisible: `GuiUtils.getUVs` divides only numbers with `px` by the texture size, so all coordinates pointed outside the image. A test covers this.
+### Changed
+- Back to the panel layout and muted colors of 1.3.0.0 / 1.2.0.0.
+
+## [Spray & Hygiene 1.3.1.0, Farm Biosecurity 1.2.1.0] - 2026-12-28
+### Changed
+- `menuIcons.dds` is smaller and has no mipmaps. This did not fix the grey symbols.
+### Fixed
+- The page title was cut off.
 
 ## [Farm Biosecurity 1.2.0.0] - 2026-12-28
 ### Changed
 - New mod logo and white menu symbols, drawn as SVG in `tools/artwork`.
 - Menu page with bars and separate columns for animals, health and quarantine. The selected group is highlighted.
 ### Fixed
-- The menu tab showed only the upper left quarter of its icon.
+- The menu tab uses its own symbol instead of the mod logo.
 
 ## [Spray & Hygiene 1.3.0.0] - 2026-12-28
 ### Changed
@@ -21,7 +28,7 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 - On/off settings use arrow selectors. Clients see them disabled.
 ### Fixed
 - The periodic refresh reset the on/off switches twice a second, which cut their animation and could drop keyboard and gamepad input.
-- The menu tab showed only the upper left quarter of its icon.
+- The menu tab uses its own symbol instead of the mod logo.
 
 ## [Farm Biosecurity 1.1.0.0] - 2026-12-28
 ### Added

@@ -54,4 +54,5 @@ Use the skill `ponytail` for every programming task (`.claude/skills/`, from git
 - Parked vehicles stop ticking. Timed work must call `self:raiseActive()` on every tick.
 - Stream reads must match writes in order and type, also on early exits.
 - External l10n files use `<text name="" text=""/>`, not `<de>`/`<en>` children.
+- `GuiUtils.getUVs` divides by the texture size only for numbers with `px` (`"0px 0px 64px 64px"`).
 - `string.gsub` returns two values. Wrap it in parentheses when returning or passing it on.

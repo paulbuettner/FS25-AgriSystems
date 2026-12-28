@@ -196,9 +196,6 @@ def build(output: Path, clean: bool) -> list[Path]:
         if icon_data[:4] != b"DDS " or (icon_width, icon_height, icon_data[84:88]) != (512, 512, b"DXT1"):
             raise RuntimeError(f"Mod icon must be a 512x512 DXT1 DDS file: {icon}")
         shutil.copy2(icon, stage / icon.name)
-        # Header offset 28: with mipmaps the game shows menu images as blurred squares.
-        if struct.unpack_from("<I", (mod_root / "gui/menuIcons.dds").read_bytes(), 28)[0] > 1:
-            raise RuntimeError(f"gui/menuIcons.dds must not have mipmaps: {folder}")
 
         archive = output / archive_name
         if archive.exists():

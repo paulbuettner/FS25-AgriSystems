@@ -13,9 +13,10 @@ Do not use a valuable save without a backup.
 Second run the same day with Spray 1.3.0.0 / Farm 1.2.0.0:
 
 - No errors from the mods. Settings and sprayer values survive a restart (log and user report).
-- Residues build up while spraying (screenshot). The menu symbols were grey squares; fixed in 1.3.1.0 / 1.2.1.0, not retested yet.
+- Residues build up while spraying (screenshot). The menu symbols were grey squares, in 1.3.1.0 / 1.2.1.0 invisible together with bars and lines. Changed in 1.3.2.0 / 1.2.2.0, not retested yet.
+- Biosecurity page (1.2.1.0): barn, score, cohort and remaining quarantine of new animals are shown.
 
-Still open: cleaning, animals and disease, and the biosecurity menu page.
+Still open: cleaning and disease.
 
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
