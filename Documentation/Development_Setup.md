@@ -19,8 +19,8 @@ Official resources:
 Use the API reference and the installed game's script source to verify contracts. Community templates are useful examples, not authoritative specifications.
 
 ## 4. Repository workflow
-1. Pull the latest changes with GitHub Desktop.
-2. Make changes on a focused branch for substantial features; small documentation updates may go directly to main.
+1. Pull the latest changes of the branch `dev` with GitHub Desktop.
+2. Develop on `dev` only. `main` receives finished states.
 3. Keep each mod's runtime source under its own mod directory.
 4. Run available static checks and inspect the diff.
 5. Test in FS25 and inspect `Documents/My Games/FarmingSimulator2025/log.txt`.
@@ -28,12 +28,12 @@ Use the API reference and the installed game's script source to verify contracts
 7. Keep release ZIPs out of the source tree; publish separate ZIP assets only after acceptance tests pass.
 
 ## 5. Runtime development folders
-The installable development folder for Spray & Hygiene is `Spray_Hygiene/`; its `modDesc.xml` must be at the root of that folder. The repository itself is not a loadable mod. Farm Biosecurity will have its own independent root folder and manifest when its implementation starts.
+Each mod has its own folder with its own `modDesc.xml`: `Spray_Hygiene/` and `Farm_Biosecurity/`. The repository itself is not a loadable mod. `python3 tools/build_mods.py --clean` builds both ZIPs into `Releases/`.
 
 For an unpacked mod, the game reads the mod directory directly. For a release ZIP, `modDesc.xml` must be at the ZIP root, not inside an extra enclosing folder. Do not include repository docs, .git metadata, test saves, logs or developer tools in a release ZIP.
 
-## 6. Current first-mod foundation
-Spray & Hygiene currently contains a minimal manifest, bootstrap, validated default configuration and English/German localization starter files. It intentionally does not register a vehicle specialization or alter gameplay yet. This foundation must first be loaded in the target game and checked in `log.txt` before additional runtime hooks are added.
+## 6. Current state
+Both mods are implemented and in testing. See `Development_Roadmap.md` for open work and `Testing/Runtime_Validation_Checklist.md` for what is confirmed in the game.
 
 ## 7. Test strategy
 Static checks can validate XML well-formedness, Lua syntax, file references and package layout, but they cannot prove engine callback order, multiplayer authority or gameplay correctness.
