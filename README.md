@@ -90,10 +90,6 @@ The ZIPs land in `Releases/`. Development happens on the branch `dev`.
 
 More: [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
-## Contributors
-
-- [Codex](https://github.com/codex)
-
 ## License
 
 MIT, see [LICENSE](LICENSE). Not affiliated with GIANTS Software.
