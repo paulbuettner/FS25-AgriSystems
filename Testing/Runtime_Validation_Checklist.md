@@ -3,6 +3,8 @@
 Do not use a valuable save without a backup.
 
 ## Confirmed by user logs
+Numbers from 1.0 to 1.5 are internal builds before 0.9.0.0.
+
 2026-12-28, game 1.26.0.0, mapUS, single player, both mods together (Spray 1.2.0.0, Farm 1.1.0.0):
 
 - Both mods load without errors, warnings or Lua call stacks of their own.

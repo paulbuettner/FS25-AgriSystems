@@ -42,6 +42,7 @@ Use the skill `ponytail` for every programming task (`.claude/skills/`, from git
 - The server owns all state. Client events carry intent only; the server checks farm, funds and state.
 - Never change native spray usage, fill levels or `workAreaParameters`. Observe only.
 - Check engine calls against the GIANTS docs before using them (skill `fs25-api-check`). Do not guess fields.
+- Stay below 1.0 until the user decides to release; 1.0.0.0 is the first public version.
 - A new version goes into `modDesc.xml` (also its changelog text), `Mod.VERSION` and `CHANGELOG.md`; the build compares the first two.
 - `tools/build_mods.py` checks for literal code markers. If a refactoring breaks one, update the marker deliberately.
 

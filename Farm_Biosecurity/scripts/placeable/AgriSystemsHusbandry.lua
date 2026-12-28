@@ -173,7 +173,7 @@ local function loadState(xmlFile, base)
                     }
                 })
             end
-            -- Savegames before 1.5 know no single animals: start healthy, but not as new arrivals.
+            -- Older savegames know no single animals: start healthy, but not as new arrivals.
             if #record.animals == 0 then record.animals[1] = {} end
             local awayHours = xmlFile:getValue(key .. "#awayHours")
             if awayHours ~= nil then

@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>1.5.1.0</version>
+ <version>0.9.0.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -23,48 +23,8 @@ Cleaning by hand is free: brush or hose down single animals, hose down dirt patc
 Good to know:
 Animals that are already in the barn when you install the mod count as healthy. Health and reproduction values of the animals stay as in the base game.
 
-Changelog 1.5.1.0:
-- Multiplayer: all players see the same dirt patches, and the same animals dirty and sick. The server decides.
-
-Changelog 1.5.0.0:
-- Single animals get dirty first, then sick, and infect others. A long untreated illness can kill them.
-- Clean animals with the horse brush or the high-pressure washer. Clean the floor with the washer or a shovel.
-- Symbols above dirty and sick animals nearby. The menu shows how many animals of a group are sick.
-- Treatment is paid per infectious animal instead of per animal in the group.
-- Dirt patches no longer shine as squares in low sun.
-- Debug: dirt of the animals, share of sick animals, let one animal die.
-
-Changelog 1.4.0.0:
-- A heavily neglected barn can now make animals sick by itself. Immunity lasts 15 instead of 30 in-game days.
-- Animals that leave the barn for less than a day, such as ridden horses, no longer count as new.
-- The info box shows the output lost to disease.
-- Dirt patches follow slopes and appear in large pastures too.
-- Debug: fast-forward barn time, set a group to healthy.
-
-Changelog 1.3.1.0:
-- Debug options in the menu: the host can set dirt, germs, health, disease, severity and quarantine directly.
-
-Changelog 1.3.0.0:
-- Manure, mud, straw and puddles in twelve variants appear around the animals when nobody cleans the barn. Cleaning removes them.
-- Animals and barn parts get dirty too where their model supports it.
-- Sick animals produce less. Medicine shortens the illness and is paid per animal.
-- Messages about outbreaks, recovery, quarantine and dirty barns.
-- Info box at the barn and warning symbols above it.
-
-Changelog 1.2.4.0:
-- Updated for game version 1.26.
-- Fixed missing menu symbols.
-- The page title is no longer cut off.
-
-Changelog 1.2.0.0:
-- New logo and menu symbols.
-- Redesigned menu page with bars and clearer columns.
-
-Changelog 1.1.0.0:
-- New menu page with barn state, animal groups and biosecurity score.
-- Barns get dirty; animals can catch and pass on diseases.
-- New actions: clean, disinfect, start quarantine and request release.
-- Fixed saving and multiplayer synchronization.
+Changelog 0.9.0.0:
+- First version for test players. Numbers above 1.0 were internal builds.
 ]]></en>
   <de><![CDATA[AgriSystems Hof-Biosicherheit ergänzt deine Tierställe um Krankheiten, Quarantäne und Hygiene. Ställe verschmutzen, neue Tiere können Krankheiten mitbringen, und Keime verbreiten sich zwischen Tiergruppen und über den Stall.
 
@@ -84,48 +44,8 @@ Reinigen von Hand ist kostenlos: einzelne Tiere bürsten oder abspritzen, Dreckf
 Gut zu wissen:
 Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Werte für Gesundheit und Vermehrung bleiben wie im Grundspiel.
 
-Changelog 1.5.1.0:
-- Mehrspieler: Alle sehen dieselben Dreckflecken und dieselben Tiere schmutzig und krank. Der Server gibt es vor.
-
-Changelog 1.5.0.0:
-- Zuerst verdrecken einzelne Tiere, dann werden sie krank und stecken andere an. Lange unbehandelte Krankheiten können tödlich enden.
-- Tiere mit der Pferdebürste oder dem Hochdruckreiniger säubern, den Boden mit dem Hochdruckreiniger oder einer Schaufel.
-- Symbole über schmutzigen und kranken Tieren in der Nähe. Das Menü zeigt, wie viele Tiere einer Gruppe krank sind.
-- Die Behandlung kostet pro ansteckendem Tier statt pro Tier der Gruppe.
-- Dreckflecken glänzen bei tief stehender Sonne nicht mehr als Quadrat.
-- Debug: Schmutz der Tiere, Anteil kranker Tiere, ein Tier sterben lassen.
-
-Changelog 1.4.0.0:
-- Ein stark vernachlässigter Stall kann Tiere jetzt selbst krank machen. Immunität hält 15 statt 30 Spieltage.
-- Tiere, die den Stall weniger als einen Tag verlassen, etwa gerittene Pferde, gelten nicht mehr als neu.
-- Die Infobox zeigt den Ertragsausfall durch Krankheit.
-- Dreckflecken folgen Hängen und erscheinen auch auf großen Weiden.
-- Debug: Zeit im Stall vorspulen, Gruppe auf gesund setzen.
-
-Changelog 1.3.1.0:
-- Debug-Optionen im Menü: Der Host kann Schmutz, Keime, Gesundheit, Krankheit, Schweregrad und Quarantäne direkt einstellen.
-
-Changelog 1.3.0.0:
-- Kümmert sich niemand um den Stall, entstehen rund um die Tiere Mist, Matsch, Stroh und Pfützen in zwölf Varianten. Reinigen entfernt sie.
-- Auch Tiere und Stallteile verdrecken, wenn ihr Modell das unterstützt.
-- Kranke Tiere bringen weniger Ertrag. Medizin verkürzt die Krankheit und wird pro Tier bezahlt.
-- Meldungen zu Ausbruch, Genesung, Quarantäne und verschmutztem Stall.
-- Infobox am Stall und Warnsymbole darüber.
-
-Changelog 1.2.4.0:
-- An Spielversion 1.26 angepasst.
-- Fehlende Menüsymbole behoben.
-- Der Seitentitel wird nicht mehr abgeschnitten.
-
-Changelog 1.2.0.0:
-- Neues Logo und neue Menüsymbole.
-- Menüseite neu gestaltet, mit Balken und klareren Spalten.
-
-Changelog 1.1.0.0:
-- Neue Menüseite mit Stallzustand, Tiergruppen und Biosicherheitswert.
-- Ställe verschmutzen, Tiere können sich anstecken und Krankheiten weitergeben.
-- Neue Aktionen: Reinigen, Desinfizieren, Quarantäne starten und Freigabe anfordern.
-- Fehler beim Speichern und bei der Mehrspieler-Synchronisation behoben.
+Changelog 0.9.0.0:
+- Erste Version für Testspieler. Nummern über 1.0 waren interne Testversionen.
 ]]></de>
  </description>
  <multiplayer supported="true"/>
