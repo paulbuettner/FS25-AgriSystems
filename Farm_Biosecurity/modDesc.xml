@@ -5,7 +5,19 @@
  <version>1.1.0.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
-  <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and barn hygiene to your animal barns. Germs spread between animal groups and through dirty barns. A menu page shows the state of every barn and lets you clean, disinfect and manage quarantine. The animals of the base game are not changed.
+  <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
+
+Features:
+- Own page in the in-game menu with dirt, germ load, animal groups and a biosecurity score for each barn.
+- Respiratory, digestive and general diseases with recovery and temporary immunity.
+- Animal types that are new to a barn start in quarantine for 48 in-game hours.
+- Four actions: clean barn, disinfect, start quarantine and request release.
+
+How to use:
+Open the in-game menu, select the AgriSystems page and choose a barn. Clean first, then disinfect: the disinfectant does not work on heavy dirt and needs one in-game hour. Request the release from quarantine yourself. It is granted when the time is over, the animals are no longer sick and the barn is clean enough.
+
+Good to know:
+Animals that are already in the barn when you install the mod count as healthy. Health, reproduction and output of the animals stay as in the base game.
 
 Changelog 1.1.0.0:
 - New menu page with barn state, animal groups and biosecurity score.
@@ -13,7 +25,19 @@ Changelog 1.1.0.0:
 - New actions: clean, disinfect, start quarantine and request release.
 - Fixed saving and multiplayer synchronization.
 ]]></en>
-  <de><![CDATA[AgriSystems Hof-Biosicherheit ergänzt deine Tierställe um Krankheiten, Quarantäne und Stallhygiene. Keime verbreiten sich zwischen Tiergruppen und über schmutzige Ställe. Eine Menüseite zeigt den Zustand jedes Stalls; dort reinigst und desinfizierst du und verwaltest die Quarantäne. Die Tiere des Grundspiels werden nicht verändert.
+  <de><![CDATA[AgriSystems Hof-Biosicherheit ergänzt deine Tierställe um Krankheiten, Quarantäne und Hygiene. Ställe verschmutzen, neue Tiere können Krankheiten mitbringen, und Keime verbreiten sich zwischen Tiergruppen und über den Stall.
+
+Funktionen:
+- Eigene Seite im Spielmenü mit Verschmutzung, Keimbelastung, Tiergruppen und Biosicherheitswert für jeden Stall.
+- Atemwegs-, Verdauungs- und allgemeine Erkrankungen mit Genesung und zeitweiser Immunität.
+- Tierarten, die neu in einen Stall kommen, starten für 48 Spielstunden in Quarantäne.
+- Vier Aktionen: Stall reinigen, desinfizieren, Quarantäne starten und Freigabe anfordern.
+
+So geht's:
+Öffne das Spielmenü, wähle die AgriSystems-Seite und dann einen Stall. Reinige zuerst und desinfiziere danach: Auf starkem Schmutz wirkt das Desinfektionsmittel nicht, und es braucht eine Spielstunde. Die Freigabe aus der Quarantäne forderst du selbst an. Sie wird erteilt, wenn die Zeit um ist, die Tiere nicht mehr krank sind und der Stall sauber genug ist.
+
+Gut zu wissen:
+Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Gesundheit, Vermehrung und Leistung der Tiere bleiben wie im Grundspiel.
 
 Changelog 1.1.0.0:
 - Neue Menüseite mit Stallzustand, Tiergruppen und Biosicherheitswert.

@@ -13,19 +13,24 @@ The project contains two independent FS25 script mods. Each mod is designed to i
 ## Projects
 
 ### 1. AgriSystems Spray & Hygiene
-A modular system for crop protection, spraying technology, machine hygiene and mechanical contamination transfer.
+Makes looking after the sprayer part of the job.
 
-- **Spray Drift** — bounded drift and off-target exposure based on weather and equipment.
-- **Sprayer Engineering** — equipment condition, nozzle wear/blockage and application quality.
-- **Sprayer Cleaning** — tank, line, filter and nozzle-group residues and cleaning procedures.
-- **Field Contamination** — transfer of weed seeds, crop residues and pathogen loads through machinery.
+- **Wear and calibration:** both get worse while spraying; a workshop repair restores them.
+- **Residues and nozzles:** residues build up in tank, lines and filters, and nozzles slowly block.
+- **Cleaning:** rinse tank, flush lines, clean filters and nozzles, each with duration and cost.
+- **Menu page:** machine state, warning about residues of another product, host settings.
 
-Native FS25 spray application and fill consumption must remain unchanged.
+Native application rate, consumption and yield stay unchanged. Spray drift and field contamination exist as models only and are not connected to the game yet.
 
 ### 2. AgriSystems Farm Biosecurity
-An independent livestock system with group-level disease exposure/progression, quarantine, barn/equipment hygiene and a derived Biosecurity Score.
+Adds disease, quarantine and hygiene to animal barns.
 
-Logical cohorts are aggregated by configured animal subtype within each husbandry. This deliberately avoids relying on transient FS25 animal-cluster IDs.
+- **Hygiene:** barns get dirty and collect germs; clean first, then disinfect.
+- **Disease:** new animals can bring diseases, which spread between animal groups and through the barn.
+- **Quarantine:** animal types new to a barn start in quarantine; release is requested by the player.
+- **Menu page:** state of each barn, its animal groups and a biosecurity score.
+
+Animals are grouped by subtype within each barn. Native animal health, reproduction and output stay unchanged.
 
 ## Development status
 
@@ -57,14 +62,14 @@ See Documentation/Development_Roadmap.md, CHANGELOG.md and the individual mod Im
 - Core/ — development-time shared conventions/source only; not a required third mod.
 - Documentation/ — project architecture, research and roadmap.
 - Testing/ — test plans and standalone model tests.
-- tools/ — Windows PowerShell packaging script.
+- tools/ — build and validation scripts.
 
 ## Build and testing
-Run PowerShell from the repository root:
+GitHub Actions tests and builds both mods on every push to `dev` and `main`. The ZIPs are in the artifact `FS25-AgriSystems-development-builds` of each run. GitHub packs them into one outer ZIP: unpack that one, then put the two inner ZIPs into the FS25 `mods` folder without unpacking them.
 
-    .\tools\Build-Mods.ps1
+Local build from the repository root:
 
-The script validates modDesc source references, localization files and dynamically loaded specialization files, then creates separate ZIPs under Releases. It does not run GIANTS TestRunner.
+    python3 tools/build_mods.py --clean
 
 Target platform is Farming Simulator 25 on PC/Mac. Multiplayer and dedicated-server support are design goals, not certified until tested in-game. Console script-mod support is not promised.
 
