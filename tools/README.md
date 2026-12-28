@@ -25,3 +25,9 @@ It creates:
 Only runtime directories are included. Documentation, tests, Git metadata and development files are excluded. Both packages are independent.
 
 GitHub Actions runs the same build after Lua syntax and model tests pass, then uploads both ZIPs as a 30-day workflow artifact. This is a development build, not GIANTS TestRunner certification or proof of in-game compatibility.
+
+## Artwork
+
+`artwork/*.svg` are the sources of the mod logos and menu symbols. The rendered DDS files are committed, so the build needs no extra tools. After changing an SVG run (needs Playwright with Chromium and ImageMagick):
+
+    node tools/artwork/render.js

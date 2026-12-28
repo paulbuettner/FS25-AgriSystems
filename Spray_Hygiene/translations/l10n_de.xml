@@ -7,13 +7,10 @@
         <text name="ags_menu_no_vehicle" text="Kein Fahrzeug ausgewählt"/>
         <text name="ags_menu_unknown_vehicle" text="Unbekanntes Fahrzeug"/>
         <text name="ags_menu_condition" text="Gerätezustand"/>
-        <text name="ags_menu_wear" text="Verschleiß"/>
         <text name="ags_menu_calibration" text="Kalibrierung"/>
-        <text name="ags_menu_blockage" text="Durchschnittliche Düsenverstopfung"/>
-        <text name="ags_menu_residues" text="Rückstandsindex (Modellwert)"/>
-        <text name="ags_menu_unavailable" text="Nicht verfügbar"/>
+        <text name="ags_menu_blockage" text="Düsenverstopfung"/>
+        <text name="ags_menu_residues" text="Rückstände"/>
         <text name="ags_menu_select_sprayer" text="Kein AgriSystems-fähiges Spritzgerät ausgewählt."/>
-        <text name="ags_menu_no_nozzle_data" text="Keine Düsendaten erfasst"/>
         <text name="ags_menu_status_live_wear" text="Verschleiß und Rückstände entstehen beim Spritzen. Reparatur in der Werkstatt, Reinigung über die Tasten unten."/>
         <text name="ags_menu_status_foreign_residue" text="Reste eines anderen Mittels im Gerät. Vor dem Wechsel reinigen."/>
         <text name="ags_settings_title" text="Mod-Einstellungen (nur Host)"/>
@@ -25,5 +22,10 @@
         <text name="ags_cleaning_flush_lines" text="Leitungen spülen"/>
         <text name="ags_cleaning_clean_filters" text="Filter/Düsen reinigen"/>
         <text name="ags_cleaning_in_progress" text="Reinigung läuft (%d s verbleibend)"/>
+        <text name="ags_menu_tank" text="Tank"/>
+        <text name="ags_menu_lines" text="Leitungen"/>
+        <text name="ags_menu_filters" text="Filter"/>
+        <text name="ags_off" text="Aus"/>
+        <text name="ags_on" text="An"/>
     </texts>
 </l10n>

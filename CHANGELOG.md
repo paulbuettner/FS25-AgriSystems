@@ -2,6 +2,22 @@
 
 Nothing below has been confirmed in the game yet.
 
+## [Farm Biosecurity 1.2.0.0] - 2026-12-28
+### Changed
+- New mod logo and white menu symbols, drawn as SVG in `tools/artwork`.
+- Menu page with bars and separate columns for animals, health and quarantine. The selected group is highlighted.
+### Fixed
+- The menu tab showed only the upper left quarter of its icon.
+
+## [Spray & Hygiene 1.3.0.0] - 2026-12-28
+### Changed
+- New mod logo and white menu symbols, drawn as SVG in `tools/artwork`.
+- Menu page with bars, residues per compartment and cleaning progress. Wear is no longer listed, because it always mirrors the condition.
+- On/off settings use arrow selectors. Clients see them disabled.
+### Fixed
+- The periodic refresh reset the on/off switches twice a second, which cut their animation and could drop keyboard and gamepad input.
+- The menu tab showed only the upper left quarter of its icon.
+
 ## [Farm Biosecurity 1.1.0.0] - 2026-12-28
 ### Added
 - Hourly simulation per barn: dirt, germ load, transmission between cohorts, immunity and quarantine rules.

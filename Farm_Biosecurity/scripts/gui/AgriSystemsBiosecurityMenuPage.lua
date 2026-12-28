@@ -67,6 +67,20 @@ local function setOptions(element, texts, index)
     if element.state ~= index then element:setState(index) end
 end
 
+-- quality: 1 is good, 0 is bad. Colors are linear RGB.
+local function setBar(element, share, quality)
+    share = math.max(0, math.min(1, share or 0))
+    element:setVisible(share > 0)
+    element:setSize(element.parent.size[1] * share)
+    if quality >= 0.66 then
+        element:setImageColor(nil, 0.25, 0.45, 0.02, 1)
+    elseif quality >= 0.33 then
+        element:setImageColor(nil, 0.85, 0.35, 0.02, 1)
+    else
+        element:setImageColor(nil, 0.6, 0.04, 0.02, 1)
+    end
+end
+
 function Page:onClickHusbandry()
     self.selectedHusbandry = self.husbandries[self.optHusbandry.state]
     self.selectedGroupId = nil
@@ -143,7 +157,7 @@ local function getQuarantineText(record, clockHours)
         key = "agsBio_quarantine_releasing"
     end
     local text = g_i18n:getText(key)
-    return " | " .. (hours > 0 and string.format(text, hours) or text)
+    return hours > 0 and string.format(text, hours) or text
 end
 
 local function getHintKey(barn, state)
@@ -177,19 +191,28 @@ function Page:refresh()
     self:refreshButtons(state)
 
     for row = 1, MAX_ROWS do
-        local record = state ~= nil and state.groups[self.groupIds[row]] or nil
-        self["txtCohort" .. row]:setText(record ~= nil and string.format("%s (%d): %s%s", titles[row],
-            record.numAnimals, getStatusText(record), getQuarantineText(record, spec.clockHours)) or "")
+        local id = self.groupIds[row]
+        local record = id ~= nil and state.groups[id] or nil
+        self["rowCohort" .. row]:setVisible(record ~= nil and id == self.selectedGroupId)
+        self["txtName" .. row]:setText(record ~= nil and string.format("%s (%d)", titles[row], record.numAnimals) or "")
+        self["txtStatus" .. row]:setText(record ~= nil and getStatusText(record) or "")
+        self["txtQuarantine" .. row]:setText(record ~= nil and getQuarantineText(record, spec.clockHours) or "")
     end
     if state == nil then
-        for _, id in ipairs({"txtScore", "txtDirt", "txtContamination"}) do self[id]:setText("-") end
+        for _, key in ipairs({"Score", "Dirt", "Contamination"}) do
+            self["txt" .. key]:setText("-")
+            setBar(self["bar" .. key], 0, 1)
+        end
         self.txtHint:setText(g_i18n:getText("agsBio_hint_no_barn"))
         return
     end
     local barn = Simulation.getBarn(state)
     local score = Mod.BiosecurityScore.calculate(Simulation.getComponents(state, Mod.CONFIG), Mod.CONFIG.scoreWeights)
     self.txtScore:setText(string.format("%d / 100", score))
+    setBar(self.barScore, score / 100, score / 100)
     self.txtDirt:setText(formatPercent(barn.dirt))
+    setBar(self.barDirt, barn.dirt, 1 - barn.dirt)
     self.txtContamination:setText(formatPercent(barn.contamination))
+    setBar(self.barContamination, barn.contamination, 1 - barn.contamination)
     self.txtHint:setText(g_i18n:getText(getHintKey(barn, state)))
 end

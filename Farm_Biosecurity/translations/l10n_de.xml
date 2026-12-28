@@ -18,15 +18,18 @@
         <text name="agsBio_disease_respiratory" text="Atemwege"/>
         <text name="agsBio_disease_digestive" text="Verdauung"/>
         <text name="agsBio_disease_generic" text="allgemein"/>
-        <text name="agsBio_quarantine_remaining" text="Quarantäne: noch %d Std."/>
-        <text name="agsBio_quarantine_waiting" text="Quarantäne: Freigabe anfordern"/>
-        <text name="agsBio_quarantine_dirty" text="Quarantäne: Stall zu schmutzig"/>
-        <text name="agsBio_quarantine_sick" text="Quarantäne: noch krank"/>
-        <text name="agsBio_quarantine_releasing" text="Quarantäne: Freigabe innerhalb einer Stunde"/>
+        <text name="agsBio_quarantine_remaining" text="Noch %d Std."/>
+        <text name="agsBio_quarantine_waiting" text="Freigabe anfordern"/>
+        <text name="agsBio_quarantine_dirty" text="Stall zu schmutzig"/>
+        <text name="agsBio_quarantine_sick" text="Noch krank"/>
+        <text name="agsBio_quarantine_releasing" text="Freigabe innerhalb einer Stunde"/>
         <text name="agsBio_hint_no_barn" text="Dein Hof hat keinen Tierstall."/>
         <text name="agsBio_hint_empty" text="In diesem Stall sind keine Tiere."/>
         <text name="agsBio_hint_disinfecting" text="Das Desinfektionsmittel wirkt. Das dauert eine Spielstunde."/>
         <text name="agsBio_hint_clean_first" text="Reinige zuerst den Stall. Auf starkem Schmutz wirkt das Desinfektionsmittel nicht."/>
         <text name="agsBio_hint_default" text="Neue Tiere kommen in Quarantäne. Ein sauberer Stall und Quarantäne senken das Ansteckungsrisiko."/>
+        <text name="agsBio_column_group" text="Gruppe (Tiere)"/>
+        <text name="agsBio_column_status" text="Gesundheit"/>
+        <text name="agsBio_column_quarantine" text="Quarantäne"/>
     </texts>
 </l10n>

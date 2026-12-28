@@ -19,8 +19,28 @@ InputAction = {MENU_BACK = "back", MENU_ACTIVATE = "activate", MENU_EXTRA_1 = "e
 TabbedMenuFrameElement = {
     new = function(_, mt) return setmetatable({}, mt) end,
     setMenuButtonInfo = function(self, info) self.buttons = info end,
-    setMenuButtonInfoDirty = noop, onFrameOpen = noop, update = noop
+    setMenuButtonInfoDirty = noop, initialize = noop, onFrameOpen = noop, update = noop
 }
+local function newElement()
+    return {
+        state = 1, setCalls = 0, size = {1, 1}, parent = {size = {1, 1}},
+        setText = function(self, text) self.text = text end,
+        setTexts = function(self, texts) self.texts = texts end,
+        setState = function(self, state) self.state, self.setCalls = state, self.setCalls + 1 end,
+        setVisible = function(self, visible) self.visible = visible end,
+        setDisabled = function(self, disabled) self.disabled = disabled end,
+        setSize = function(self, x) self.size[1] = x end,
+        setImageColor = noop
+    }
+end
+-- Every id and handler referenced by the XML must fit the page.
+local function loadPage(class, path)
+    local page = class.new()
+    local gui = assert(io.open(path)):read("*a")
+    for id in string.gmatch(gui, ' id="([^"]+)"') do page[id] = newElement() end
+    for handler in string.gmatch(gui, 'onClick="([^"]+)"') do assert(page[handler], "missing handler " .. handler) end
+    return page
+end
 local connectionToServer = {getIsServer = function() return true end}
 local connectionToClient = {getIsServer = function() return false end}
 g_i18n = {getText = function(_, key) return key end, formatMoney = function(_, v) return v .. " EUR" end}
@@ -199,6 +219,32 @@ mod.CONFIG = mod.Config.createDefaults()
 AgriSystemsSettingsEvent.emptyNew():readStream(0, connectionToServer)
 assert(#stream == 0 and mod.CONFIG.wearRateMultiplier == 2 and mod.CONFIG.wearEnabled == false, "settings not synchronized")
 
+-- Settings page: every id exists, options are only set on a change, clients cannot edit.
+local sprayPage = loadPage(AgriSystemsSprayHygieneMenuPage, "Spray_Hygiene/gui/AgriSystemsSprayHygieneMenuPage.xml")
+mod.CONFIG = mod.Config.createDefaults()
+g_server.broadcastEvent = noop
+sprayPage:initialize()
+sprayPage:onFrameOpen()
+assert(sprayPage.optModEnabled.state == 2 and not sprayPage.optModEnabled.disabled)
+local calls = sprayPage.optModEnabled.setCalls
+sprayPage:refresh()
+assert(sprayPage.optModEnabled.setCalls == calls, "refresh disturbs the switches")
+sprayPage.optWearEnabled.state = 1
+sprayPage:onClickWearEnabled()
+sprayPage:refresh()
+assert(mod.CONFIG.wearEnabled == false and sprayPage.optWearEnabled.state == 1, "switch jumps back")
+assert(sprayPage.txtCondition.text == "-" and not sprayPage.boxCleaning.visible)
+vehicle.getAgriSystemsProductClass = function() return "HERBICIDE" end
+g_currentMission.controlledVehicle = vehicle
+sprayPage:refresh()
+assert(sprayPage.txtCondition.text == "100,0 %" and sprayPage.barCondition.size[1] == 1)
+assert(sprayPage.boxCleaning.visible and sprayPage.txtLines.text == "100,0 %")
+local host = g_server
+g_server, g_client = nil, {getServerConnection = function() return {sendEvent = noop} end}
+sprayPage:onFrameOpen()
+assert(sprayPage.optModEnabled.disabled and sprayPage.txtSettingsStatus.text == "ags_settings_host_only")
+g_server, g_client = host, nil
+
 -- Farm Biosecurity -----------------------------------------------------------
 g_currentModName, g_currentModDirectory = "FS25_AgriSystems_FarmBiosecurity", "Farm_Biosecurity/"
 for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "BiosecurityScore", "Simulation"}) do
@@ -297,24 +343,15 @@ H.onReadUpdateStream(clientBarn, 0, 0, connectionToServer)
 assert(#stream == 0)
 
 -- Menu page: selection, texts and footer buttons. Every referenced id must exist in the XML.
-local page = AgriSystemsBiosecurityMenuPage.new()
-local gui = assert(io.open("Farm_Biosecurity/gui/AgriSystemsBiosecurityMenuPage.xml")):read("*a")
-for id in string.gmatch(gui, ' id="([^"]+)"') do
-    page[id] = {
-        state = 1,
-        setText = function(self, text) self.text = text end,
-        setTexts = function(self, texts) self.texts = texts end,
-        setState = function(self, state) self.state = state end
-    }
-end
-for handler in string.gmatch(gui, 'onClick="([^"]+)"') do assert(page[handler], "missing handler " .. handler) end
+local page = loadPage(AgriSystemsBiosecurityMenuPage, "Farm_Biosecurity/gui/AgriSystemsBiosecurityMenuPage.xml")
 g_currentMission.placeableSystem = {placeables = {}}
 page:onFrameOpen()
 assert(page.txtHint.text == "agsBio_hint_no_barn" and page.buttons[2].disabled)
 g_currentMission.placeableSystem.placeables = {{}, barn}
 page:refresh()
 assert(page.optHusbandry.texts[1] == "1. Barn" and page.optCohort.texts[1] == "Title9")
-assert(string.find(page.txtCohort1.text, "Title9 (5)", 1, true) and page.txtCohort2.text == "")
+assert(page.txtName1.text == "Title9 (5)" and page.rowCohort1.visible and page.txtQuarantine1.text ~= "")
+assert(page.txtName2.text == "" and not page.rowCohort2.visible)
 assert(not page.buttons[2].disabled and page.buttons[3].disabled)
 page.buttons[2].callback()
 assert(g_currentMission.money == 700, "menu action did not run")

@@ -1,36 +1,100 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUI name="menuAgriSystemsBiosecurity">
+    <GuiProfiles>
+        <!-- Own profiles: the layout does not depend on sizes and anchors of the base game. -->
+        <Profile name="agsBioPanel"><anchors value="0 0 1 1"/><pivot value="0 1"/><imageColor value="0.006 0.008 0.009 0.82"/></Profile>
+        <Profile name="agsBioAccent"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="4px"/><imageColor value="0.25 0.45 0.02 1"/></Profile>
+        <Profile name="agsBioRow"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="816px 46px"/><imageColor value="0.25 0.45 0.02 0.25"/></Profile>
+        <Profile name="agsBioLine"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="2px"/><imageColor value="1 1 1 0.12"/></Profile>
+        <Profile name="agsBioIcon"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="30px 30px"/><imageColor value="0.85 0.87 0.88 1"/></Profile>
+        <Profile name="agsBioTrack"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="14px"/><imageColor value="1 1 1 0.1"/></Profile>
+        <Profile name="agsBioFill"><anchors value="0 0 0 0"/><pivot value="0 0"/><height value="14px"/><imageColor value="0.25 0.45 0.02 1"/></Profile>
+        <Profile name="agsBioTitle" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="22px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="true"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="1 1 1 1"/></Profile>
+        <Profile name="agsBioHead" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="15px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="0.45 0.48 0.5 1"/></Profile>
+        <Profile name="agsBioLabel" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="17px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="0.85 0.87 0.88 1"/></Profile>
+        <Profile name="agsBioValue" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="17px"/><textAlignment value="right"/><textVerticalAlignment value="middle"/><textBold value="true"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="1 1 1 1"/></Profile>
+        <Profile name="agsBioNote" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="16px"/><textAlignment value="left"/><textVerticalAlignment value="top"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="4"/><textColor value="0.65 0.68 0.7 1"/></Profile>
+        <Profile name="agsBioCell" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="16px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="2"/><textColor value="0.85 0.87 0.88 1"/></Profile>
+        <Profile name="agsBioOption" extends="fs25_multiTextOption"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="230px 48px"/></Profile>
+    </GuiProfiles>
+
     <GuiElement profile="fs25_menuContainer">
         <GuiElement profile="fs25_menuHeaderPanel">
             <Bitmap profile="fs25_menuHeaderIconBg">
-                <Bitmap profile="fs25_menuHeaderIcon" size="50px 50px"/>
+                <Bitmap profile="fs25_menuHeaderIcon" size="50px 50px" name="agsSlot0"/>
             </Bitmap>
             <Text profile="fs25_menuHeaderTitle" text="$l10n_agsBio_modName" size="650px 32px"/>
         </GuiElement>
 
-        <GuiElement profile="fs25_statisticsHeaderBox" position="0px -90px" size="390px 500px">
-            <Text profile="dialogTitle" text="$l10n_agsBio_barn" position="0px -24px"/>
-            <MultiTextOption profile="fs25_multiTextOption" id="optHusbandry" onClick="onClickHusbandry" position="0px -70px" size="370px 48px"/>
-            <Text profile="fs25_textDefault" text="$l10n_agsBio_score" position="0px -142px" size="215px 30px"/>
-            <Text profile="fs25_textDefault" id="txtScore" position="225px -142px" size="145px 30px"/>
-            <Text profile="fs25_textDefault" text="$l10n_agsBio_dirt" position="0px -188px" size="215px 30px"/>
-            <Text profile="fs25_textDefault" id="txtDirt" position="225px -188px" size="145px 30px"/>
-            <Text profile="fs25_textDefault" text="$l10n_agsBio_contamination" position="0px -234px" size="215px 30px"/>
-            <Text profile="fs25_textDefault" id="txtContamination" position="225px -234px" size="145px 30px"/>
-            <Text profile="fs25_textDefault" id="txtHint" position="0px -290px" size="370px 120px" textMaxNumLines="4"/>
-        </GuiElement>
+        <!-- Bitmaps named agsSlotN show slot N of gui/menuIcons.dds, slot 1 is plain white. -->
+        <Bitmap profile="agsBioPanel" position="0px -90px" size="500px 520px" name="agsSlot1">
+            <Bitmap profile="agsBioAccent" position="0px 0px" width="500px" name="agsSlot1"/>
+            <Bitmap profile="agsBioIcon" position="24px -22px" name="agsSlot2"/>
+            <Text profile="agsBioTitle" position="66px -22px" size="410px 30px" text="$l10n_agsBio_barn"/>
+            <MultiTextOption profile="agsBioOption" position="24px -70px" size="452px 48px" id="optHusbandry" onClick="onClickHusbandry"/>
+            <Bitmap profile="agsBioIcon" position="24px -146px" name="agsSlot0"/>
+            <Text profile="agsBioLabel" position="66px -146px" size="168px 30px" text="$l10n_agsBio_score"/>
+            <Bitmap profile="agsBioTrack" position="240px -154px" width="140px" name="agsSlot1">
+                <Bitmap profile="agsBioFill" position="0px 0px" width="140px" name="agsSlot1" id="barScore"/>
+            </Bitmap>
+            <Text profile="agsBioValue" position="384px -146px" size="92px 30px" id="txtScore"/>
+            <Bitmap profile="agsBioIcon" position="24px -192px" name="agsSlot3"/>
+            <Text profile="agsBioLabel" position="66px -192px" size="168px 30px" text="$l10n_agsBio_dirt"/>
+            <Bitmap profile="agsBioTrack" position="240px -200px" width="140px" name="agsSlot1">
+                <Bitmap profile="agsBioFill" position="0px 0px" width="140px" name="agsSlot1" id="barDirt"/>
+            </Bitmap>
+            <Text profile="agsBioValue" position="384px -192px" size="92px 30px" id="txtDirt"/>
+            <Bitmap profile="agsBioIcon" position="24px -238px" name="agsSlot4"/>
+            <Text profile="agsBioLabel" position="66px -238px" size="168px 30px" text="$l10n_agsBio_contamination"/>
+            <Bitmap profile="agsBioTrack" position="240px -246px" width="140px" name="agsSlot1">
+                <Bitmap profile="agsBioFill" position="0px 0px" width="140px" name="agsSlot1" id="barContamination"/>
+            </Bitmap>
+            <Text profile="agsBioValue" position="384px -238px" size="92px 30px" id="txtContamination"/>
+            <Bitmap profile="agsBioLine" position="24px -300px" width="452px" name="agsSlot1"/>
+            <Text profile="agsBioNote" position="24px -316px" size="452px 120px" id="txtHint"/>
+        </Bitmap>
 
-        <GuiElement profile="fs25_statisticsHeaderBox" position="415px -90px" size="600px 500px">
-            <Text profile="dialogTitle" text="$l10n_agsBio_cohorts" position="0px -24px"/>
-            <MultiTextOption profile="fs25_multiTextOption" id="optCohort" onClick="onClickCohort" position="0px -70px" size="370px 48px"/>
-            <Text profile="fs25_textDefault" id="txtCohort1" position="0px -126px" size="580px 40px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtCohort2" position="0px -168px" size="580px 40px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtCohort3" position="0px -210px" size="580px 40px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtCohort4" position="0px -252px" size="580px 40px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtCohort5" position="0px -294px" size="580px 40px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtCohort6" position="0px -336px" size="580px 40px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtCohort7" position="0px -378px" size="580px 40px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtCohort8" position="0px -420px" size="580px 40px" textMaxNumLines="2"/>
-        </GuiElement>
+        <Bitmap profile="agsBioPanel" position="520px -90px" size="840px 520px" name="agsSlot1">
+            <Bitmap profile="agsBioAccent" position="0px 0px" width="840px" name="agsSlot1"/>
+            <Bitmap profile="agsBioIcon" position="24px -22px" name="agsSlot5"/>
+            <Text profile="agsBioTitle" position="66px -22px" size="330px 30px" text="$l10n_agsBio_cohorts"/>
+            <MultiTextOption profile="agsBioOption" position="430px -14px" size="386px 48px" id="optCohort" onClick="onClickCohort"/>
+            <Text profile="agsBioHead" position="24px -76px" size="280px 28px" text="$l10n_agsBio_column_group"/>
+            <Text profile="agsBioHead" position="312px -76px" size="270px 28px" text="$l10n_agsBio_column_status"/>
+            <Text profile="agsBioHead" position="604px -76px" size="212px 28px" text="$l10n_agsBio_column_quarantine"/>
+            <Bitmap profile="agsBioLine" position="24px -106px" width="792px" name="agsSlot1"/>
+            <Bitmap profile="agsBioRow" position="12px -112px" name="agsSlot1" id="rowCohort1" visible="false"/>
+            <Text profile="agsBioCell" position="24px -112px" size="280px 46px" id="txtName1"/>
+            <Text profile="agsBioCell" position="312px -112px" size="270px 46px" id="txtStatus1"/>
+            <Text profile="agsBioCell" position="604px -112px" size="212px 46px" id="txtQuarantine1"/>
+            <Bitmap profile="agsBioRow" position="12px -161px" name="agsSlot1" id="rowCohort2" visible="false"/>
+            <Text profile="agsBioCell" position="24px -161px" size="280px 46px" id="txtName2"/>
+            <Text profile="agsBioCell" position="312px -161px" size="270px 46px" id="txtStatus2"/>
+            <Text profile="agsBioCell" position="604px -161px" size="212px 46px" id="txtQuarantine2"/>
+            <Bitmap profile="agsBioRow" position="12px -210px" name="agsSlot1" id="rowCohort3" visible="false"/>
+            <Text profile="agsBioCell" position="24px -210px" size="280px 46px" id="txtName3"/>
+            <Text profile="agsBioCell" position="312px -210px" size="270px 46px" id="txtStatus3"/>
+            <Text profile="agsBioCell" position="604px -210px" size="212px 46px" id="txtQuarantine3"/>
+            <Bitmap profile="agsBioRow" position="12px -259px" name="agsSlot1" id="rowCohort4" visible="false"/>
+            <Text profile="agsBioCell" position="24px -259px" size="280px 46px" id="txtName4"/>
+            <Text profile="agsBioCell" position="312px -259px" size="270px 46px" id="txtStatus4"/>
+            <Text profile="agsBioCell" position="604px -259px" size="212px 46px" id="txtQuarantine4"/>
+            <Bitmap profile="agsBioRow" position="12px -308px" name="agsSlot1" id="rowCohort5" visible="false"/>
+            <Text profile="agsBioCell" position="24px -308px" size="280px 46px" id="txtName5"/>
+            <Text profile="agsBioCell" position="312px -308px" size="270px 46px" id="txtStatus5"/>
+            <Text profile="agsBioCell" position="604px -308px" size="212px 46px" id="txtQuarantine5"/>
+            <Bitmap profile="agsBioRow" position="12px -357px" name="agsSlot1" id="rowCohort6" visible="false"/>
+            <Text profile="agsBioCell" position="24px -357px" size="280px 46px" id="txtName6"/>
+            <Text profile="agsBioCell" position="312px -357px" size="270px 46px" id="txtStatus6"/>
+            <Text profile="agsBioCell" position="604px -357px" size="212px 46px" id="txtQuarantine6"/>
+            <Bitmap profile="agsBioRow" position="12px -406px" name="agsSlot1" id="rowCohort7" visible="false"/>
+            <Text profile="agsBioCell" position="24px -406px" size="280px 46px" id="txtName7"/>
+            <Text profile="agsBioCell" position="312px -406px" size="270px 46px" id="txtStatus7"/>
+            <Text profile="agsBioCell" position="604px -406px" size="212px 46px" id="txtQuarantine7"/>
+            <Bitmap profile="agsBioRow" position="12px -455px" name="agsSlot1" id="rowCohort8" visible="false"/>
+            <Text profile="agsBioCell" position="24px -455px" size="280px 46px" id="txtName8"/>
+            <Text profile="agsBioCell" position="312px -455px" size="270px 46px" id="txtStatus8"/>
+            <Text profile="agsBioCell" position="604px -455px" size="212px 46px" id="txtQuarantine8"/>
+        </Bitmap>
     </GuiElement>
 </GUI>

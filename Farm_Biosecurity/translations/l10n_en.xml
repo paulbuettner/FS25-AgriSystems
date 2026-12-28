@@ -18,15 +18,18 @@
         <text name="agsBio_disease_respiratory" text="respiratory"/>
         <text name="agsBio_disease_digestive" text="digestive"/>
         <text name="agsBio_disease_generic" text="general"/>
-        <text name="agsBio_quarantine_remaining" text="Quarantine: %d h left"/>
-        <text name="agsBio_quarantine_waiting" text="Quarantine: request release"/>
-        <text name="agsBio_quarantine_dirty" text="Quarantine: barn too dirty"/>
-        <text name="agsBio_quarantine_sick" text="Quarantine: still sick"/>
-        <text name="agsBio_quarantine_releasing" text="Quarantine: release within the hour"/>
+        <text name="agsBio_quarantine_remaining" text="%d h left"/>
+        <text name="agsBio_quarantine_waiting" text="Request release"/>
+        <text name="agsBio_quarantine_dirty" text="Barn too dirty"/>
+        <text name="agsBio_quarantine_sick" text="Still sick"/>
+        <text name="agsBio_quarantine_releasing" text="Release within the hour"/>
         <text name="agsBio_hint_no_barn" text="Your farm has no animal barn."/>
         <text name="agsBio_hint_empty" text="This barn holds no animals."/>
         <text name="agsBio_hint_disinfecting" text="Disinfectant is taking effect. This takes an in-game hour."/>
         <text name="agsBio_hint_clean_first" text="Clean the barn first. Disinfectant does not work on heavy dirt."/>
         <text name="agsBio_hint_default" text="New animals enter quarantine. A clean barn and quarantine reduce the risk of infection."/>
+        <text name="agsBio_column_group" text="Group (animals)"/>
+        <text name="agsBio_column_status" text="Health"/>
+        <text name="agsBio_column_quarantine" text="Quarantine"/>
     </texts>
 </l10n>

@@ -3,9 +3,25 @@ local Gui = AgriSystemsBiosecurityGui
 
 local MOD_DIR = g_currentModDirectory or ""
 local PAGE_NAME = "menuAgriSystemsBiosecurity"
--- GuiUtils.getUVs expects pixel coordinates as a string, not a Lua table.
--- The generated mod icon is a single 512x512 DXT1 image, so use the full texture.
-local ICON_UVS = "0 0 512 512"
+-- gui/menuIcons.dds holds 4x2 white symbols of 128 px, drawn in tools/artwork.
+local ICON_FILENAME = Utils.getFilename("gui/menuIcons.dds", MOD_DIR)
+local ATLAS_SIZE = {512, 256}
+
+local function getSlotUVs(slot)
+    local x, y = slot % 4 * 128, math.floor(slot / 4) * 128
+    -- The inset keeps neighboring slots out of filtered edges.
+    return GuiUtils.getUVs(string.format("%d %d 124 124", x + 2, y + 2), ATLAS_SIZE)
+end
+
+local function applyArtwork(page)
+    local bitmaps = page:getDescendants(function(element)
+        return type(element.name) == "string" and string.match(element.name, "^agsSlot%d$") ~= nil
+    end)
+    for _, bitmap in ipairs(bitmaps) do
+        bitmap:setImageFilename(ICON_FILENAME)
+        bitmap:setImageUVs(nil, unpack(getSlotUVs(tonumber(string.sub(bitmap.name, -1)))))
+    end
+end
 
 function Gui:loadMap()
     if self.registered then
@@ -21,6 +37,7 @@ function Gui:loadMap()
     local xmlFilename = Utils.getFilename("gui/AgriSystemsBiosecurityMenuPage.xml", MOD_DIR)
 
     g_gui:loadGui(xmlFilename, PAGE_NAME, page, true)
+    applyArtwork(page)
 
     g_inGameMenu.controlIDs[PAGE_NAME] = nil
     g_inGameMenu[PAGE_NAME] = page
@@ -34,8 +51,7 @@ function Gui:loadMap()
         return true
     end)
 
-    local iconFilename = Utils.getFilename("icon_FS25_AgriSystems_FarmBiosecurity.dds", MOD_DIR)
-    g_inGameMenu:addPageTab(page, iconFilename, GuiUtils.getUVs(ICON_UVS))
+    g_inGameMenu:addPageTab(page, ICON_FILENAME, getSlotUVs(0))
     g_inGameMenu:rebuildTabList()
 
     page:initialize()

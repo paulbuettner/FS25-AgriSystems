@@ -7,13 +7,10 @@
         <text name="ags_menu_no_vehicle" text="No vehicle selected"/>
         <text name="ags_menu_unknown_vehicle" text="Unknown vehicle"/>
         <text name="ags_menu_condition" text="Equipment condition"/>
-        <text name="ags_menu_wear" text="Wear"/>
         <text name="ags_menu_calibration" text="Calibration"/>
-        <text name="ags_menu_blockage" text="Average nozzle blockage"/>
-        <text name="ags_menu_residues" text="Residue index (model value)"/>
-        <text name="ags_menu_unavailable" text="Unavailable"/>
+        <text name="ags_menu_blockage" text="Nozzle blockage"/>
+        <text name="ags_menu_residues" text="Residues"/>
         <text name="ags_menu_select_sprayer" text="No AgriSystems-compatible sprayer selected."/>
-        <text name="ags_menu_no_nozzle_data" text="No nozzle data recorded"/>
         <text name="ags_menu_status_live_wear" text="Wear and residue build up while spraying. Repair in the workshop, clean with the buttons below."/>
         <text name="ags_menu_status_foreign_residue" text="Residue of another product in the sprayer. Clean it before switching."/>
         <text name="ags_settings_title" text="Mod settings (host only)"/>
@@ -25,5 +22,10 @@
         <text name="ags_cleaning_flush_lines" text="Flush lines"/>
         <text name="ags_cleaning_clean_filters" text="Clean filters/nozzles"/>
         <text name="ags_cleaning_in_progress" text="Cleaning in progress (%d s remaining)"/>
+        <text name="ags_menu_tank" text="Tank"/>
+        <text name="ags_menu_lines" text="Lines"/>
+        <text name="ags_menu_filters" text="Filters"/>
+        <text name="ags_off" text="Off"/>
+        <text name="ags_on" text="On"/>
     </texts>
 </l10n>

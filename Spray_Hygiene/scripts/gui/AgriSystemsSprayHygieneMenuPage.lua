@@ -27,21 +27,28 @@ end
 function Page:initialize()
     Page:superClass().initialize(self)
     self:refresh()
-    self:refreshSettings()
 end
 
 local function getConfig()
     return AgriSystemsSprayHygiene ~= nil and AgriSystemsSprayHygiene.CONFIG or nil
 end
 
-local function setBinaryOption(element, value)
-    if element ~= nil and type(element.setIsChecked) == "function" then
-        -- Native FS25 API: second argument skips animation, third argument would force a callback.
-        element:setIsChecked(value == true, true, false)
-        -- Also refresh both button selections when the requested state already matches the default.
-        if type(element.updateSelection) == "function" then
-            element:updateSelection()
-        end
+-- Setting an option again would disturb running input, so only do it on a change.
+local function setOption(element, state)
+    if element.state ~= state then element:setState(state) end
+end
+
+-- quality: 1 is good, 0 is bad. Colors are linear RGB.
+local function setBar(element, share, quality)
+    share = math.max(0, math.min(1, share or 0))
+    element:setVisible(share > 0)
+    element:setSize(element.parent.size[1] * share)
+    if quality >= 0.66 then
+        element:setImageColor(nil, 0.25, 0.45, 0.02, 1)
+    elseif quality >= 0.33 then
+        element:setImageColor(nil, 0.85, 0.35, 0.02, 1)
+    else
+        element:setImageColor(nil, 0.6, 0.04, 0.02, 1)
     end
 end
 
@@ -59,53 +66,33 @@ end
 function Page:refreshSettings()
     local c = getConfig()
     if c == nil then return end
-    setBinaryOption(self.optModEnabled, c.enabled ~= false)
-    setBinaryOption(self.optWearEnabled, c.wearEnabled ~= false)
-    setBinaryOption(self.optCalibrationEnabled, c.calibrationEnabled ~= false)
-    if self.optWearRate ~= nil then
-        self.optWearRate:setState(getWearRateIndex(c.wearRateMultiplier or 1))
-    end
+    setOption(self.optModEnabled, c.enabled ~= false and 2 or 1)
+    setOption(self.optWearEnabled, c.wearEnabled ~= false and 2 or 1)
+    setOption(self.optCalibrationEnabled, c.calibrationEnabled ~= false and 2 or 1)
+    setOption(self.optWearRate, getWearRateIndex(c.wearRateMultiplier or 1))
 end
 
-function Page:changeSetting(key, element)
-    if g_server == nil then
-        if self.txtSettingsStatus ~= nil then self.txtSettingsStatus:setText(g_i18n:getText("ags_settings_host_only")) end
-        self:refreshSettings()
-        return
-    end
+function Page:changeSetting(key, value)
     local c = getConfig()
-    if c == nil then return end
-    if element ~= nil then
-        c[key] = element.state == BinaryOptionElement.STATE_RIGHT
-    end
+    if c == nil or g_server == nil then return end
+    c[key] = value
     AgriSystemsSettingsEvent.synchronize()
-    self:refreshSettings()
-    if self.txtSettingsStatus ~= nil then self.txtSettingsStatus:setText(g_i18n:getText("ags_settings_saved_on_save")) end
 end
 
-function Page:onClickToggleMod()
-    self:changeSetting("enabled", self.optModEnabled)
+function Page:onClickModEnabled()
+    self:changeSetting("enabled", self.optModEnabled.state == 2)
 end
 
-function Page:onClickToggleWear()
-    self:changeSetting("wearEnabled", self.optWearEnabled)
+function Page:onClickWearEnabled()
+    self:changeSetting("wearEnabled", self.optWearEnabled.state == 2)
 end
 
-function Page:onClickToggleCalibration()
-    self:changeSetting("calibrationEnabled", self.optCalibrationEnabled)
+function Page:onClickCalibrationEnabled()
+    self:changeSetting("calibrationEnabled", self.optCalibrationEnabled.state == 2)
 end
 
 function Page:onClickWearRate()
-    if g_server == nil then
-        if self.txtSettingsStatus ~= nil then self.txtSettingsStatus:setText(g_i18n:getText("ags_settings_host_only")) end
-        self:refreshSettings()
-        return
-    end
-    local c = getConfig()
-    if c == nil or self.optWearRate == nil then return end
-    c.wearRateMultiplier = WEAR_RATE_VALUES[self.optWearRate.state] or 1.0
-    AgriSystemsSettingsEvent.synchronize()
-    if self.txtSettingsStatus ~= nil then self.txtSettingsStatus:setText(g_i18n:getText("ags_settings_saved_on_save")) end
+    self:changeSetting("wearRateMultiplier", WEAR_RATE_VALUES[self.optWearRate.state] or 1)
 end
 
 function Page:requestCleaningAction(actionName)
@@ -143,9 +130,11 @@ local function formatPercent(value)
     return (string.format("%.1f %%", value):gsub("%.", ","))
 end
 
-local function formatAmount(value)
-    if type(value) ~= "number" then return "-" end
-    return (string.format("%.3f", value):gsub("%.", ","))
+-- percent is nil without a sprayer.
+function Page:showValue(key, percent, highIsGood)
+    local share = (percent or 0) / 100
+    setBar(self["bar" .. key], share, highIsGood and share or 1 - share)
+    self["txt" .. key]:setText(formatPercent(percent))
 end
 
 local function getControlledVehicle()
@@ -218,7 +207,12 @@ end
 function Page:onFrameOpen()
     Page:superClass().onFrameOpen(self)
     self._refreshTimer = 0
-    if g_server == nil then
+    local isHost = g_server ~= nil
+    for _, option in ipairs({self.optModEnabled, self.optWearEnabled, self.optCalibrationEnabled, self.optWearRate}) do
+        option:setDisabled(not isHost)
+    end
+    self.txtSettingsStatus:setText(g_i18n:getText(isHost and "ags_settings_saved_on_save" or "ags_settings_host_only"))
+    if not isHost then
         AgriSystemsSettingsEvent.synchronize()
     end
     self:refresh()
@@ -293,37 +287,31 @@ function Page:refresh()
     self:refreshCleaningButtons(spec)
 
     local displayVehicle = vehicle or controlledVehicle
-    if self.txtVehicleName ~= nil then self.txtVehicleName:setText(getVehicleName(displayVehicle)) end
-    local unavailable = g_i18n:getText("ags_menu_unavailable")
-    if spec == nil then
-        if self.txtCondition ~= nil then self.txtCondition:setText(unavailable) end
-        if self.txtWear ~= nil then self.txtWear:setText(unavailable) end
-        if self.txtCalibration ~= nil then self.txtCalibration:setText(unavailable) end
-        if self.txtBlockage ~= nil then self.txtBlockage:setText(unavailable) end
-        if self.txtResidues ~= nil then self.txtResidues:setText(unavailable) end
-        if self.txtStatus ~= nil then self.txtStatus:setText(g_i18n:getText("ags_menu_select_sprayer")) end
-        return
+    self.txtVehicleName:setText(getVehicleName(displayVehicle))
+    local condition = spec ~= nil and spec.condition or nil
+    local cleaning = spec ~= nil and spec.cleaning or nil
+    local blockage = condition ~= nil and AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(condition) or nil
+    if condition ~= nil then blockage = blockage or 0 end
+    self:showValue("Condition", condition ~= nil and condition.condition or nil, true)
+    self:showValue("Calibration", condition ~= nil and condition.calibration or nil, true)
+    self:showValue("Blockage", blockage, false)
+    for key, compartment in pairs({Tank = "tank", Lines = "lines", Filters = "filters"}) do
+        local residue = nil
+        if cleaning ~= nil then
+            -- Several products add up, so a compartment can exceed its scale.
+            residue = math.min(100, AgriSystemsSprayHygiene.SprayerCleaning.getCompartmentResidue(cleaning, compartment) * 100)
+        end
+        self:showValue(key, residue, false)
     end
 
-    local condition = spec.condition or {}
-    local cleaning = spec.cleaning or {}
-    if self.txtCondition ~= nil then self.txtCondition:setText(formatPercent(condition.condition)) end
-    if self.txtWear ~= nil then self.txtWear:setText(formatPercent(condition.wear)) end
-    if self.txtCalibration ~= nil then self.txtCalibration:setText(formatPercent(condition.calibration)) end
-    if self.txtBlockage ~= nil then
-        local blockage = AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(condition)
-        self.txtBlockage:setText(blockage ~= nil and formatPercent(blockage) or g_i18n:getText("ags_menu_no_nozzle_data"))
-    end
-    local residueTotal = 0
-    if AgriSystemsSprayHygiene ~= nil and AgriSystemsSprayHygiene.SprayerCleaning ~= nil then
-        residueTotal = AgriSystemsSprayHygiene.SprayerCleaning.getTotalResidue(cleaning)
-    end
-    if self.txtResidues ~= nil then self.txtResidues:setText(formatAmount(residueTotal)) end
-    local active = cleaning.activeAction
-    if self.txtStatus ~= nil and active ~= nil then
-        local seconds = math.ceil((active.remainingMs or 0) / 1000)
-        self.txtStatus:setText(string.format(g_i18n:getText("ags_cleaning_in_progress"), seconds))
-    elseif self.txtStatus ~= nil then
+    local active = cleaning ~= nil and cleaning.activeAction or nil
+    self.boxCleaning:setVisible(active ~= nil)
+    if spec == nil then
+        self.txtStatus:setText(g_i18n:getText("ags_menu_select_sprayer"))
+    elseif active ~= nil then
+        setBar(self.barCleaning, 1 - active.remainingMs / active.durationMs, 1)
+        self.txtStatus:setText(string.format(g_i18n:getText("ags_cleaning_in_progress"), math.ceil(active.remainingMs / 1000)))
+    else
         local product = vehicle:getAgriSystemsProductClass()
         local mixed = product ~= nil
             and AgriSystemsSprayHygiene.SprayerCleaning.getForeignResidue(cleaning, product) >= FOREIGN_RESIDUE_WARNING

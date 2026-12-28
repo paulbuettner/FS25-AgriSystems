@@ -1,55 +1,92 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <GUI name="menuAgriSystemsSprayHygiene">
+    <GuiProfiles>
+        <!-- Own profiles: the layout does not depend on sizes and anchors of the base game. -->
+        <Profile name="agsSprayPanel"><anchors value="0 0 1 1"/><pivot value="0 1"/><imageColor value="0.006 0.008 0.009 0.82"/></Profile>
+        <Profile name="agsSprayAccent"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="4px"/><imageColor value="0.25 0.45 0.02 1"/></Profile>
+        <Profile name="agsSprayLine"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="2px"/><imageColor value="1 1 1 0.12"/></Profile>
+        <Profile name="agsSprayIcon"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="30px 30px"/><imageColor value="0.85 0.87 0.88 1"/></Profile>
+        <Profile name="agsSprayTrack"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="14px"/><imageColor value="1 1 1 0.1"/></Profile>
+        <Profile name="agsSprayFill"><anchors value="0 0 0 0"/><pivot value="0 0"/><height value="14px"/><imageColor value="0.25 0.45 0.02 1"/></Profile>
+        <Profile name="agsSprayTitle" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="22px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="true"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="1 1 1 1"/></Profile>
+        <Profile name="agsSprayHead" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="15px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="0.45 0.48 0.5 1"/></Profile>
+        <Profile name="agsSprayLabel" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="17px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="0.85 0.87 0.88 1"/></Profile>
+        <Profile name="agsSprayValue" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="17px"/><textAlignment value="right"/><textVerticalAlignment value="middle"/><textBold value="true"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="1 1 1 1"/></Profile>
+        <Profile name="agsSprayNote" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="16px"/><textAlignment value="left"/><textVerticalAlignment value="top"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="4"/><textColor value="0.65 0.68 0.7 1"/></Profile>
+        <Profile name="agsSprayCell" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="16px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="2"/><textColor value="0.85 0.87 0.88 1"/></Profile>
+        <Profile name="agsSprayOption" extends="fs25_multiTextOption"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="230px 48px"/></Profile>
+    </GuiProfiles>
+
     <GuiElement profile="fs25_menuContainer">
         <GuiElement profile="fs25_menuHeaderPanel">
             <Bitmap profile="fs25_menuHeaderIconBg">
-                <Bitmap profile="fs25_menuHeaderIcon" size="50px 50px"/>
+                <Bitmap profile="fs25_menuHeaderIcon" size="50px 50px" name="agsSlot0"/>
             </Bitmap>
-            <Text profile="fs25_menuHeaderTitle" id="txtHeader" text="$l10n_ags_menu_title" size="650px 32px"/>
+            <Text profile="fs25_menuHeaderTitle" text="$l10n_ags_menu_title" size="650px 32px"/>
         </GuiElement>
 
-        <!-- Two-column layout keeps status and settings inside the visible menu frame. -->
-        <GuiElement profile="fs25_statisticsHeaderBox" position="0px -90px" size="450px 500px">
-            <Text profile="dialogTitle" text="$l10n_ags_menu_vehicle" position="0px -24px"/>
-            <Text profile="fs25_textDefault" id="txtVehicleName" position="0px -68px" size="420px 32px"/>
+        <!-- Bitmaps named agsSlotN show slot N of gui/menuIcons.dds, slot 1 is plain white. -->
+        <Bitmap profile="agsSprayPanel" position="0px -90px" size="780px 520px" name="agsSlot1">
+            <Bitmap profile="agsSprayAccent" position="0px 0px" width="780px" name="agsSlot1"/>
+            <Bitmap profile="agsSprayIcon" position="24px -22px" name="agsSlot0"/>
+            <Text profile="agsSprayTitle" position="66px -22px" size="690px 30px" id="txtVehicleName"/>
+            <Bitmap profile="agsSprayIcon" position="24px -80px" name="agsSlot2"/>
+            <Text profile="agsSprayLabel" position="66px -80px" size="262px 30px" text="$l10n_ags_menu_condition"/>
+            <Bitmap profile="agsSprayTrack" position="340px -88px" width="290px" name="agsSlot1">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barCondition"/>
+            </Bitmap>
+            <Text profile="agsSprayValue" position="646px -80px" size="110px 30px" id="txtCondition"/>
+            <Bitmap profile="agsSprayIcon" position="24px -124px" name="agsSlot3"/>
+            <Text profile="agsSprayLabel" position="66px -124px" size="262px 30px" text="$l10n_ags_menu_calibration"/>
+            <Bitmap profile="agsSprayTrack" position="340px -132px" width="290px" name="agsSlot1">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barCalibration"/>
+            </Bitmap>
+            <Text profile="agsSprayValue" position="646px -124px" size="110px 30px" id="txtCalibration"/>
+            <Bitmap profile="agsSprayIcon" position="24px -168px" name="agsSlot4"/>
+            <Text profile="agsSprayLabel" position="66px -168px" size="262px 30px" text="$l10n_ags_menu_blockage"/>
+            <Bitmap profile="agsSprayTrack" position="340px -176px" width="290px" name="agsSlot1">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barBlockage"/>
+            </Bitmap>
+            <Text profile="agsSprayValue" position="646px -168px" size="110px 30px" id="txtBlockage"/>
+            <Bitmap profile="agsSprayLine" position="24px -222px" width="732px" name="agsSlot1"/>
+            <Text profile="agsSprayHead" position="24px -232px" size="732px 28px" text="$l10n_ags_menu_residues"/>
+            <Bitmap profile="agsSprayIcon" position="24px -268px" name="agsSlot5"/>
+            <Text profile="agsSprayLabel" position="66px -268px" size="262px 30px" text="$l10n_ags_menu_tank"/>
+            <Bitmap profile="agsSprayTrack" position="340px -276px" width="290px" name="agsSlot1">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barTank"/>
+            </Bitmap>
+            <Text profile="agsSprayValue" position="646px -268px" size="110px 30px" id="txtTank"/>
+            <Bitmap profile="agsSprayIcon" position="24px -312px" name="agsSlot6"/>
+            <Text profile="agsSprayLabel" position="66px -312px" size="262px 30px" text="$l10n_ags_menu_lines"/>
+            <Bitmap profile="agsSprayTrack" position="340px -320px" width="290px" name="agsSlot1">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barLines"/>
+            </Bitmap>
+            <Text profile="agsSprayValue" position="646px -312px" size="110px 30px" id="txtLines"/>
+            <Bitmap profile="agsSprayIcon" position="24px -356px" name="agsSlot7"/>
+            <Text profile="agsSprayLabel" position="66px -356px" size="262px 30px" text="$l10n_ags_menu_filters"/>
+            <Bitmap profile="agsSprayTrack" position="340px -364px" width="290px" name="agsSlot1">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barFilters"/>
+            </Bitmap>
+            <Text profile="agsSprayValue" position="646px -356px" size="110px 30px" id="txtFilters"/>
+            <Bitmap profile="agsSprayLine" position="24px -410px" width="732px" name="agsSlot1"/>
+            <Text profile="agsSprayNote" position="24px -424px" size="732px 54px" id="txtStatus" textMaxNumLines="2"/>
+            <Bitmap profile="agsSprayTrack" position="24px -486px" width="732px" name="agsSlot1" id="boxCleaning" visible="false">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="732px" name="agsSlot1" id="barCleaning"/>
+            </Bitmap>
+        </Bitmap>
 
-            <ThreePartBitmap profile="fs25_lineSeparatorTop" position="0px -112px" width="430px"/>
-            <Text profile="fs25_textDefault" text="$l10n_ags_menu_condition" position="0px -142px" size="215px 30px"/>
-            <Text profile="fs25_textDefault" id="txtCondition" position="225px -142px" size="205px 30px"/>
-
-            <Text profile="fs25_textDefault" text="$l10n_ags_menu_wear" position="0px -188px" size="215px 30px"/>
-            <Text profile="fs25_textDefault" id="txtWear" position="225px -188px" size="205px 30px"/>
-
-            <ThreePartBitmap profile="fs25_lineSeparatorTop" position="0px -228px" width="430px"/>
-            <Text profile="fs25_textDefault" text="$l10n_ags_menu_calibration" position="0px -258px" size="215px 30px"/>
-            <Text profile="fs25_textDefault" id="txtCalibration" position="225px -258px" size="205px 30px"/>
-
-            <Text profile="fs25_textDefault" text="$l10n_ags_menu_blockage" position="0px -304px" size="215px 44px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtBlockage" position="225px -304px" size="205px 44px"/>
-
-            <ThreePartBitmap profile="fs25_lineSeparatorTop" position="0px -354px" width="430px"/>
-            <Text profile="fs25_textDefault" text="$l10n_ags_menu_residues" position="0px -384px" size="215px 44px" textMaxNumLines="2"/>
-            <Text profile="fs25_textDefault" id="txtResidues" position="225px -384px" size="205px 44px"/>
-
-            <Text profile="fs25_textDefault" id="txtStatus" position="0px -445px" size="430px 45px" textMaxNumLines="2"/>
-        </GuiElement>
-
-        <GuiElement profile="fs25_statisticsHeaderBox" position="475px -90px" size="460px 500px">
-            <Text profile="dialogTitle" text="$l10n_ags_settings_title" position="0px -24px"/>
-            <Text profile="fs25_textDefault" text="$l10n_ags_setting_mod_enabled" position="0px -78px" size="245px 42px"/>
-            <BinaryOption profile="fs25_binaryOption" id="optModEnabled" onClick="onClickToggleMod" position="255px -70px" size="185px 48px"/>
-
-            <Text profile="fs25_textDefault" text="$l10n_ags_setting_wear_enabled" position="0px -138px" size="245px 42px"/>
-            <BinaryOption profile="fs25_binaryOption" id="optWearEnabled" onClick="onClickToggleWear" position="255px -130px" size="185px 48px"/>
-
-            <Text profile="fs25_textDefault" text="$l10n_ags_setting_calibration_enabled" position="0px -198px" size="245px 42px"/>
-            <BinaryOption profile="fs25_binaryOption" id="optCalibrationEnabled" onClick="onClickToggleCalibration" position="255px -190px" size="185px 48px"/>
-
-            <Text profile="fs25_textDefault" text="$l10n_ags_setting_wear_rate" position="0px -258px" size="245px 42px"/>
-            <MultiTextOption profile="fs25_multiTextOption" id="optWearRate" onClick="onClickWearRate" position="255px -250px" size="185px 48px" texts="0,5x|1,0x|1,5x|2,0x|2,5x|3,0x"/>
-
-            <Text profile="fs25_textDefault" id="txtSettingsStatus" position="0px -330px" size="430px 50px" textMaxNumLines="2"/>
-
-        </GuiElement>
+        <Bitmap profile="agsSprayPanel" position="800px -90px" size="560px 520px" name="agsSlot1">
+            <Bitmap profile="agsSprayAccent" position="0px 0px" width="560px" name="agsSlot1"/>
+            <Text profile="agsSprayTitle" position="24px -22px" size="512px 30px" text="$l10n_ags_settings_title"/>
+            <Text profile="agsSprayCell" position="24px -80px" size="272px 48px" text="$l10n_ags_setting_mod_enabled"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -80px" id="optModEnabled" onClick="onClickModEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -142px" size="272px 48px" text="$l10n_ags_setting_wear_enabled"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -142px" id="optWearEnabled" onClick="onClickWearEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -204px" size="272px 48px" text="$l10n_ags_setting_calibration_enabled"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -204px" id="optCalibrationEnabled" onClick="onClickCalibrationEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -266px" size="272px 48px" text="$l10n_ags_setting_wear_rate"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -266px" id="optWearRate" onClick="onClickWearRate" texts="0,5x|1,0x|1,5x|2,0x|2,5x|3,0x"/>
+            <Text profile="agsSprayNote" position="24px -424px" size="512px 54px" id="txtSettingsStatus" textMaxNumLines="2"/>
+        </Bitmap>
     </GuiElement>
 </GUI>

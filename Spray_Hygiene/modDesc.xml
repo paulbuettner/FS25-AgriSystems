@@ -2,7 +2,7 @@
 <modDesc descVersion="116">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>1.2.0.0</version>
+    <version>1.3.0.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -12,7 +12,7 @@
 
 Features:
 - Works with vehicles that use the sprayer function of the base game.
-- Own page in the in-game menu with condition, wear, calibration, nozzle blockage and residues.
+- Own page in the in-game menu with condition, calibration, nozzle blockage and residues.
 - Three cleaning steps with duration and cost: rinse tank, flush lines, clean filters and nozzles.
 - Warning when residues of another product are still in the sprayer.
 - Repairs in the workshop restore condition and calibration.
@@ -24,6 +24,11 @@ Get into the vehicle, open the in-game menu and select the AgriSystems page. Sta
 Good to know:
 Application rate, consumption and yield stay as in the base game. The values show the state of the machine and do not reduce the spraying result.
 
+Changelog 1.3.0.0:
+- New logo and menu symbols.
+- Redesigned menu page with bars and clearer columns.
+- Settings now use arrow selectors and no longer lose input.
+
 Changelog 1.2.0.0:
 - Spraying now builds up residues in tank, lines and filters and slowly blocks nozzles.
 - Cleaning removes residues and nozzle blockage; workshop repairs restore condition and calibration.
@@ -34,7 +39,7 @@ Changelog 1.2.0.0:
 
 Funktionen:
 - Funktioniert mit Fahrzeugen, die die Spritzfunktion des Grundspiels nutzen.
-- Eigene Seite im Spielmenü mit Zustand, Verschleiß, Kalibrierung, Düsenverstopfung und Rückständen.
+- Eigene Seite im Spielmenü mit Zustand, Kalibrierung, Düsenverstopfung und Rückständen.
 - Drei Reinigungsschritte mit Dauer und Kosten: Tank spülen, Leitungen spülen, Filter und Düsen reinigen.
 - Warnung, wenn noch Reste eines anderen Mittels im Gerät sind.
 - Eine Reparatur in der Werkstatt stellt Zustand und Kalibrierung wieder her.
@@ -45,6 +50,11 @@ Steig in das Fahrzeug, öffne das Spielmenü und wähle die AgriSystems-Seite. D
 
 Gut zu wissen:
 Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Die Werte zeigen den Zustand des Geräts und verschlechtern das Spritzergebnis nicht.
+
+Changelog 1.3.0.0:
+- Neues Logo und neue Menüsymbole.
+- Menüseite neu gestaltet, mit Balken und klareren Spalten.
+- Einstellungen haben jetzt Pfeiltasten und verlieren keine Eingaben mehr.
 
 Changelog 1.2.0.0:
 - Beim Spritzen entstehen Rückstände in Tank, Leitungen und Filtern, Düsen verstopfen langsam.
