@@ -20,6 +20,12 @@ Second run the same day with Spray 1.3.0.0 / Farm 1.2.0.0:
 
 GIANTS TestRunner 0.9.25 with Spray 1.3.3.0 / Farm 1.2.3.0: 14 of 15 modules pass for both. The only error was `descVersion` 116 instead of 117, changed in 1.3.4.0 / 1.2.4.0 and not rerun yet.
 
+GIANTS TestRunner 0.9.25 (game 1.26.0.0, Editor 10.0.14), 2026-12-29, both 0.10.1.0:
+
+- Spray 14 of 15, Farm 11 of 15 modules pass. `descVersion` is no longer reported.
+- Both: version below 1.0.0.0 is rejected. Expected until the public version.
+- Farm: `dirtPatches.i3d` has no binary `.shapes` file (I3DCheck and EditorCheck). ShaderCheckEditor: its material configuration (alpha blend, diffuse, gloss, decal) is not in the shader cache, which only matters on consoles.
+
 2026-12-29, both 0.10.1.0, single player (log; user report "everything worked", without listing single features; multiplayer not tested):
 
 - No errors or Lua call stacks from the mods. The only warning of ours is the known non-binary mesh in `dirtPatches.i3d`.
