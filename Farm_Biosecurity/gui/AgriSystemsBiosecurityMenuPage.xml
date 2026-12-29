@@ -2,20 +2,130 @@
 <GUI name="menuAgriSystemsBiosecurity">
     <GuiProfiles>
         <!-- Own profiles: the layout does not depend on sizes and anchors of the base game. -->
-        <Profile name="agsBioPanel"><anchors value="0 0 1 1"/><pivot value="0 1"/><imageColor value="0.006 0.008 0.009 0.23"/></Profile>
-        <Profile name="agsBioAccent"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="4px"/><imageColor value="0.25 0.45 0.02 0.28"/></Profile>
-        <Profile name="agsBioRow"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="816px 46px"/><imageColor value="0.25 0.45 0.02 0.07"/></Profile>
-        <Profile name="agsBioLine"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="2px"/><imageColor value="1 1 1 0.035"/></Profile>
-        <Profile name="agsBioIcon"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="30px 30px"/><imageColor value="0.85 0.87 0.88 1"/></Profile>
-        <Profile name="agsBioTrack"><anchors value="0 0 1 1"/><pivot value="0 1"/><height value="14px"/><imageColor value="1 1 1 0.028"/></Profile>
-        <Profile name="agsBioFill"><anchors value="0 0 0 0"/><pivot value="0 0"/><height value="14px"/><imageColor value="0.25 0.45 0.02 0.28"/></Profile>
-        <Profile name="agsBioTitle" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="22px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="true"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="1 1 1 1"/></Profile>
-        <Profile name="agsBioHead" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="15px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="0.45 0.48 0.5 1"/></Profile>
-        <Profile name="agsBioLabel" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="17px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="0.85 0.87 0.88 1"/></Profile>
-        <Profile name="agsBioValue" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="17px"/><textAlignment value="right"/><textVerticalAlignment value="middle"/><textBold value="true"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="1"/><textColor value="1 1 1 1"/></Profile>
-        <Profile name="agsBioNote" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="16px"/><textAlignment value="left"/><textVerticalAlignment value="top"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="4"/><textColor value="0.65 0.68 0.7 1"/></Profile>
-        <Profile name="agsBioCell" extends="fs25_textDefault"><anchors value="0 0 1 1"/><pivot value="0 1"/><textSize value="16px"/><textAlignment value="left"/><textVerticalAlignment value="middle"/><textBold value="false"/><textUpperCase value="false"/><textAutoWidth value="false"/><textAutoHeight value="false"/><textMaxNumLines value="2"/><textColor value="0.85 0.87 0.88 1"/></Profile>
-        <Profile name="agsBioOption" extends="fs25_multiTextOption"><anchors value="0 0 1 1"/><pivot value="0 1"/><size value="230px 48px"/></Profile>
+        <Profile name="agsBioPanel">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <imageColor value="0.006 0.008 0.009 0.23"/>
+        </Profile>
+        <Profile name="agsBioAccent">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <height value="4px"/>
+            <imageColor value="0.25 0.45 0.02 0.28"/>
+        </Profile>
+        <Profile name="agsBioRow">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <size value="816px 46px"/>
+            <imageColor value="0.25 0.45 0.02 0.07"/>
+        </Profile>
+        <Profile name="agsBioLine">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <height value="2px"/>
+            <imageColor value="1 1 1 0.035"/>
+        </Profile>
+        <Profile name="agsBioIcon">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <size value="30px 30px"/>
+            <imageColor value="0.85 0.87 0.88 1"/>
+        </Profile>
+        <Profile name="agsBioTrack">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <height value="14px"/>
+            <imageColor value="1 1 1 0.028"/>
+        </Profile>
+        <Profile name="agsBioFill">
+            <anchors value="0 0 0 0"/>
+            <pivot value="0 0"/>
+            <height value="14px"/>
+            <imageColor value="0.25 0.45 0.02 0.28"/>
+        </Profile>
+        <Profile name="agsBioTitle" extends="fs25_textDefault">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <textSize value="22px"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+            <textBold value="true"/>
+            <textUpperCase value="false"/>
+            <textAutoWidth value="false"/>
+            <textAutoHeight value="false"/>
+            <textMaxNumLines value="1"/>
+            <textColor value="1 1 1 1"/>
+        </Profile>
+        <Profile name="agsBioHead" extends="fs25_textDefault">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <textSize value="15px"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+            <textBold value="false"/>
+            <textUpperCase value="false"/>
+            <textAutoWidth value="false"/>
+            <textAutoHeight value="false"/>
+            <textMaxNumLines value="1"/>
+            <textColor value="0.45 0.48 0.5 1"/>
+        </Profile>
+        <Profile name="agsBioLabel" extends="fs25_textDefault">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <textSize value="17px"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+            <textBold value="false"/>
+            <textUpperCase value="false"/>
+            <textAutoWidth value="false"/>
+            <textAutoHeight value="false"/>
+            <textMaxNumLines value="1"/>
+            <textColor value="0.85 0.87 0.88 1"/>
+        </Profile>
+        <Profile name="agsBioValue" extends="fs25_textDefault">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <textSize value="17px"/>
+            <textAlignment value="right"/>
+            <textVerticalAlignment value="middle"/>
+            <textBold value="true"/>
+            <textUpperCase value="false"/>
+            <textAutoWidth value="false"/>
+            <textAutoHeight value="false"/>
+            <textMaxNumLines value="1"/>
+            <textColor value="1 1 1 1"/>
+        </Profile>
+        <Profile name="agsBioNote" extends="fs25_textDefault">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <textSize value="16px"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="top"/>
+            <textBold value="false"/>
+            <textUpperCase value="false"/>
+            <textAutoWidth value="false"/>
+            <textAutoHeight value="false"/>
+            <textMaxNumLines value="4"/>
+            <textColor value="0.65 0.68 0.7 1"/>
+        </Profile>
+        <Profile name="agsBioCell" extends="fs25_textDefault">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <textSize value="16px"/>
+            <textAlignment value="left"/>
+            <textVerticalAlignment value="middle"/>
+            <textBold value="false"/>
+            <textUpperCase value="false"/>
+            <textAutoWidth value="false"/>
+            <textAutoHeight value="false"/>
+            <textMaxNumLines value="2"/>
+            <textColor value="0.85 0.87 0.88 1"/>
+        </Profile>
+        <Profile name="agsBioOption" extends="fs25_multiTextOption">
+            <anchors value="0 0 1 1"/>
+            <pivot value="0 1"/>
+            <size value="230px 48px"/>
+        </Profile>
     </GuiProfiles>
 
     <GuiElement profile="fs25_menuContainer">

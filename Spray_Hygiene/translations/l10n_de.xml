@@ -14,8 +14,10 @@
         <text name="ags_menu_status_live_wear" text="Verschleiß und Rückstände entstehen beim Spritzen. Reparatur in der Werkstatt, Reinigung über die Tasten unten."/>
         <text name="ags_menu_status_foreign_residue" text="Reste eines anderen Mittels im Gerät. Vor dem Spritzen reinigen."/>
         <text name="ags_settings_title" text="Mod-Einstellungen (nur Host)"/>
-        <text name="ags_setting_mod_enabled" text="AgriSystems aktiv"/><text name="ags_setting_wear_enabled" text="Verschleiß"/>
-        <text name="ags_setting_calibration_enabled" text="Kalibrierungsabnahme"/><text name="ags_setting_wear_rate" text="Verschleißrate"/>
+        <text name="ags_setting_mod_enabled" text="AgriSystems aktiv"/>
+        <text name="ags_setting_wear_enabled" text="Verschleiß"/>
+        <text name="ags_setting_calibration_enabled" text="Kalibrierungsabnahme"/>
+        <text name="ags_setting_wear_rate" text="Verschleißrate"/>
         <text name="ags_settings_host_only" text="Nur der Host kann diese Einstellungen ändern"/>
         <text name="ags_settings_saved_on_save" text="Einstellungen werden mit dem Spielstand gespeichert"/>
         <text name="ags_cleaning_rinse_tank" text="Tank spülen"/>

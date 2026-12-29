@@ -93,8 +93,6 @@ function Mod:saveSettingsToSavegame(missionInfo)
 
     if saved == false then
         log("ERROR: failed to write savegame settings.")
-    else
-        log("Saved mod settings to the current savegame.")
     end
 end
 
@@ -115,7 +113,6 @@ function Mod:installSavegameSettingsHook()
         end
     )
     self._savegameSettingsHookInstalled = true
-    log("Savegame settings hook installed.")
 end
 
 function Mod:loadMap()
