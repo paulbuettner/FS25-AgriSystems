@@ -460,16 +460,32 @@ function Simulation.setBarnLoad(hygiene, dirt, contamination)
     return Hygiene.setLoad(hygiene, SURFACE, dirt, contamination)
 end
 
--- Share of the output that remains (0..1). Sick animals give less, by severity and number.
-function Simulation.getProductivity(state, config)
+-- Share of the animals (0..1), of one group or the whole barn, that remains after the loss
+-- of each sick one.
+local function getRemaining(state, groupId, getLoss)
     local total, loss = 0, 0
-    for _, record in pairs(state.groups) do
-        total = total + record.numAnimals
-        for _, animal in ipairs(record.animals) do
-            if Disease.isSick(animal.disease) then loss = loss + getWeight(record) * animal.disease.severity end
+    for id, record in pairs(state.groups) do
+        if groupId == nil or id == groupId then
+            total = total + record.numAnimals
+            for _, animal in ipairs(record.animals) do
+                if Disease.isSick(animal.disease) then loss = loss + getWeight(record) * getLoss(animal.disease.severity) end
+            end
         end
     end
-    return total > 0 and 1 - config.disease.productivityLoss * loss / total or 1
+    return total > 0 and math.max(0, 1 - loss / total) or 1
+end
+
+-- Share of milk, eggs and wool that remains: the sicker an animal, the less it gives, down to none.
+function Simulation.getProductivity(state, config)
+    local full = config.disease.noOutputSeverity
+    return getRemaining(state, nil, function(severity) return math.min(1, severity / full) end)
+end
+
+-- Share of the animals that are well enough to have offspring.
+function Simulation.getFertileShare(state, groupId, config)
+    return getRemaining(state, groupId, function(severity)
+        return severity >= config.disease.breedingStopSeverity and 1 or 0
+    end)
 end
 
 -- What a farmer should be told after the state changed from old to new.

@@ -8,7 +8,7 @@ Two independent script mods for Farming Simulator 25. Use either one alone or bo
 - **[[Farm Biosecurity|Farm-Biosecurity]]**: barns and animals get dirty, diseases spread, and you decide on cleaning, quarantine, the vet and treatment.
 
 > [!NOTE]
-> **Version 0.10.0.0, in testing.** There is no public release yet. The newest features and multiplayer still need a test in the game. Back up your savegame first.
+> **Version 0.10, in testing.** There is no public release yet. The newest features and multiplayer still need a test in the game. Back up your savegame first.
 
 ## Pages
 

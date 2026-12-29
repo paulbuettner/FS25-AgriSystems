@@ -18,7 +18,8 @@ local VALUES = {
         sheddingPerHour = {0.03, 0, 1},
         immunityHours = {360, 1, 100000},
         carcassPerHour = {0.02, 0, 1}, -- germs per dead animal that lies in the barn
-        productivityLoss = {0.6, 0, 1} -- at full severity in the whole barn
+        noOutputSeverity = {0.5, 0.01, 1}, -- this sick an animal gives nothing at all, below it less
+        breedingStopSeverity = {0.3, 0, 1} -- this sick an animal has no offspring
     },
     animals = {
         dirtPerHour = {0.004, 0, 1}

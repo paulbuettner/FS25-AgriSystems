@@ -92,6 +92,28 @@ local function getText(key)
     return g_i18n:getText(key, MOD_NAME)
 end
 
+-- Once a month the base game asks every cluster for its offspring. Sick animals have none.
+function Spec.onPeriodChanged(barn, superFunc, ...)
+    local spec, system = barn[SPEC_TABLE_NAME], g_currentMission.animalSystem
+    local limited = {}
+    for _, cluster in ipairs(spec ~= nil and barn.isServer and barn:getClusters() or {}) do
+        local subType = system:getSubTypeByIndex(cluster:getSubTypeIndex())
+        local share = subType ~= nil and Simulation.getFertileShare(spec.state, subType.name, Mod.CONFIG) or 1
+        if share < 1 and cluster.updateReproduction ~= nil then
+            local own, native = rawget(cluster, "updateReproduction"), cluster.updateReproduction
+            cluster.updateReproduction = function(...) return math.floor((native(...) or 0) * share + 0.5) end
+            limited[cluster] = own or false
+        end
+    end
+    superFunc(barn, ...)
+    for cluster, own in pairs(limited) do cluster.updateReproduction = own or nil end
+end
+
+if PlaceableHusbandryAnimals.onPeriodChanged ~= nil then
+    PlaceableHusbandryAnimals.onPeriodChanged =
+        Utils.overwrittenFunction(PlaceableHusbandryAnimals.onPeriodChanged, Spec.onPeriodChanged)
+end
+
 function Spec.getCohortTitle(id)
     local subType = g_currentMission.animalSystem:getSubTypeByName(id)
     local title = subType ~= nil and g_fillTypeManager:getFillTypeTitleByIndex(subType.fillTypeIndex) or nil
@@ -116,6 +138,8 @@ function Spec:updateInfo(superFunc, infoTable)
     -- The production display of the game does not know about this loss.
     local productivity = Simulation.getProductivity(spec.state, Mod.CONFIG)
     if productivity < 0.995 then addPercent("agsBio_outputLoss", 1 - productivity, true) end
+    local fertile = Simulation.getFertileShare(spec.state, nil, Mod.CONFIG)
+    if fertile < 0.995 then addPercent("agsBio_breedingStop", 1 - fertile, true) end
     for _, id in ipairs(Simulation.getGroupIds(spec.state)) do
         local record = spec.state.groups[id]
         if Simulation.getNumSick(record) > 0 then

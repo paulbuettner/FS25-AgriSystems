@@ -34,7 +34,8 @@ Jeder Stall hat seinen eigenen Zustand. Alle Zeiten auf dieser Seite sind Spiels
 - Eine Tierart, die neu in einen Stall kommt, bringt in etwa 1 von 10 Fällen eine Krankheit mit.
 - Kranke Tiere stecken andere an und hinterlassen Keime im Stall.
 - Nach der Genesung ist ein Tier 360 Stunden (15 Tage) immun.
-- Kranke Tiere bringen weniger Ertrag. Das Menü zeigt den Ausfall.
+- **Je kränker ein Tier, desto weniger Milch, Eier und Wolle gibt es,** ab 50 % Schweregrad gar nichts. Mist und Gülle bleiben. Das Menü zeigt den Ausfall.
+- **Schwer kranke Tiere bekommen keinen Nachwuchs** (ab 30 % Schweregrad).
 - **Tiere können sterben**, und zwar in der zweiten Hälfte einer Krankheit, die niemand behandelt. Schmutzige Tiere sind stärker gefährdet.
 - **Gruppe behandeln** kostet 25 je ansteckendem Tier. Die Tiere stecken dann keine anderen mehr an und genesen schneller.
 
@@ -67,5 +68,5 @@ Der Wert von 0 bis 100 setzt sich aus Gesundheit (40 %), Stallhygiene (30 %) und
 ## Gut zu wissen
 
 - Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund.
-- Die Werte des Grundspiels für Gesundheit und Vermehrung bleiben unverändert.
+- Die Gesundheitswerte des Grundspiels bleiben unverändert.
 - In sehr großen Gruppen steht ein simuliertes Tier für mehrere echte. Die Grenze liegt bei 60 je Gruppe.

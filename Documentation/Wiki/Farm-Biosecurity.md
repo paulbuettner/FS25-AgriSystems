@@ -34,7 +34,8 @@ Every barn has its own state. All times on this page are in-game hours.
 - An animal type that is new to a barn brings a disease along in about 1 of 10 cases.
 - Sick animals infect others and leave germs in the barn.
 - After recovery an animal is immune for 360 hours (15 days).
-- Sick animals produce less. The menu shows the loss.
+- **The sicker an animal, the less milk, eggs and wool it gives,** from 50 % severity nothing. Manure and slurry stay. The menu shows the loss.
+- **Badly sick animals have no offspring** (from 30 % severity).
 - **Animals can die** in the second half of an illness that nobody treats. Dirty animals are at higher risk.
 - **Treat group** costs 25 per contagious animal. The animals stop infecting others and recover faster.
 
@@ -67,5 +68,5 @@ The score from 0 to 100 combines health (40 %), barn hygiene (30 %) and quaranti
 ## Good to know
 
 - Animals that are already in the barn when you install the mod count as healthy.
-- Health and reproduction values of the base game stay unchanged.
+- Health values of the base game stay unchanged.
 - In very large groups, one simulated animal stands for several real ones. The limit is 60 per group.

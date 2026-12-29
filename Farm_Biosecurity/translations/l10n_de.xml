@@ -80,5 +80,6 @@
         <text name="agsBio_column_time" text="Zeit"/>
         <text name="agsBio_column_event" text="Ereignis"/>
         <text name="agsBio_column_cost" text="Kosten"/>
+        <text name="agsBio_breedingStop" text="Ohne Nachwuchs"/>
     </texts>
 </l10n>

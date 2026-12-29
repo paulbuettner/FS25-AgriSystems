@@ -4,6 +4,12 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
 Neither mod is released yet, so both are numbered below 1.0 again. The entries from 1.0.0.0 to 1.5.1.0 are older internal builds; their numbers stay, because logs and test notes name them.
 
+## [Farm Biosecurity 0.10.1.0] - 2026-12-29
+Not tested in the game yet.
+### Changed
+- Sick animals give less milk, eggs and wool by severity, from 50 % severity nothing (before: at most 60 % less). Manure and slurry stay.
+- Badly sick animals have no offspring. The info box at the barn shows the share.
+
 ## [Spray & Hygiene 0.10.0.0, Farm Biosecurity 0.10.0.0] - 2026-12-29
 Not tested in the game yet.
 ### Added

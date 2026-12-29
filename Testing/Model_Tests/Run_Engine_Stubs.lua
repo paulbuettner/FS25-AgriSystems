@@ -806,7 +806,16 @@ barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.severity = 0.5
 assert(H.updateProduction(barn, function(_, food) return food end, 0.8) < 0.8, "sick animals produce normally")
 local info = {}
 H.updateInfo(barn, noop, info)
-assert(#info == 4 and info[3].title == "agsBio_outputLoss" and info[4].accentuate)
+assert(#info == 5 and info[3].title == "agsBio_outputLoss" and info[4].title == "agsBio_breedingStop" and info[5].accentuate)
+-- Offspring: the healthy share of what the base game calculates, and the cluster is restored.
+local breeding = setmetatable({getSubTypeIndex = function() return 1 end},
+    {__index = {updateReproduction = function() return 8 end}})
+local realClusters, born = barn.clusters, nil
+barn.clusters = {breeding}
+H.onPeriodChanged(barn, function() born = breeding:updateReproduction() end)
+assert(born == math.floor(8 * bio.Simulation.getFertileShare(barnSpec.state, "COW_HOLSTEIN", bio.CONFIG) + 0.5))
+assert(born < 8 and rawget(breeding, "updateReproduction") == nil, "offspring of sick animals")
+barn.clusters = realClusters
 g_currentMission.money = 1000
 assert(not H.requestAgriSystemsBiosecurityAction(barn, "treatGroup", "COW_HOLSTEIN", connection(7)), "treated without diagnosis")
 assert(H.requestAgriSystemsBiosecurityAction(barn, "examineGroup", "COW_HOLSTEIN", connection(7)))

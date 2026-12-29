@@ -67,6 +67,10 @@ New in Spray 0.10.0.0 / Farm 0.10.0.0, all untested:
 - Barn log as last entry of the group selection: times, events and costs, also after a reload and for a second player.
 - The menu pages with the new rows and options have no overlapping text.
 
+New in Farm 0.10.1.0, untested:
+- Set sick animals and severity 25 %: about half the milk, eggs or wool of those animals. At 50 % none, manure and slurry still grow.
+- Change the month with sick animals in the barn: no or fewer offspring. After recovery offspring come again.
+
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.

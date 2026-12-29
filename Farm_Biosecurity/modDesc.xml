@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>0.10.0.0</version>
+ <version>0.10.1.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -16,14 +16,17 @@ Features:
 - Barn log with outbreaks, deaths and your actions.
 - Every animal gets dirty and sick on its own and can infect others. A long untreated illness can kill it.
 - Clean by hand: horse brush, high-pressure washer, shovel or bucket on a vehicle.
-- Neglected barns get dirty visibly. Sick animals produce less.
+- Neglected barns get dirty visibly. The sicker an animal, the less milk, eggs or wool it gives, down to none. Badly sick ones have no offspring. Manure and slurry stay.
 
 How to use:
 Open the in-game menu, select the AgriSystems page and choose a barn. Clean first, then disinfect: the disinfectant does not work on heavy dirt and needs one in-game hour. If animals are sick, call the vet before you treat them. Request the release from quarantine yourself. It is granted when the time is over, the animals are no longer sick and the barn is clean enough.
 Cleaning by hand is free: brush or hose down single animals, hose down dirt patches, or drive over them with a shovel. The menu button is the quick, paid way.
 
 Good to know:
-Animals that are already in the barn when you install the mod count as healthy. Health and reproduction values of the animals stay as in the base game.
+Animals that are already in the barn when you install the mod count as healthy. Health values of the animals stay as in the base game.
+
+Changelog 0.10.1.0:
+- Sick animals give less milk, eggs and wool, down to none. Badly sick animals have no offspring.
 
 Changelog 0.10.0.0:
 - Vet diagnosis, boot hygiene, collecting dead animals, barn log.
@@ -42,14 +45,17 @@ Funktionen:
 - Stallprotokoll mit Ausbrüchen, Todesfällen und deinen Aktionen.
 - Jedes Tier verdreckt und erkrankt für sich und kann andere anstecken. Lange unbehandelte Krankheiten können tödlich enden.
 - Reinigen von Hand: Pferdebürste, Hochdruckreiniger, Schaufel am Fahrzeug.
-- Vernachlässigte Ställe verschmutzen sichtbar. Kranke Tiere bringen weniger Ertrag.
+- Vernachlässigte Ställe verschmutzen sichtbar. Je kränker ein Tier, desto weniger Milch, Eier oder Wolle gibt es, bis gar nichts. Schwer kranke bekommen keinen Nachwuchs. Mist und Gülle bleiben.
 
 So geht's:
 Öffne das Spielmenü, wähle die AgriSystems-Seite und dann einen Stall. Reinige zuerst und desinfiziere danach: Auf starkem Schmutz wirkt das Desinfektionsmittel nicht, und es braucht eine Spielstunde. Sind Tiere krank, hole vor der Behandlung den Tierarzt. Die Freigabe aus der Quarantäne forderst du selbst an. Sie wird erteilt, wenn die Zeit um ist, die Tiere nicht mehr krank sind und der Stall sauber genug ist.
 Reinigen von Hand ist kostenlos: einzelne Tiere bürsten oder abspritzen, Dreckflecken abspritzen oder mit einer Schaufel überfahren. Der Menüknopf ist der schnelle, bezahlte Weg.
 
 Gut zu wissen:
-Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Werte für Gesundheit und Vermehrung bleiben wie im Grundspiel.
+Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Gesundheitswerte der Tiere bleiben wie im Grundspiel.
+
+Changelog 0.10.1.0:
+- Kranke Tiere geben weniger Milch, Eier und Wolle, bis gar nichts. Schwer kranke bekommen keinen Nachwuchs.
 
 Changelog 0.10.0.0:
 - Tierarzt-Diagnose, Stiefelhygiene, tote Tiere abholen, Stallprotokoll.
