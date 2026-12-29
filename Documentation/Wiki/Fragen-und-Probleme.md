@@ -18,7 +18,7 @@ Der Stall ist zu mehr als 20 % verschmutzt, es gibt kaum Keime, oder das Desinfe
 Fordere die Freigabe im Menü an. Die Spalte „Quarantäne“ zeigt, was noch fehlt.
 
 **Hinterlassen ausgefallene Düsen unbehandelte Streifen?**
-Nein, der Ausfall ist nur optisch. Das Grundspiel behandelt weiter die volle Breite.
+Ja. Die Fläche hinter einer ausgefallenen Düse wird nicht behandelt. Das lässt sich in den Einstellungen abschalten.
 
 **Geht das mit Precision Farming?**
 Der Mod berücksichtigt es, im Spiel getestet ist es aber noch nicht.

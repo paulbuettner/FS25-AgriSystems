@@ -18,7 +18,7 @@ The barn has more than 20 % dirt, there are hardly any germs, or disinfectant is
 Request the release in the menu. The "Quarantine" column shows what is still missing.
 
 **Do failed nozzles leave untreated strips?**
-No, the effect is visual. The base game still treats the full width.
+Yes. The ground behind a failed nozzle stays untreated. You can switch this off in the settings.
 
 **Does it work with Precision Farming?**
 The mod takes it into account, but this has not been tested in the game yet.
