@@ -20,7 +20,7 @@ Second run the same day with Spray 1.3.0.0 / Farm 1.2.0.0:
 
 GIANTS TestRunner 0.9.25 with Spray 1.3.3.0 / Farm 1.2.3.0: 14 of 15 modules pass for both. The only error was `descVersion` 116 instead of 117, changed in 1.3.4.0 / 1.2.4.0 and not rerun yet.
 
-2026-12-29, both 0.10.1.0 (log only, no report on behaviour yet):
+2026-12-29, both 0.10.1.0, single player (log; user report "everything worked", without listing single features; multiplayer not tested):
 
 - No errors or Lua call stacks from the mods. The only warning of ours is the known non-binary mesh in `dirtPatches.i3d`.
 - Both menu pages register; 13 vehicle and 14 placeable types; three sprayers load; settings and game save.
