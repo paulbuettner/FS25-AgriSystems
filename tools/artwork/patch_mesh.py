@@ -4,6 +4,8 @@
 A blended surface still reflects the sun where it is transparent. So the mesh follows the
 outline of the dirt and the gloss map takes the shine away towards the edge.
 Needs ImageMagick. Run it after render.js: python3 tools/artwork/patch_mesh.py
+The shipped mesh is saved as "i3D binary" in GIANTS Editor. To rebuild it, delete
+dirtPatches.i3d.shapes, run this script and save the i3d that way again.
 """
 import math
 import subprocess
@@ -70,6 +72,9 @@ def main():
              "  <Asset>", '    <Export program="AgriSystems" version="1.0"/>', "  </Asset>",
              "  <Files>", *files, "  </Files>", "  <Materials>", *materials, "  </Materials>",
              "  <Shapes>", *shapes, "  </Shapes>", "  <Scene>", *scene, "  </Scene>", "</i3D>"]
+    if (ASSETS / "dirtPatches.i3d.shapes").exists():
+        print("dirtPatches.i3d is the binary Editor export and stays; only the gloss maps were written.")
+        return
     (ASSETS / "dirtPatches.i3d").write_text("\n".join(lines) + "\n", encoding="iso-8859-1")
 
 
