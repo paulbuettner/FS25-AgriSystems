@@ -13,14 +13,16 @@ Both mods are built for multiplayer, but this has **not been tested in the game 
 
 ## Debug options
 
+The released mods have no debug options. They only exist in a test build: `python3 tools/build_mods.py --debug`.
+
 On both menu pages the host can choose a value and set it directly. This saves hours of waiting when you test.
 
 **Spray & Hygiene:** condition, calibration, nozzle blockage, residues in tank, lines and filters, residue of another product, residue on the outside, damage.
 
-**Farm Biosecurity:** dirt and germ load of the barn. For the selected animal group: dirt, share of sick animals, health, disease, severity, hours in the current phase and remaining quarantine. You can also fast-forward the barn and let one animal die.
+**Farm Biosecurity:** dirt and germ load of the barn. For the selected animal group: dirt, share of sick animals, health, disease, severity, hours in the current phase and remaining quarantine. You can also fast-forward the barn.
 
 > [!WARNING]
-> Debug values change your real savegame. "Let one animal die" removes an animal for good.
+> Debug values change your real savegame.
 
 ## Quick tests
 

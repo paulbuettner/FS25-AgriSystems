@@ -36,13 +36,12 @@ Every barn has its own state. All times on this page are in-game hours.
 - After recovery an animal is immune for 360 hours (15 days).
 - **The sicker an animal, the less milk, eggs and wool it gives,** from 50 % severity nothing. Manure and slurry stay. The menu shows the loss.
 - **Badly sick animals have no offspring** (from 30 % severity).
-- **Animals can die** in the second half of an illness that nobody treats. Dirty animals are at higher risk.
+- Animals never die from an illness. It costs you production and offspring.
 - **Treat group** costs 25 per contagious animal. The animals stop infecting others and recover faster.
 
-## Vet, dead animals and barn log
+## Vet and barn log
 
 - Sick animals first show "cause unknown". **Call the vet** (80) names the disease, only then can you treat.
-- Animals that died stay in the barn and raise the germ load until you have them collected (60 per animal).
 - **Barn log:** last entry in the animal group selection. It shows the last 8 events with their costs.
 
 ## Boot hygiene

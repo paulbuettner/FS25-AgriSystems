@@ -42,10 +42,12 @@ local function injectIntoVehicleTypes(typeManager)
         end
     end
 
-    Logging.info(
-        "[AgriSystems Spray & Hygiene][DIAG] vehicle type registration: eligible=%d added=%d alreadyPresent=%d",
-        eligible, added, alreadyPresent
-    )
+    if AgriSystemsSprayHygiene.DEBUG then
+        Logging.info(
+            "[AgriSystems Spray & Hygiene][DIAG] vehicle type registration: eligible=%d added=%d alreadyPresent=%d",
+            eligible, added, alreadyPresent
+        )
+    end
 end
 
 -- Inject before validation because FS25 removes vehicle types with missing prerequisites.

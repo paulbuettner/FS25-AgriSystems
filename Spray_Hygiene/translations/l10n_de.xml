@@ -47,6 +47,9 @@
         <text name="ags_debug_foreign" text="Rest eines anderen Mittels"/>
         <text name="ags_debug_damage" text="Schaden (Werkstatt)"/>
         <text name="ags_debug_value" text="Debug: Wert"/>
+        <text name="ags_setting_hud_x" text="Anzeige waagerecht"/>
+        <text name="ags_setting_hud_y" text="Anzeige senkrecht"/>
+        <text name="ags_setting_hud_size" text="Größe der Anzeige"/>
         <text name="ags_debug_level" text="Debug: Einstellen auf"/>
         <text name="ags_menu_outside" text="Außen am Gerät"/>
         <text name="ags_setting_strips" text="Ausgefallene Düsen lassen Streifen"/>

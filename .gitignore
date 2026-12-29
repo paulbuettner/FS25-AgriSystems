@@ -19,3 +19,4 @@ Testing/Test_Reports/Local/
 # Build output
 Releases/.staging/
 Releases/FS25_AgriSystems_*.zip
+Releases/debug/

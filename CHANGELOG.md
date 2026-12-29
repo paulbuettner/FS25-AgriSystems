@@ -2,7 +2,17 @@
 
 In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
-Neither mod is released yet, so both are numbered below 1.0 again. The entries from 1.0.0.0 to 1.5.1.0 are older internal builds; their numbers stay, because logs and test notes name them.
+1.0.0.0 of 2026-12-29 is the first public version. The older entries from 1.0.0.0 to 1.5.1.0 further down were internal builds; their numbers stay, because logs and test notes name them.
+
+## [Spray & Hygiene 1.0.0.0, Farm Biosecurity 1.0.0.0] - 2026-12-29
+First version meant for ModHub, following the draft guidelines. Not tested in the game yet.
+### Removed
+- Farm: animals no longer die of an illness, no dead animal pickup.
+- Debug options and diagnostic log lines; `tools/build_mods.py --debug` builds a test version with them.
+### Changed
+- Spray: position and size of the display can be set on the menu page and follow the UI scale of the game.
+- Less work per frame in the display and the barn symbols.
+- Descriptions name the keys and have no changelog.
 
 ## [Spray & Hygiene 0.10.1.0] - 2026-12-29
 Not tested in the game yet.

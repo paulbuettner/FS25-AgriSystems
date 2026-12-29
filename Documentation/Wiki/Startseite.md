@@ -8,7 +8,7 @@ Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. Du kannst e
 - **[[Hof-Biosicherheit|Hof-Biosicherheit]]**: Ställe und Tiere verdrecken, Krankheiten breiten sich aus, und du entscheidest über Reinigung, Quarantäne, Tierarzt und Behandlung.
 
 > [!NOTE]
-> **Version 0.10, in der Testphase.** Eine öffentliche Version gibt es noch nicht. Die neuesten Funktionen und der Mehrspielermodus müssen noch im Spiel getestet werden. Sichere vorher deinen Spielstand.
+> **Version 1.0.0.0.** Noch nicht im ModHub. Die neuesten Funktionen und der Mehrspielermodus müssen noch im Spiel getestet werden. Sichere vorher deinen Spielstand.
 
 ## Seiten
 

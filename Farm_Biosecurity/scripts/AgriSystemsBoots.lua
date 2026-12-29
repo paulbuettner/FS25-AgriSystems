@@ -13,7 +13,7 @@ local GERMY = 0.2
 local BOOTS_MS = 600000
 
 local function isGermy(state)
-    if Mod.Simulation.getBarn(state).contamination >= GERMY or (state.carcasses or 0) > 0 then return true end
+    if Mod.Simulation.getBarn(state).contamination >= GERMY then return true end
     for _, record in pairs(state.groups) do
         if Mod.Simulation.getNumSick(record) > 0 then return true end
     end

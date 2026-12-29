@@ -153,7 +153,7 @@ def validate(mod_root: Path) -> str:
         menu_text = menu_script.read_text(encoding="utf-8")
         required_menu_markers = (
             'type(player.getCurrentVehicle)',
-            'self._lastControlledVehicle ~= controlledVehicle',
+            'findAgriSystemsSprayer(controlledVehicle, {}, 0)',
             'spec_" .. (g_currentModName or "FS25_AgriSystems_SprayHygiene")',
         )
         missing_menu_markers = [marker for marker in required_menu_markers if marker not in menu_text]
@@ -165,7 +165,7 @@ def validate(mod_root: Path) -> str:
     return version or "unknown"
 
 
-def build(output: Path, clean: bool) -> list[Path]:
+def build(output: Path, clean: bool, debug: bool = False) -> list[Path]:
     output.mkdir(parents=True, exist_ok=True)
     stage_root = output / ".staging"
     if clean and stage_root.exists():
@@ -196,6 +196,12 @@ def build(output: Path, clean: bool) -> list[Path]:
         if icon_data[:4] != b"DDS " or (icon_width, icon_height, icon_data[84:88]) != (512, 512, b"DXT1"):
             raise RuntimeError(f"Mod icon must be a 512x512 DXT1 DDS file: {icon}")
         shutil.copy2(icon, stage / icon.name)
+        if debug:
+            config = stage / "scripts" / "core" / "Config.lua"
+            text = config.read_text(encoding="utf-8")
+            if text.count(".DEBUG = false") != 1:
+                raise RuntimeError(f"Debug flag not found: {config}")
+            config.write_text(text.replace(".DEBUG = false", ".DEBUG = true"), encoding="utf-8")
 
         archive = output / archive_name
         if archive.exists():
@@ -242,12 +248,13 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", default="Releases")
     parser.add_argument("--clean", action="store_true")
+    parser.add_argument("--debug", action="store_true", help="test build with debug options, not for players")
     args = parser.parse_args()
     output = Path(args.output_dir)
     if not output.is_absolute():
         output = ROOT / output
     try:
-        build(output, args.clean)
+        build(output, args.clean, args.debug)
     except Exception as exc:
         print(f"BUILD FAILED: {exc}", file=sys.stderr)
         return 1

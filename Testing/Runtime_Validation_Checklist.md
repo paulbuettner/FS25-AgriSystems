@@ -54,13 +54,18 @@ New in Spray 1.5.0.0 / Farm 1.4.0.0, all untested:
 
 Log of the same evening with Spray 1.4.1.0 / Farm 1.3.1.0: no errors or call stacks. `COW_ANGUS` supports visible dirt, the cow pasture has no parts that can get dirty, the Vantage 4300 offers 9 separately controlled nozzles. The game warns once about the non-binary meshes of `dirtPatches.i3d`.
 
+New in 1.0.0.0, all untested:
+- Release build: no debug rows on either menu page, no `[DIAG]` lines in the log. A build with `--debug` has both.
+- Spray: change position and size of the display on the menu page, also with another UI scale in the game settings. Restart: the values stay.
+- Spray: the cleaning buttons and the display still follow the sprayer you sit in.
+- Farm: an old savegame with dead animals in a barn loads without errors; a long untreated illness removes no animal.
+
 New in Farm 1.5.0.0, all untested:
 - Set the dirt of the barn to 100 %: patches have no shining square edges in low sun and are not cut off.
 - Set the dirt of the animals to 100 %: take the horse brush, walk up to a cow. The text with the dirt appears; holding the button cleans this cow only.
 - Hose down a cow and a dirt patch with the high-pressure washer. The worked patch vanishes first.
 - Drive over patches with a wheel loader or skid steer shovel.
 - Set the share of sick animals to 20 %: only some cows carry a symbol, the menu shows their number. Fast-forward: others get infected.
-- Let one animal die with the debug option: message, and the number of animals in the game drops by one.
 - The brush still works on horses.
 
 New in Farm 1.5.1.0, untested, needs two players:
@@ -76,7 +81,6 @@ New in Spray 0.10.0.0 / Farm 0.10.0.0, all untested:
 - Spray until the outside residue grows, wash it with the high-pressure washer.
 - Set sick animals: the menu shows "cause unknown", after "Call the vet" the disease, then treatment is possible.
 - Stand between sick animals, walk to another barn: the activate key offers to disinfect the boots. Without it the germ load of that barn rises.
-- Let one animal die: warning sign, "Collect dead animals" in the menu.
 - Barn log as last entry of the group selection: times, events and costs, also after a reload and for a second player.
 - The menu pages with the new rows and options have no overlapping text.
 

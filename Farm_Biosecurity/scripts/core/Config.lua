@@ -1,5 +1,7 @@
 AgriSystemsFarmBiosecurity = AgriSystemsFarmBiosecurity or {}
 AgriSystemsFarmBiosecurity.Config = {}
+-- Debug options and extra log lines. tools/build_mods.py --debug switches them on.
+AgriSystemsFarmBiosecurity.DEBUG = false
 
 local Config = AgriSystemsFarmBiosecurity.Config
 
@@ -14,10 +16,8 @@ local VALUES = {
         arrivalRisk = {0.1, 0, 1},
         baseRate = {0.05, 0, 1},
         dirtInfectionRate = {0.001, 0, 1}, -- per animal at full dirt, falls with the square of the dirt
-        deathRate = {0.004, 0, 1}, -- per hour at full severity, in the second half of an untreated illness
         sheddingPerHour = {0.03, 0, 1},
         immunityHours = {360, 1, 100000},
-        carcassPerHour = {0.02, 0, 1}, -- germs per dead animal that lies in the barn
         noOutputSeverity = {0.5, 0.01, 1}, -- this sick an animal gives nothing at all, below it less
         breedingStopSeverity = {0.3, 0, 1} -- this sick an animal has no offspring
     },
@@ -48,7 +48,6 @@ local VALUES = {
         disinfectBarn = {250, 0, 100000},
         treatGroup = {25, 0, 100000}, -- per infectious animal
         examineGroup = {80, 0, 100000},
-        removeCarcasses = {60, 0, 100000} -- per dead animal
     },
     scoreWeights = {
         quarantine = {0.3, 0, 1},

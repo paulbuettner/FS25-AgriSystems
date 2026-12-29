@@ -77,7 +77,9 @@ end
 function Visuals:logSupport(typeName, isSupported)
     if not self.loggedTypes[typeName] and self.loggedTypes[typeName] ~= isSupported then
         self.loggedTypes[typeName] = isSupported
-        Logging.info("[%s][DIAG] visible dirt on %s: %s", MOD_NAME, typeName, tostring(isSupported))
+        if Mod.DEBUG then
+            Logging.info("[%s][DIAG] visible dirt on %s: %s", MOD_NAME, typeName, tostring(isSupported))
+        end
     end
 end
 
@@ -148,7 +150,9 @@ function Visuals:refreshBarn(barn)
             table.insert(data.parts, {node = node, ownDirt = ownDirt or 0})
         end
         self.barns[barn] = data
-        Logging.info("[%s][DIAG] %s: %d parts can get dirty", MOD_NAME, barn:getName(), #data.parts)
+        if Mod.DEBUG then
+            Logging.info("[%s][DIAG] %s: %d parts can get dirty", MOD_NAME, barn:getName(), #data.parts)
+        end
     end
     data.askMs = data.askMs - REFRESH_MS
     if g_server == nil and data.askMs <= 0 then
@@ -181,7 +185,8 @@ function Visuals:update(dt)
             local x, y, z = getWorldTranslation(barn.rootNode)
             if MathUtil.vector3Length(x - cx, y - cy, z - cz) < VIEW_DISTANCE then
                 self:refreshBarn(barn)
-                table.insert(self.near, {barn = barn, x = x, y = y, z = z})
+                local slot, textKey = Visuals.getSign(barn[SPEC_TABLE_NAME].state)
+                table.insert(self.near, {barn = barn, x = x, y = y, z = z, slot = slot, textKey = textKey})
             end
         end
     end
@@ -189,7 +194,6 @@ end
 
 -- Returns the atlas slot and text for the symbol above a barn, nil when all is well.
 function Visuals.getSign(state)
-    if (state.carcasses or 0) > 0 then return SLOT_SICK, "agsBio_sign_carcass" end
     for _, record in pairs(state.groups) do
         if Mod.Simulation.getNumSick(record) > 0 then return SLOT_SICK, "agsBio_sign_sick" end
     end
@@ -203,11 +207,15 @@ function Visuals.getAnimalSign(state)
     return nil
 end
 
+-- draw() runs every frame and must not build strings or tables.
+local UVS, NONE = {}, {}
+
 local function drawSign(symbol, slot, textKey, x, y, z)
     local sx, sy, sz = project(x, y, z)
     if slot == nil or sz > 1 or sx <= 0 or sx >= 1 or sy <= 0 or sy >= 1 then return end
     new2DLayer()
-    symbol:setUVs(AgriSystemsBiosecurityGui.getSlotUVs(slot))
+    UVS[slot] = UVS[slot] or AgriSystemsBiosecurityGui.getSlotUVs(slot)
+    symbol:setUVs(UVS[slot])
     if slot == SLOT_SICK then
         symbol:setColor(0.8, 0.05, 0.02, 0.9)
     else
@@ -227,15 +235,14 @@ function Visuals:draw()
     for _, entry in ipairs(self.near) do
         local barn = entry.barn
         if barn.rootNode ~= nil and barn:getOwnerFarmId() == g_currentMission:getFarmId() then
-            local slot, textKey = Visuals.getSign(barn[SPEC_TABLE_NAME].state)
-            drawSign(self.symbol, slot, textKey, entry.x, entry.y + SYMBOL_HEIGHT, entry.z)
+            drawSign(self.symbol, entry.slot, entry.textKey, entry.x, entry.y + SYMBOL_HEIGHT, entry.z)
             local data = self.barns[barn]
-            for _, animal in ipairs(data ~= nil and data.animals or {}) do
+            for _, animal in ipairs(data ~= nil and data.animals or NONE) do
                 local state = animal.index ~= nil and entityExists(animal.node) and World.getAnimalState(animal) or nil
                 if state ~= nil then
                     local x, y, z = getWorldTranslation(animal.node)
                     if MathUtil.vector3Length(x - cx, y - cy, z - cz) < ANIMAL_SYMBOL_DISTANCE then
-                        slot, textKey = Visuals.getAnimalSign(state)
+                        local slot, textKey = Visuals.getAnimalSign(state)
                         drawSign(self.symbol, slot, textKey, x, y + ANIMAL_SYMBOL_HEIGHT, z)
                     end
                 end

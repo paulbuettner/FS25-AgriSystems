@@ -1,6 +1,8 @@
 AgriSystemsSprayHygiene = AgriSystemsSprayHygiene or {}
 
 AgriSystemsSprayHygiene.Config = {}
+-- Debug options and extra log lines. tools/build_mods.py --debug switches them on.
+AgriSystemsSprayHygiene.DEBUG = false
 
 local Config = AgriSystemsSprayHygiene.Config
 

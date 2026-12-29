@@ -1,5 +1,5 @@
 -- Biosecurity state of one husbandry. The server simulates once per in-game hour,
--- clients receive snapshots. Native animals are only counted, except that dead ones are removed.
+-- clients receive snapshots. Native animals are only counted.
 AgriSystemsHusbandry = {}
 
 local Spec = AgriSystemsHusbandry
@@ -32,13 +32,10 @@ function Spec.registerSavegameXMLPaths(schema, basePath)
     schema:register(XMLValueType.FLOAT, basePath .. "#clockHours", "Elapsed in-game hours")
     schema:register(XMLValueType.STRING, group .. "#id", "Animal cohort, equal to the subtype name")
     schema:register(XMLValueType.INT, group .. "#numAnimals", "Number of animals")
-    schema:register(XMLValueType.INT, group .. "#deaths", "Animals that died of a disease")
     schema:register(XMLValueType.BOOL, group .. "#diagnosed", "The vet has named the illness")
-    schema:register(XMLValueType.INT, basePath .. "#carcasses", "Dead animals in the barn")
     schema:register(XMLValueType.STRING, entry .. "#name", "Barn log entry")
     schema:register(XMLValueType.FLOAT, entry .. "#hour", "Barn log hour")
     schema:register(XMLValueType.STRING, entry .. "#groupId", "Barn log animal group")
-    schema:register(XMLValueType.INT, entry .. "#count", "Barn log number of animals")
     schema:register(XMLValueType.FLOAT, entry .. "#cost", "Barn log money spent")
     schema:register(XMLValueType.FLOAT, animal .. "#dirt", "Dirt of one animal")
     schema:register(XMLValueType.STRING, animal .. "#status", "Disease progression state")
@@ -155,13 +152,12 @@ local function notifyOwner(placeable, oldState, newState)
     if not placeable.isClient or placeable:getOwnerFarmId() ~= g_currentMission:getFarmId() then return end
     for _, event in ipairs(Simulation.getEvents(oldState, newState, Mod.CONFIG)) do
         local kind = FSBaseMission.INGAME_NOTIFICATION_OK
-        if event.name == "outbreak" or event.name == "died" then
+        if event.name == "outbreak" then
             kind = FSBaseMission.INGAME_NOTIFICATION_CRITICAL
         elseif event.name == "dirty" then
             kind = FSBaseMission.INGAME_NOTIFICATION_INFO
         end
         local title = event.groupId ~= nil and Spec.getCohortTitle(event.groupId) or ""
-        if event.count ~= nil then title = string.format("%d x %s", event.count, title) end
         g_currentMission:addIngameNotification(kind,
             string.format(getText("agsBio_notify_" .. event.name), placeable:getName(), title))
     end
@@ -172,11 +168,10 @@ function Spec:onDelete()
 end
 
 local function loadState(xmlFile, base)
-    local data = {groups = {}, away = {}, hygiene = {surfaces = {}}, log = {},
-        carcasses = xmlFile:getValue(base .. "#carcasses", 0)}
+    local data = {groups = {}, away = {}, hygiene = {surfaces = {}}, log = {}}
     for _, key in xmlFile:iterator(base .. ".log") do
         table.insert(data.log, {name = xmlFile:getValue(key .. "#name"), hour = xmlFile:getValue(key .. "#hour", 0),
-            groupId = xmlFile:getValue(key .. "#groupId", ""), count = xmlFile:getValue(key .. "#count", 0),
+            groupId = xmlFile:getValue(key .. "#groupId", ""),
             cost = xmlFile:getValue(key .. "#cost", 0)})
     end
     for _, key in xmlFile:iterator(base .. ".group") do
@@ -196,7 +191,6 @@ local function loadState(xmlFile, base)
             local record = {
                 quarantine = quarantine,
                 numAnimals = xmlFile:getValue(key .. "#numAnimals", 1),
-                deaths = xmlFile:getValue(key .. "#deaths", 0),
                 diagnosed = xmlFile:getValue(key .. "#diagnosed", false),
                 animals = {}
             }
@@ -288,20 +282,6 @@ function Spec:onHusbandryAnimalsUpdate(clusters)
     if changed or removed then self:raiseDirtyFlags(spec.dirtyFlag) end
 end
 
--- Takes dead animals out of the barn of the base game.
-local function removeAnimals(self, deaths)
-    for id, count in pairs(deaths) do
-        local remaining = -count
-        for _, cluster in pairs(self:getClusters()) do
-            local subType = g_currentMission.animalSystem:getSubTypeByIndex(cluster:getSubTypeIndex())
-            if remaining < 0 and subType ~= nil and subType.name == id then
-                remaining = cluster:changeNumAnimals(remaining)
-            end
-        end
-    end
-    if next(deaths) ~= nil then self:getClusterSystem():updateNow() end
-end
-
 local function advanceHour(self, spec)
     spec.clockHours = math.min(MAX_CLOCK_HOURS, spec.clockHours + 1)
     local counts = countCohorts(self:getClusters())
@@ -311,10 +291,8 @@ local function advanceHour(self, spec)
     spec.adoptExisting = false
     state = Simulation.removeEmptyCohorts(state, counts)
     local before = spec.state
-    local deaths
-    spec.state, deaths = Simulation.advanceHour(state, spec.clockHours, Mod.CONFIG, math.random)
+    spec.state = Simulation.advanceHour(state, spec.clockHours, Mod.CONFIG, math.random)
     notifyOwner(self, before, spec.state)
-    removeAnimals(self, deaths)
     self:raiseDirtyFlags(spec.dirtyFlag)
 end
 
@@ -372,14 +350,6 @@ function Spec:setAgriSystemsDebugValue(name, groupId, value)
         return
     end
     local before = spec.state
-    if name == "kill" then
-        local count = 0
-        if value > 0 and groupId ~= nil then spec.state, count = Simulation.killAnimal(before, groupId, 1) end
-        notifyOwner(self, before, spec.state)
-        if count > 0 then removeAnimals(self, {[groupId] = count}) end
-        self:raiseDirtyFlags(spec.dirtyFlag)
-        return
-    end
     spec.state = Mod.DebugValues.set(before, name, groupId, value, spec.clockHours, Mod.CONFIG)
     AgriSystemsBarnWorld:trimPatches(self)
     notifyOwner(self, before, spec.state)
@@ -390,7 +360,6 @@ local function saveGroup(xmlFile, groupKey, id, record)
     local quarantine = record.quarantine
     xmlFile:setValue(groupKey .. "#id", id)
     xmlFile:setValue(groupKey .. "#numAnimals", record.numAnimals)
-    xmlFile:setValue(groupKey .. "#deaths", record.deaths)
     xmlFile:setValue(groupKey .. "#diagnosed", record.diagnosed == true)
     for index, animal in ipairs(record.animals) do
         local animalKey, disease = string.format("%s.animal(%d)", groupKey, index - 1), animal.disease
@@ -414,10 +383,9 @@ function Spec:saveToXMLFile(xmlFile, key, usedModNames)
     if not self.isServer or spec == nil then return end
     xmlFile:setValue(key .. "#schemaVersion", 1)
     xmlFile:setValue(key .. "#clockHours", spec.clockHours)
-    xmlFile:setValue(key .. "#carcasses", spec.state.carcasses)
     for number, entry in ipairs(spec.state.log) do
         local logKey = string.format("%s.log(%d)", key, number - 1)
-        for _, name in ipairs({"name", "hour", "groupId", "count", "cost"}) do xmlFile:setValue(logKey .. "#" .. name, entry[name]) end
+        for _, name in ipairs({"name", "hour", "groupId", "cost"}) do xmlFile:setValue(logKey .. "#" .. name, entry[name]) end
     end
     local numGroups = 0
     local function getNextKey()
@@ -476,7 +444,6 @@ local function writeState(streamId, spec)
         local record = spec.state.groups[id]
         streamWriteString(streamId, id)
         streamWriteUInt16(streamId, record.numAnimals)
-        streamWriteUInt16(streamId, record.deaths)
         streamWriteBool(streamId, record.diagnosed == true)
         streamWriteUInt8(streamId, #record.animals)
         for _, animal in ipairs(record.animals) do writeAnimal(streamId, animal) end
@@ -487,13 +454,11 @@ local function writeState(streamId, spec)
             streamWriteBool(streamId, record.quarantine.releaseRequested)
         end
     end
-    streamWriteUInt16(streamId, spec.state.carcasses)
     streamWriteUInt8(streamId, #spec.state.log)
     for _, entry in ipairs(spec.state.log) do
         streamWriteString(streamId, entry.name)
         streamWriteFloat32(streamId, entry.hour)
         streamWriteString(streamId, entry.groupId)
-        streamWriteUInt16(streamId, entry.count)
         streamWriteFloat32(streamId, entry.cost)
     end
     local barn = Simulation.getBarn(spec.state)
@@ -509,7 +474,7 @@ local function readState(streamId, spec)
     spec.clockHours = streamReadFloat32(streamId)
     for _ = 1, streamReadUInt8(streamId) do
         local id = streamReadString(streamId)
-        local record = {numAnimals = streamReadUInt16(streamId), deaths = streamReadUInt16(streamId), animals = {}}
+        local record = {numAnimals = streamReadUInt16(streamId), animals = {}}
         record.diagnosed = streamReadBool(streamId)
         for index = 1, streamReadUInt8(streamId) do record.animals[index] = readAnimal(streamId, id) end
         if streamReadBool(streamId) then
@@ -521,13 +486,11 @@ local function readState(streamId, spec)
         end
         data.groups[id] = record
     end
-    data.carcasses = streamReadUInt16(streamId)
     data.log = {}
     for number = 1, streamReadUInt8(streamId) do
         local entry = {name = streamReadString(streamId)}
         entry.hour = streamReadFloat32(streamId)
         entry.groupId = streamReadString(streamId)
-        entry.count = streamReadUInt16(streamId)
         entry.cost = streamReadFloat32(streamId)
         data.log[number] = entry
     end

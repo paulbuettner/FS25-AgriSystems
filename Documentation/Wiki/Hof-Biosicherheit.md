@@ -36,13 +36,12 @@ Jeder Stall hat seinen eigenen Zustand. Alle Zeiten auf dieser Seite sind Spiels
 - Nach der Genesung ist ein Tier 360 Stunden (15 Tage) immun.
 - **Je kränker ein Tier, desto weniger Milch, Eier und Wolle gibt es,** ab 50 % Schweregrad gar nichts. Mist und Gülle bleiben. Das Menü zeigt den Ausfall.
 - **Schwer kranke Tiere bekommen keinen Nachwuchs** (ab 30 % Schweregrad).
-- **Tiere können sterben**, und zwar in der zweiten Hälfte einer Krankheit, die niemand behandelt. Schmutzige Tiere sind stärker gefährdet.
+- Tiere sterben nie an einer Krankheit. Sie kostet dich Ertrag und Nachwuchs.
 - **Gruppe behandeln** kostet 25 je ansteckendem Tier. Die Tiere stecken dann keine anderen mehr an und genesen schneller.
 
-## Tierarzt, tote Tiere und Stallprotokoll
+## Tierarzt und Stallprotokoll
 
 - Bei kranken Tieren steht erst „Ursache unbekannt“. **Tierarzt holen** (80) nennt die Krankheit, erst dann kannst du behandeln.
-- Gestorbene Tiere bleiben im Stall und erhöhen die Keimbelastung, bis du sie abholen lässt (60 je Tier).
 - **Stallprotokoll:** letzter Eintrag in der Auswahl der Tiergruppen. Es zeigt die letzten 8 Ereignisse mit ihren Kosten.
 
 ## Stiefelhygiene

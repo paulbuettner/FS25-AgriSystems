@@ -4,7 +4,6 @@ local Page = AgriSystemsSprayHygieneMenuPage
 Page.CLASS_NAME = "AgriSystemsSprayHygieneMenuPage"
 Page.MENU_PAGE_NAME = "menuAgriSystemsSprayHygiene"
 Page.SPRAYER_SPEC_TABLE = "spec_" .. (g_currentModName or "FS25_AgriSystems_SprayHygiene") .. ".agriSystemsSprayer"
-Page._diagnosedVehicles = setmetatable({}, {__mode = "k"})
 local Page_mt = Class(Page, TabbedMenuFrameElement)
 
 -- Footer buttons, handled natively for mouse, keyboard and gamepad.
@@ -73,6 +72,10 @@ function Page:refreshSettings()
     setOption(self.optStrips, c.stripsEnabled ~= false and 2 or 1)
     setOption(self.optWindDrift, c.windDriftEnabled ~= false and 2 or 1)
     setOption(self.optWearRate, getWearRateIndex(c.wearRateMultiplier or 1))
+    local prefs = AgriSystemsSprayerHud.prefs
+    setOption(self.optHudX, math.floor(prefs.x * 20 + 0.5) + 1)
+    setOption(self.optHudY, math.floor(prefs.y * 20 + 0.5) + 1)
+    setOption(self.optHudSize, math.floor((prefs.size - 0.75) * 4 + 0.5) + 1)
 end
 
 function Page:changeSetting(key, value)
@@ -80,6 +83,18 @@ function Page:changeSetting(key, value)
     if c == nil or g_server == nil then return end
     c[key] = value
     AgriSystemsSettingsEvent.synchronize()
+end
+
+function Page:onClickHudX()
+    AgriSystemsSprayerHud:setPref("x", AgriSystemsSprayerHud.POSITIONS[self.optHudX.state])
+end
+
+function Page:onClickHudY()
+    AgriSystemsSprayerHud:setPref("y", AgriSystemsSprayerHud.POSITIONS[self.optHudY.state])
+end
+
+function Page:onClickHudSize()
+    AgriSystemsSprayerHud:setPref("size", AgriSystemsSprayerHud.SIZES[self.optHudSize.state])
 end
 
 function Page:onClickModEnabled()
@@ -221,17 +236,6 @@ local function findAgriSystemsSprayer(vehicle, visited, depth)
     visited[vehicle] = true
     local spec = vehicle[Page.SPRAYER_SPEC_TABLE]
     local attachments = getAttachedImplements(vehicle)
-    if not Page._diagnosedVehicles[vehicle] then
-        Page._diagnosedVehicles[vehicle] = true
-        local attachmentCount = 0
-        for _ in pairs(attachments) do attachmentCount = attachmentCount + 1 end
-        Logging.info(string.format(
-            "[AgriSystems Spray & Hygiene][DIAG] menu scan: vehicle=%s typeName=%s agriSpec=%s nativeSprayerSpec=%s attachments=%d",
-            tostring(vehicle.configFileName or vehicle.typeName or "unknown"),
-            tostring(vehicle.typeName or "unknown"), tostring(spec ~= nil),
-            tostring(vehicle.spec_sprayer ~= nil), attachmentCount
-        ))
-    end
     -- A slurry barrel hands the work over to its attached tool.
     local barrel = vehicle.spec_manureBarrel
     if spec ~= nil and (barrel == nil or barrel.attachedTool == nil) then return vehicle, spec end
@@ -271,6 +275,9 @@ function Page:onFrameOpen()
     if not isHost then
         AgriSystemsSettingsEvent.synchronize()
     end
+    for _, element in ipairs({self.txtDebugValue, self.optDebugValue, self.txtDebugLevel, self.optDebugLevel}) do
+        element:setVisible(AgriSystemsSprayHygiene.DEBUG)
+    end
     self:refresh()
 end
 
@@ -289,56 +296,9 @@ end
 
 function Page:refresh()
     self:refreshSettings()
-    local controlledVehicle, vehicleSource = getControlledVehicle()
-    if not self._loggedInitialVehicleState then
-        self._loggedInitialVehicleState = true
-        local localPlayer = g_localPlayer
-        local isInVehicle = "unavailable"
-        if localPlayer ~= nil and type(localPlayer.getIsInVehicle) == "function" then
-            isInVehicle = tostring(localPlayer:getIsInVehicle())
-        end
-        Logging.info(string.format(
-            "[AgriSystems Spray & Hygiene][DIAG] initial vehicle state: localPlayer=%s isInVehicle=%s controlledVehicle=%s source=%s missionControlledVehicle=%s missionPlayer=%s",
-            tostring(localPlayer ~= nil), isInVehicle,
-            tostring(controlledVehicle ~= nil and (controlledVehicle.configFileName or controlledVehicle.typeName or "unknown") or "none"),
-            tostring(vehicleSource), tostring(g_currentMission ~= nil and g_currentMission.controlledVehicle ~= nil),
-            tostring(g_currentMission ~= nil and g_currentMission.player ~= nil)
-        ))
-    end
+    local controlledVehicle = getControlledVehicle()
     local vehicle, spec = findAgriSystemsSprayer(controlledVehicle, {}, 0)
-    if self._lastControlledVehicle ~= controlledVehicle then
-        self._lastControlledVehicle = controlledVehicle
-        self._lastSelectedSprayer = vehicle
-        self._loggedEmptyScan = false
-        Logging.info(string.format(
-            "[AgriSystems Spray & Hygiene][DIAG] controlled vehicle changed: vehicle=%s source=%s sprayer=%s",
-            tostring(controlledVehicle ~= nil and (controlledVehicle.configFileName or controlledVehicle.typeName or "unknown") or "none"),
-            tostring(vehicleSource), tostring(vehicle ~= nil and (vehicle.configFileName or vehicle.typeName or "unknown") or "none")
-        ))
-    elseif self._lastSelectedSprayer ~= vehicle then
-        self._lastSelectedSprayer = vehicle
-        Logging.info(string.format("[AgriSystems Spray & Hygiene][DIAG] selected sprayer changed: vehicle=%s",
-            tostring(vehicle ~= nil and (vehicle.configFileName or vehicle.typeName or "unknown") or "none")))
-    end
-    if spec == nil and controlledVehicle ~= nil then
-        if not self._loggedEmptyScan then
-            self._loggedEmptyScan = true
-            Logging.info(string.format(
-                "[AgriSystems Spray & Hygiene][DIAG] no AgriSystems sprayer on currently controlled vehicle: vehicle=%s specKey=%s",
-                tostring(controlledVehicle.configFileName or controlledVehicle.typeName or "unknown"), Page.SPRAYER_SPEC_TABLE
-            ))
-        end
-    elseif spec ~= nil then
-        self._loggedEmptyScan = false
-        if self._lastLoggedFoundSprayer ~= vehicle then
-            self._lastLoggedFoundSprayer = vehicle
-            Logging.info(string.format("[AgriSystems Spray & Hygiene][DIAG] menu selected current sprayer: vehicle=%s",
-                tostring(vehicle.configFileName or vehicle.typeName or "unknown")))
-        end
-    else
-        self._loggedEmptyScan = false
-        self._lastLoggedFoundSprayer = nil
-    end
+    self._lastSelectedSprayer = vehicle
 
     self:refreshCleaningButtons(spec)
     self:refreshDebug(vehicle, spec)

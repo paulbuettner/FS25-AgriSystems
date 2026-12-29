@@ -18,7 +18,7 @@ State of version 0.9.0.0.
 - A cohort that leaves and returns within 24 hours, such as a ridden horse, keeps its record.
 - Infection comes from an infectious animal, a contaminated barn or heavy dirt. Quarantine and cleanliness lower the risk.
 - Recovered animals lose their immunity after 360 in-game hours.
-- An untreated illness can kill in its second half.
+- Animals never die of an illness.
 - Quarantine ends on request, after its duration, in a clean barn and only when no animal of the cohort is visibly sick.
 - Disinfection needs a clean barn and takes effect after one in-game hour.
 - Sick animals lower the output of the barn.

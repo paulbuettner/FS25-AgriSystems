@@ -588,6 +588,30 @@ Spec.actionEventToggleHud(boom)
 texts = {}
 AgriSystemsSprayerHud:draw()
 assert(#texts == 0, "display cannot be switched off")
+-- Position and size stay on the screen and survive a restart.
+Spec.actionEventToggleHud(boom)
+local rects, files, disk, folders = {}, {}, {}, 0
+drawFilledRect = function(x, y, w, h) rects[#rects + 1] = {x, y, w, h} end
+getUserProfileAppPath = function() return "profile/" end
+createFolder = function() folders = folders + 1 end
+fileExists = function(path) return disk[path] == true end
+local realXmlFile = XMLFile
+XMLFile = {
+    create = function(_, path) disk[path] = true
+        return {setFloat = function(_, key, value) files[key] = value end, save = noop, delete = noop} end,
+    load = function() return {getFloat = function(_, key, default) return files[key] or default end, delete = noop} end
+}
+AgriSystemsSprayerHud:setPref("x", 1)
+AgriSystemsSprayerHud:setPref("y", 1)
+AgriSystemsSprayerHud:setPref("size", 2)
+AgriSystemsSprayerHud:update(1000)
+AgriSystemsSprayerHud:draw()
+local x, y, w, h = unpack(rects[1])
+assert(w > 0.29 and x + w <= 1 and y + h <= 1 and x >= 0 and y >= 0, "display leaves the screen")
+AgriSystemsSprayerHud.prefs = {x = 0, y = 0, size = 1}
+AgriSystemsSprayerHud:loadMap()
+assert(AgriSystemsSprayerHud.prefs.x == 1 and AgriSystemsSprayerHud.prefs.size == 2 and folders > 0, "display position forgotten")
+XMLFile, fileExists, getUserProfileAppPath, createFolder = realXmlFile, nil, nil, nil
 g_client = nil
 
 -- Farm Biosecurity -----------------------------------------------------------
@@ -772,10 +796,6 @@ assert(barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.status == "infectio
 local clientState = clientBarnSpec.state
 H.setAgriSystemsDebugValue(clientBarn, "dirt", nil, 1)
 assert(clientBarnSpec.state == clientState, "client changes a value")
--- A dead animal leaves the barn of the base game.
-local numCows = barn.clusters[1]:getNumAnimals()
-H.setAgriSystemsDebugValue(barn, "kill", "COW_HOLSTEIN", 1)
-assert(barn.clusters[1]:getNumAnimals() == numCows - 1 and barnSpec.state.groups.COW_HOLSTEIN.numAnimals == numCows - 1)
 barnSpec.state = stateBefore
 
 -- Menu artwork -----------------------------------------------------------------
@@ -1066,16 +1086,15 @@ receivedEvent.run = noop
 receivedEvent:readStream(0)
 assert(#stream == 0 and receivedEvent.x == 3.5 and receivedEvent.z == -2)
 
--- Dead animals stay until they are collected, the log and both survive save and stream.
-barnSpec.state = bio.Simulation.killAnimal(barnSpec.state, "COW_HOLSTEIN", 1)
-assert(barnSpec.state.carcasses == 1 and V.getSign(barnSpec.state) == 4)
+-- The barn log survives save and stream.
+barnSpec.state = bio.Simulation.runAction(barnSpec.state, "trackGerms", nil, barnSpec.clockHours, bio.CONFIG)
 saved = {}
 H.saveToXMLFile(barn, newXml(saved, true), saveKey .. "." .. bioName)
 local _, again = newBarn(true, {xmlFile = newXml(saved, true), key = saveKey})
-assert(again.state.carcasses == 1 and #again.state.log == #barnSpec.state.log and #again.state.log > 0)
+assert(#again.state.log == #barnSpec.state.log and #again.state.log > 0)
 H.onWriteStream(barn, 0, connectionToClient)
 H.onReadStream(clientBarn, 0, connectionToServer)
-assert(#stream == 0 and clientBarnSpec.state.carcasses == 1 and clientBarnSpec.state.log[1].name == barnSpec.state.log[1].name)
+assert(#stream == 0 and clientBarnSpec.state.log[1].name == barnSpec.state.log[1].name)
 assert(again.state.log[1].cost == barnSpec.state.log[1].cost and clientBarnSpec.state.log[1].cost == barnSpec.state.log[1].cost)
 -- The log view names its own columns, also for a barn without animals.
 g_currentMission.placeableSystem.placeables = {barn}
@@ -1090,9 +1109,7 @@ assert(page.showLog and page.txtHeadStatus.text == "agsBio_column_event" and pag
 barnSpec.state, page.showLog = animalsBefore, false
 page:refresh()
 assert(page.txtHeadName.text == "agsBio_column_group")
-g_currentMission.money = 1000
-assert(H.requestAgriSystemsBiosecurityAction(barn, "removeCarcasses", nil, connection(7)))
-assert(barnSpec.state.carcasses == 0 and g_currentMission.money == 940)
+g_currentMission.money = 940
 
 -- Boots carry germs from a sick barn to the next one unless they are disinfected.
 dofile("Farm_Biosecurity/scripts/AgriSystemsBoots.lua")

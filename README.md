@@ -11,7 +11,7 @@
 Two independent script mods for Farming Simulator 25. They make two jobs matter that the game mostly ignores: looking after your sprayer and keeping your animal barns healthy. Use either one alone or both together.
 
 > [!NOTE]
-> **Version 0.10, in testing, no public release yet.** Loading, menus, saving and residues of an earlier build are confirmed in single player. The features of 0.10.0.0 and multiplayer still need a test in the game. Back up your savegame first.
+> **Version 1.0.0.0, not yet on ModHub.** Loading, menus, saving and residues of an earlier build are confirmed in single player. The newest changes and multiplayer still need a test in the game. Back up your savegame first.
 
 ## The mods
 
@@ -44,8 +44,8 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 - New animals can bring diseases that spread between groups and through the barn.
 - Quarantine, cleaning, disinfection and treatment keep outbreaks under control. Only the vet names the disease.
 - Germs travel on your boots to the next barn unless you disinfect them.
-- Dead animals spread germs until you have them collected. A barn log shows what happened and what it cost.
-- Single animals get dirty and sick first, infect others and can die if nobody treats them.
+- A barn log shows what happened and what it cost.
+- Single animals get dirty and sick first and infect others. They never die from it.
 - Clean them with the horse brush or the high-pressure washer, and the floor with the washer or a shovel.
 - The sicker an animal, the less it produces, down to nothing. Badly sick ones have no offspring. Messages and symbols above the barn tell you when to act.
 - Health values of the animals stay as in the base game.
@@ -68,13 +68,13 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 | Left Alt + J | Start the most important cleaning step |
 | Left Alt + H | Switch the display on or off |
 
-The debug options on both menu pages let the host set all values directly, for example to try out blocked nozzles.
+Test builds (`python3 tools/build_mods.py --debug`) add debug options on both menu pages, for example to try out blocked nozzles.
 
 **Found a problem?** Open an [issue](https://github.com/paulbuettner/FS25-AgriSystems/issues) with your game version, what you did and your `log.txt`.
 
 ## Kurz auf Deutsch
 
-Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. **Spritzen & Hygiene** lässt Spritzen verschleißen und Düsen ausfallen, die dann unbehandelte Streifen hinterlassen, dazu Abdrift bei Wind und Außenwäsche. **Hof-Biosicherheit** bringt sichtbar schmutzige Ställe, Krankheiten, Tierarzt, Quarantäne, Stiefelhygiene und ein Stallprotokoll. Menüs und Texte gibt es auf Deutsch und Englisch. Die Mods sind noch in der Testphase.
+Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. **Spritzen & Hygiene** lässt Spritzen verschleißen und Düsen ausfallen, die dann unbehandelte Streifen hinterlassen, dazu Abdrift bei Wind und Außenwäsche. **Hof-Biosicherheit** bringt sichtbar schmutzige Ställe, Krankheiten, Tierarzt, Quarantäne, Stiefelhygiene und ein Stallprotokoll. Menüs und Texte gibt es auf Deutsch und Englisch. Version 1.0.0.0 ist noch nicht im ModHub.
 
 ## For developers
 

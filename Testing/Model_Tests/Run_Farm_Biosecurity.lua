@@ -159,16 +159,11 @@ for hour=11,46 do healed=Sim.advanceHour(healed,hour,config,never) end
 assert(status(healed.groups.COW)=="recovered" and not healed.groups.COW.diagnosed)
 assert(healed.log[1].name=="recovered")
 
--- Dead animals raise the germ load until somebody pays for the pickup.
-local dead=Sim.killAnimal(Sim.addCohorts(Sim.createState(),{COW=3},0,config,always,true),"COW",1)
-assert(dead.carcasses==1 and Sim.getCost(dead,"removeCarcasses",nil,config)==60)
-dead=Sim.advanceHour(dead,1,config,never)
-assert(Sim.getBarn(dead).contamination>0.01)
-dead,done=Sim.runAction(dead,"removeCarcasses",nil,1,config)
-assert(done and dead.log[1].cost==60)
-assert(dead.carcasses==0 and dead.log[1].count==1 and not Sim.canRunAction(dead,"removeCarcasses",nil,config))
-for hour=2,20 do dead=Sim.runAction(dead,"examineGroup","COW",hour,config); dead=Sim.runAction(dead,"startQuarantine","COW",hour,config) end
-assert(#Sim.validateState(dead).log<=8)
+-- The log keeps the last eight entries and drops the ones of removed actions.
+local busy=Sim.addCohorts(Sim.createState(),{COW=3},0,config,always,true)
+for hour=1,20 do busy=Sim.runAction(busy,"trackGerms",nil,hour,config) end
+assert(#Sim.validateState(busy).log==8)
+assert(#Sim.validateState({log={{name="died"},{name="removeCarcasses"},{name="cleanBarn"}}}).log==1)
 
 -- Messages: one per change, none for an infection nobody can see yet.
 local function names(old,new)
@@ -216,28 +211,14 @@ work=Sim.runAction(work,"scrapeFloor",nil,1,config)
 near(Sim.getBarn(work).dirt,1-config.care.scrapeFloor)
 near(Sim.getBarn(work).contamination,0.5)
 
--- A long untreated illness kills, one animal at a time; the others keep their number.
+-- A long untreated illness never costs an animal.
 local ill=Sim.addCohorts(Sim.createState(),{COW=5},0,config,never,true)
-infect(ill.groups.COW,1,"infectious",10,0.6)
-ill.groups.COW.animals[4].dirt=0.7
-local _,early=Sim.advanceHour(ill,1,config,always)
-assert(next(early)==nil,"died too early")
-ill.groups.COW.animals[1].disease.elapsedHours=100
-local dead,deaths=Sim.advanceHour(ill,1,config,function() return 0.0001 end)
-assert(deaths.COW==1 and dead.groups.COW.numAnimals==4 and #dead.groups.COW.animals==4 and dead.groups.COW.deaths==1)
-assert(dead.groups.COW.animals[4].dirt>0.7 and Sim.getNumSick(dead.groups.COW)==0)
-assert(names(ill,dead)=="died" and #ill.groups.COW.animals==5)
+infect(ill.groups.COW,1,"infectious",100,1)
+for hour=1,200 do ill=Sim.advanceHour(ill,hour,config,function() return 0.0001 end) end
+assert(ill.groups.COW.numAnimals==5 and #ill.groups.COW.animals==5)
 -- Large herds: one entry stands for several animals.
 local flock=Sim.addCohorts(Sim.createState(),{HEN=300},0,config,never,true)
 assert(#flock.groups.HEN.animals==60)
 infect(flock.groups.HEN,6,"infectious",0,0.5)
 assert(Sim.getNumSick(flock.groups.HEN)==30)
-local count
-flock,count=Sim.killAnimal(flock,"HEN",1)
-assert(count==5 and flock.groups.HEN.numAnimals==295 and #flock.groups.HEN.animals==60)
-local last=Sim.addCohorts(Sim.createState(),{COW=1},0,config,never,true)
-last,count=Sim.killAnimal(last,"COW",1)
-last=Sim.removeEmptyCohorts(last,{})
-assert(count==1 and next(last.groups)==nil and next(last.away)==nil,"dead cohort is remembered")
-
 print("Farm Biosecurity model tests: PASS")

@@ -49,6 +49,8 @@ Beim Spritzen setzt sich Mittel außen am Gerät ab. Ab 50 % entsteht Werkstatts
 
 ## Reste eines anderen Mittels
 
+Position und Größe der Anzeige stellst du auf der AgriSystems-Seite ein. Das gilt für jeden Spieler einzeln.
+
 Wechselst du das Mittel ohne Reinigung, warnt dich die Anzeige, solange mindestens 5 % übrig sind. Das ist bisher nur ein Hinweis, deinen Pflanzen schadet es nicht.
 
 ## Einstellungen

@@ -21,6 +21,8 @@ end
 
 function Page:onFrameOpen()
     Page:superClass().onFrameOpen(self)
+    self.optDebugValue:setVisible(Mod.DEBUG)
+    self.optDebugLevel:setVisible(Mod.DEBUG)
     self.refreshTimer = 0
     self:refresh()
 end
@@ -100,9 +102,7 @@ function Page:onClickDebugLevel()
 end
 
 local function getDebugText(target, value)
-    if target.name == "kill" then
-        return value == 0 and "-" or "1"
-    elseif target.name == "status" or target.name == "disease" then
+    if target.name == "status" or target.name == "disease" then
         return g_i18n:getText("agsBio_" .. target.name .. "_" .. value)
     elseif target.name == "quarantineHours" and value == 0 then
         return g_i18n:getText("agsBio_debug_none")
@@ -146,12 +146,11 @@ function Page:refreshButtons(state)
     local record = state ~= nil and state.groups[self.selectedGroupId] or nil
     local quarantineAction = record ~= nil and record.quarantine ~= nil and "requestRelease" or "startQuarantine"
     local buttons, signature = {self.btnBack}, ""
-    -- Dead animals come first, and only the vet's diagnosis allows a treatment.
-    local firstAction = state ~= nil and state.carcasses > 0 and "removeCarcasses" or "cleanBarn"
+    -- Only the vet's diagnosis allows a treatment.
     local sickAction = record ~= nil and not record.diagnosed and Simulation.getNumSick(record) > 0
         and "examineGroup" or "treatGroup"
     for _, entry in ipairs({
-        {InputAction.MENU_ACTIVATE, firstAction},
+        {InputAction.MENU_ACTIVATE, "cleanBarn"},
         {InputAction.MENU_EXTRA_1, "disinfectBarn"},
         {InputAction.MENU_EXTRA_2, quarantineAction},
         {InputAction.MENU_CANCEL, sickAction}
@@ -213,11 +212,10 @@ end
 
 local function getLogText(entry)
     local title = entry.groupId ~= "" and AgriSystemsHusbandry.getCohortTitle(entry.groupId) or ""
-    return string.format(g_i18n:getText("agsBio_log_" .. entry.name), title, entry.count)
+    return string.format(g_i18n:getText("agsBio_log_" .. entry.name), title)
 end
 
 local function getHintKey(barn, state)
-    if state.carcasses > 0 then return "agsBio_hint_carcasses" end
     if next(state.groups) == nil then return "agsBio_hint_empty" end
     if barn.pendingDisinfectantEffectiveness > 0 then return "agsBio_hint_disinfecting" end
     if barn.contamination > 0 and barn.dirt > Mod.CONFIG.hygiene.requiredDirtThreshold then

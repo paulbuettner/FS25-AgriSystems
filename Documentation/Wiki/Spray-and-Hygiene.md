@@ -49,6 +49,8 @@ Spraying leaves residue on the outside of the machine. From 50 % it causes works
 
 ## Residues of another product
 
+You can move the display and change its size on the AgriSystems page. Every player sets this for themselves.
+
 If you change the product without cleaning, the display warns you as long as at least 5 % is left. This is only a warning for now; your crops are not harmed.
 
 ## Settings

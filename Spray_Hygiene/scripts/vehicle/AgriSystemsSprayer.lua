@@ -249,13 +249,15 @@ function Spec:onLoad(savegame)
     spec.actionEvents = {}
     spec.dirtyFlag = type(self.getNextDirtyFlag) == "function" and self:getNextDirtyFlag() or nil
 
-    Logging.info(string.format(
-        "[AgriSystems Spray & Hygiene][DIAG] specialization onLoad: vehicle=%s typeName=%s specKey=%s nativeSprayerSpec=%s",
-        tostring(self.getName ~= nil and self:getName() or self.configFileName or "unknown"),
-        tostring(self.typeName or "unknown"),
-        SPEC_TABLE_NAME,
-        tostring(self.spec_sprayer ~= nil)
-    ))
+    if AgriSystemsSprayHygiene.DEBUG then
+        Logging.info(string.format(
+            "[AgriSystems Spray & Hygiene][DIAG] specialization onLoad: vehicle=%s typeName=%s specKey=%s nativeSprayerSpec=%s",
+            tostring(self.getName ~= nil and self:getName() or self.configFileName or "unknown"),
+            tostring(self.typeName or "unknown"),
+            SPEC_TABLE_NAME,
+            tostring(self.spec_sprayer ~= nil)
+        ))
+    end
 
     if not self.isServer or savegame == nil then
         return
@@ -615,7 +617,9 @@ local function updateNozzles(vehicle, spec)
     assignPlaces(vehicle, nozzles)
     if not spec.nozzlesLogged then
         spec.nozzlesLogged = true
-        Logging.info("[AgriSystems Spray & Hygiene][DIAG] %s: %d separately controlled nozzles", vehicle:getName(), #nozzles)
+        if AgriSystemsSprayHygiene.DEBUG then
+            Logging.info("[AgriSystems Spray & Hygiene][DIAG] %s: %d separately controlled nozzles", vehicle:getName(), #nozzles)
+        end
     end
     for _, nozzle in ipairs(nozzles) do
         local works = AgriSystemsSprayHygiene.NozzleModel.isSpraying(

@@ -6,8 +6,45 @@ local Mod = AgriSystemsSprayHygiene
 local MOD_NAME = g_currentModName
 local SEARCH_MS = 500
 local WIDTH, ROW_HEIGHT, PADDING, TEXT_SIZE = 0.15, 0.022, 0.006, 0.0115
-local RIGHT, TOP = 0.99, 0.62
+local MARGIN = 0.01
+-- Choices of the menu: position in percent of the free screen, size as a factor on the UI scale.
+Hud.POSITIONS, Hud.SIZES = {}, {0.75, 1, 1.25, 1.5, 1.75, 2}
+for percent = 0, 100, 5 do table.insert(Hud.POSITIONS, percent / 100) end
 local GOOD, MEDIUM, BAD = {0.25, 0.45, 0.02}, {0.85, 0.35, 0.02}, {0.6, 0.04, 0.02}
+-- Own display of this player, not part of the savegame.
+Hud.prefs = {x = 1, y = 0.6, size = 1}
+
+local function getPrefsFolder()
+    return getUserProfileAppPath ~= nil and getUserProfileAppPath() .. "modSettings/" .. MOD_NAME .. "/" or nil
+end
+
+local function clampPref(value, minimum, maximum)
+    return math.max(minimum, math.min(maximum, value))
+end
+
+function Hud:loadMap()
+    local folder = getPrefsFolder()
+    if folder == nil or not fileExists(folder .. "hud.xml") then return end
+    local xmlFile = XMLFile.load("AgriSystemsSprayerHud", folder .. "hud.xml")
+    if xmlFile == nil then return end
+    self.prefs.x = clampPref(xmlFile:getFloat("hud#x", self.prefs.x), 0, 1)
+    self.prefs.y = clampPref(xmlFile:getFloat("hud#y", self.prefs.y), 0, 1)
+    self.prefs.size = clampPref(xmlFile:getFloat("hud#size", self.prefs.size), self.SIZES[1], self.SIZES[#self.SIZES])
+    xmlFile:delete()
+end
+
+function Hud:setPref(key, value)
+    self.prefs[key] = value
+    local folder = getPrefsFolder()
+    if folder == nil then return end
+    createFolder(getUserProfileAppPath() .. "modSettings/")
+    createFolder(folder)
+    local xmlFile = XMLFile.create("AgriSystemsSprayerHud", folder .. "hud.xml", "hud")
+    if xmlFile == nil then return end
+    for name, pref in pairs(self.prefs) do xmlFile:setFloat("hud#" .. name, pref) end
+    xmlFile:save()
+    xmlFile:delete()
+end
 
 function Hud:update(dt)
     self.timer = (self.timer or 0) - dt
@@ -27,6 +64,7 @@ function Hud:update(dt)
             self.hitsNeighbour = self.vehicle:getIsTurnedOn() and AgriSystemsBoom.getHitsNeighbour(self.vehicle)
         end
     end
+    self:buildPanel()
 end
 
 -- Returns text, color and progress (nil without a running cleaning) for the last row.
@@ -62,8 +100,7 @@ function Hud.getHint(vehicle, spec, drift, hitsNeighbour)
     return nil
 end
 
-local function drawBar(x, y, width, share, color)
-    local height = ROW_HEIGHT * 0.32
+local function drawBar(x, y, width, height, share, color)
     drawFilledRect(x, y, width, height, 1, 1, 1, 0.08)
     if share > 0 then
         drawFilledRect(x, y, width * math.min(1, share), height, color[1], color[2], color[3], 0.9)
@@ -74,12 +111,10 @@ local function getColor(quality)
     return quality >= 0.66 and GOOD or quality >= 0.33 and MEDIUM or BAD
 end
 
-function Hud:draw()
-    local config, vehicle, spec = Mod.CONFIG, self.vehicle, self.spec
-    if config == nil or config.enabled == false or not config.showHud or spec == nil
-        or vehicle.isDeleted or g_gui:getIsGuiVisible() then
-        return
-    end
+function Hud:buildPanel()
+    local spec = self.spec
+    self.rows, self.hint = nil, nil
+    if Mod.CONFIG == nil or spec == nil then return end
     local residue = 0
     for _, compartment in ipairs({"tank", "lines", "filters"}) do
         residue = math.max(residue, math.min(1, Mod.SprayerCleaning.getCompartmentResidue(spec.cleaning, compartment)))
@@ -90,36 +125,57 @@ function Hud:draw()
         {"ags_hud_blockage", blockage, 1 - blockage},
         {"ags_hud_residue", residue, 1 - residue}
     }
-    local hint, hintColor, progress = Hud.getHint(vehicle, spec, self.drift or 0, self.hitsNeighbour)
+    for _, row in ipairs(rows) do
+        row.label = g_i18n:getText(row[1], MOD_NAME)
+        row.text = string.format("%d %%", math.floor(row[2] * 100 + 0.5))
+    end
+    self.rows = rows
+    self.hint, self.hintColor, self.progress = Hud.getHint(self.vehicle, spec, self.drift or 0, self.hitsNeighbour)
+    local uiScale = g_gameSettings ~= nil and g_gameSettings:getValue(GameSettings.SETTING.UI_SCALE) or 1
+    self.scale = uiScale * self.prefs.size
+end
+
+function Hud:draw()
+    local config, vehicle, rows = Mod.CONFIG, self.vehicle, self.rows
+    if config == nil or config.enabled == false or not config.showHud or rows == nil
+        or vehicle.isDeleted or g_gui:getIsGuiVisible() then
+        return
+    end
 
     new2DLayer()
-    local height = PADDING * 2 + ROW_HEIGHT * (#rows + (hint ~= nil and 1 or 0))
-    local x, y = RIGHT - WIDTH, TOP - height
-    drawFilledRect(x, y, WIDTH, height, 0.006, 0.008, 0.009, 0.6)
-    drawFilledRect(x, TOP - 0.002, WIDTH, 0.002, GOOD[1], GOOD[2], GOOD[3], 1)
+    local scale = self.scale
+    local width, rowHeight, padding = WIDTH * scale, ROW_HEIGHT * scale, PADDING * scale
+    local height = padding * 2 + rowHeight * (#rows + (self.hint ~= nil and 1 or 0))
+    local x = MARGIN + self.prefs.x * (1 - 2 * MARGIN - width)
+    local y = MARGIN + self.prefs.y * (1 - 2 * MARGIN - height)
+    local top = y + height
+    drawFilledRect(x, y, width, height, 0.006, 0.008, 0.009, 0.6)
+    drawFilledRect(x, top - 0.002 * scale, width, 0.002 * scale, GOOD[1], GOOD[2], GOOD[3], 1)
 
-    local textSize = getCorrectTextSize(TEXT_SIZE)
-    local left, right = x + PADDING, x + WIDTH - PADDING
-    local rowY = TOP - PADDING - ROW_HEIGHT
+    local textSize = getCorrectTextSize(TEXT_SIZE * scale)
+    local left, right = x + padding, x + width - padding
+    local rowY = top - padding - rowHeight
     setTextBold(false)
     setTextColor(1, 1, 1, 1)
-    for _, row in ipairs(rows) do
+    for index = 1, #rows do
+        local row = rows[index]
         setTextAlignment(RenderText.ALIGN_LEFT)
-        renderText(left, rowY + ROW_HEIGHT * 0.3, textSize, g_i18n:getText(row[1], MOD_NAME))
+        renderText(left, rowY + rowHeight * 0.3, textSize, row.label)
         setTextAlignment(RenderText.ALIGN_RIGHT)
-        renderText(right, rowY + ROW_HEIGHT * 0.3, textSize, string.format("%d %%", math.floor(row[2] * 100 + 0.5)))
-        drawBar(x + WIDTH * 0.45, rowY + ROW_HEIGHT * 0.33, WIDTH * 0.3, row[2], getColor(row[3]))
-        rowY = rowY - ROW_HEIGHT
+        renderText(right, rowY + rowHeight * 0.3, textSize, row.text)
+        drawBar(x + width * 0.45, rowY + rowHeight * 0.33, width * 0.3, rowHeight * 0.3, row[2], getColor(row[3]))
+        rowY = rowY - rowHeight
     end
     setTextAlignment(RenderText.ALIGN_LEFT)
-    if hint ~= nil then
-        drawFilledRect(x, y, WIDTH * (progress or 1), ROW_HEIGHT + PADDING * 0.5, hintColor[1], hintColor[2], hintColor[3], 0.45)
-        renderText(left, rowY + ROW_HEIGHT * 0.2, textSize, hint)
+    if self.hint ~= nil then
+        local color = self.hintColor
+        drawFilledRect(x, y, width * (self.progress or 1), rowHeight + padding * 0.5, color[1], color[2], color[3], 0.45)
+        renderText(left, rowY + rowHeight * 0.2, textSize, self.hint)
     end
 end
 
 function Hud:deleteMap()
-    self.vehicle, self.spec, self.hasSettings = nil, nil, nil
+    self.vehicle, self.spec, self.rows, self.hasSettings = nil, nil, nil, nil
 end
 
 addModEventListener(Hud)

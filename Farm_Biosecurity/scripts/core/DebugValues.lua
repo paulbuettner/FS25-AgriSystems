@@ -20,8 +20,7 @@ Debug.TARGETS = {
     {name = "severity", isGroup = true, values = PERCENT},
     {name = "phaseHours", isGroup = true, values = {0, 6, 12, 23, 48, 71, 95, 119, 240, 719}},
     {name = "quarantineHours", isGroup = true, values = {0, 1, 6, 12, 24, 48, 72, 168}}, -- 0: no quarantine
-    {name = "advanceHours", isCommand = true, values = {0, 1, 24}},
-    {name = "kill", isGroup = true, isCommand = true, values = {0, 1}}
+    {name = "advanceHours", isCommand = true, values = {0, 1, 24}}
 }
 
 local function setSick(disease, status)

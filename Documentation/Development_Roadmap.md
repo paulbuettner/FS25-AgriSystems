@@ -7,7 +7,7 @@ Both mods have a complete game loop in source: Spray & Hygiene builds up wear, r
 ## Built in 0.10.0.0, game test pending
 - [ ] Crop damage by drift is not built.
 - [x] Untreated strips and wind drift: the native function gets changed areas, usage stays native.
-- [x] Single nozzle replacement, outside washing, vet diagnosis, boot hygiene, dead animal pickup, barn log.
+- [x] Single nozzle replacement, outside washing, vet diagnosis, boot hygiene, barn log (dead animals were removed again in 1.0.0.0 for ModHub).
 
 ## Phase 1 — Research and specifications
 - [x] Project structure, conventions and technical specifications.

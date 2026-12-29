@@ -13,14 +13,16 @@ Beide Mods sind für den Mehrspielermodus gebaut, das ist aber **noch nicht im S
 
 ## Debug-Optionen
 
+Die veröffentlichten Mods haben keine Debug-Optionen. Es gibt sie nur in einem Testbuild: `python3 tools/build_mods.py --debug`.
+
 Auf beiden Menüseiten kann der Host einen Wert auswählen und direkt setzen. Das spart beim Testen stundenlanges Warten.
 
 **Spritzen & Hygiene:** Zustand, Kalibrierung, Düsenverstopfung, Rückstände in Tank, Leitungen und Filtern, Rest eines anderen Mittels, Mittelreste außen, Schaden.
 
-**Hof-Biosicherheit:** Verschmutzung und Keimbelastung des Stalls. Für die ausgewählte Tiergruppe: Schmutz, Anteil kranker Tiere, Gesundheit, Krankheit, Schweregrad, Stunden in der aktuellen Phase und restliche Quarantäne. Außerdem kannst du die Zeit im Stall vorspulen und ein Tier sterben lassen.
+**Hof-Biosicherheit:** Verschmutzung und Keimbelastung des Stalls. Für die ausgewählte Tiergruppe: Schmutz, Anteil kranker Tiere, Gesundheit, Krankheit, Schweregrad, Stunden in der aktuellen Phase und restliche Quarantäne. Außerdem kannst du die Zeit im Stall vorspulen.
 
 > [!WARNING]
-> Debug-Werte ändern deinen echten Spielstand. „Ein Tier sterben lassen“ entfernt ein Tier endgültig.
+> Debug-Werte ändern deinen echten Spielstand.
 
 ## Schnell ausprobieren
 
