@@ -30,7 +30,7 @@ This warning is known and harmless for testing.
 
 Open an [issue](https://github.com/paulbuettner/FS25-AgriSystems/issues) with:
 
-1. game version and mod version (0.9.0.0),
+1. game version and mod version (0.10.0.0),
 2. map, vehicle or barn, single player or multiplayer,
 3. what you did and what happened, ideally with a screenshot,
 4. your `log.txt`. On Windows it is usually in `Documents\My Games\FarmingSimulator2025`. In multiplayer add the host's log as well.

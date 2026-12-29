@@ -52,4 +52,4 @@ If you change the product without cleaning, the display warns you as long as at 
 
 ## Settings
 
-On the menu page the host can switch the whole mod, wear and calibration loss on or off and set the wear rate.
+On the menu page the host can switch the whole mod, wear, calibration loss, untreated strips and wind drift on or off and set the wear rate.

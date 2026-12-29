@@ -56,6 +56,17 @@ New in Farm 1.5.1.0, untested, needs two players:
 - The second player joins only after animals were sold or died.
 - The same on a dedicated server: do patches appear at all?
 
+New in Spray 0.10.0.0 / Farm 0.10.0.0, all untested:
+- Set the blockage to 60 % and spray: the field map shows untreated strips behind the dead nozzles, the tank empties as usual. At 100 % nothing is treated, product is still used. A hired helper does not get stuck.
+- Machine off, boom unfolded, on foot at a bad nozzle: the activate key replaces it for 15.
+- Spray in strong wind next to a neighbour's field: the display shows drift in meters and a warning, herbicide costs money.
+- Spray until the outside residue grows, wash it with the high-pressure washer.
+- Set sick animals: the menu shows "cause unknown", after "Call the vet" the disease, then treatment is possible.
+- Stand between sick animals, walk to another barn: the activate key offers to disinfect the boots. Without it the germ load of that barn rises.
+- Let one animal die: warning sign, "Collect dead animals" in the menu.
+- Barn log as last entry of the group selection: times, events and costs, also after a reload and for a second player.
+- The menu pages with the new rows and options have no overlapping text.
+
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.

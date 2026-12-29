@@ -19,6 +19,8 @@ Remove older ZIPs of the same mod first. The mods need the PC or Mac version of 
 
 You can change both keys in the game's control settings.
 
+On foot, the game's activate key replaces a bad nozzle at the unfolded boom and disinfects your boots near a barn.
+
 ## First steps
 
 **Sprayer:** Get in, spray for a while and watch the small display on the right. Then turn the sprayer off and press Left Alt + J, or use the buttons on the AgriSystems page of the in-game menu.

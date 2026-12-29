@@ -52,4 +52,4 @@ Wechselst du das Mittel ohne Reinigung, warnt dich die Anzeige, solange mindeste
 
 ## Einstellungen
 
-Auf der Menüseite kann der Host den ganzen Mod, den Verschleiß und die Kalibrierungsabnahme ein- und ausschalten und die Verschleißrate einstellen.
+Auf der Menüseite kann der Host den ganzen Mod, den Verschleiß, die Kalibrierungsabnahme, die unbehandelten Streifen und die Abdrift ein- und ausschalten und die Verschleißrate einstellen.

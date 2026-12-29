@@ -11,7 +11,7 @@
 Two independent script mods for Farming Simulator 25. They make two jobs matter that the game mostly ignores: looking after your sprayer and keeping your animal barns healthy. Use either one alone or both together.
 
 > [!NOTE]
-> **In testing, no public release yet.** Loading, menus, saving and residues are confirmed in single player. The newest features and multiplayer still need a test in the game. Back up your savegame first.
+> **Version 0.10.0.0, in testing, no public release yet.** Loading, menus, saving and residues of an earlier build are confirmed in single player. The features of 0.10.0.0 and multiplayer still need a test in the game. Back up your savegame first.
 
 ## The mods
 
@@ -24,10 +24,12 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 **Neglect your sprayer and you will see it in the spray.**
 
 - Spraying wears the machine, its calibration drifts, and residues build up in tank, lines and filters.
-- Blocked nozzles sputter and then fail one by one. How finely depends on the sprayer model.
+- Blocked nozzles sputter, fail one by one and leave untreated strips. Replace them by hand at the boom.
+- Strong wind moves the spray. Herbicide on your neighbour's field costs compensation.
+- Residue on the outside comes off with the high-pressure washer.
 - Rinse the tank, flush the lines or clean the filters. Each step takes time and money.
 - A small display shows the state while you drive and warns about residues of another product.
-- Application rate, consumption and yield stay as in the base game.
+- Application rate and consumption stay as in the base game. Strips and drift can be switched off.
 
 </td>
 </tr>
@@ -40,7 +42,9 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 
 - Manure, mud, straw and puddles spread around the animals until you clean the barn.
 - New animals can bring diseases that spread between groups and through the barn.
-- Quarantine, cleaning, disinfection and treatment keep outbreaks under control.
+- Quarantine, cleaning, disinfection and treatment keep outbreaks under control. Only the vet names the disease.
+- Germs travel on your boots to the next barn unless you disinfect them.
+- Dead animals spread germs until you have them collected. A barn log shows what happened and what it cost.
 - Single animals get dirty and sick first, infect others and can die if nobody treats them.
 - Clean them with the horse brush or the high-pressure washer, and the floor with the washer or a shovel.
 - Sick animals produce less. Messages and symbols above the barn tell you when to act.
@@ -70,7 +74,7 @@ The debug options on both menu pages let the host set all values directly, for e
 
 ## Kurz auf Deutsch
 
-Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. **Spritzen & Hygiene** lässt Spritzen verschleißen, Rückstände sammeln und Düsen sichtbar ausfallen, bis du reinigst. **Hof-Biosicherheit** bringt sichtbar schmutzige Ställe, Krankheiten, Quarantäne und Behandlung. Menüs und Texte gibt es auf Deutsch und Englisch. Die Mods sind noch in der Testphase.
+Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. **Spritzen & Hygiene** lässt Spritzen verschleißen und Düsen ausfallen, die dann unbehandelte Streifen hinterlassen, dazu Abdrift bei Wind und Außenwäsche. **Hof-Biosicherheit** bringt sichtbar schmutzige Ställe, Krankheiten, Tierarzt, Quarantäne, Stiefelhygiene und ein Stallprotokoll. Menüs und Texte gibt es auf Deutsch und Englisch. Die Mods sind noch in der Testphase.
 
 ## For developers
 

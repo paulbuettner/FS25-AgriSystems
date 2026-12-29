@@ -19,6 +19,8 @@ Entferne vorher ältere ZIPs desselben Mods. Die Mods brauchen die PC- oder Mac-
 
 Beide Tasten kannst du in den Steuerungseinstellungen des Spiels ändern.
 
+Zu Fuß tauschst du mit der Aktivieren-Taste des Spiels eine defekte Düse am ausgeklappten Gestänge und desinfizierst in Stallnähe deine Stiefel.
+
 ## Einstieg
 
 **Spritze:** Steig ein, spritze eine Weile und achte auf die kleine Anzeige rechts. Schalte die Spritze dann aus und drücke Alt links + J, oder nutze die Knöpfe auf der AgriSystems-Seite im Spielmenü.

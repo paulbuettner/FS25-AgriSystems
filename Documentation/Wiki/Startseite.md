@@ -4,11 +4,11 @@
 
 Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. Du kannst einen allein oder beide zusammen nutzen.
 
-- **[[Spritzen & Hygiene|Spritzen-und-Hygiene]]**: Deine Spritze verschleißt, sammelt Rückstände und verliert Düsen, bis du sie reinigst und reparierst.
-- **[[Hof-Biosicherheit|Hof-Biosicherheit]]**: Ställe und Tiere verdrecken, Krankheiten breiten sich aus, und du entscheidest über Reinigung, Quarantäne und Behandlung.
+- **[[Spritzen & Hygiene|Spritzen-und-Hygiene]]**: Deine Spritze verschleißt, sammelt Rückstände und verliert Düsen, was unbehandelte Streifen hinterlässt. Wind trägt das Mittel fort.
+- **[[Hof-Biosicherheit|Hof-Biosicherheit]]**: Ställe und Tiere verdrecken, Krankheiten breiten sich aus, und du entscheidest über Reinigung, Quarantäne, Tierarzt und Behandlung.
 
 > [!NOTE]
-> **Version 0.9.0.0, in der Testphase.** Eine öffentliche Version gibt es noch nicht. Die neuesten Funktionen und der Mehrspielermodus müssen noch im Spiel getestet werden. Sichere vorher deinen Spielstand.
+> **Version 0.10.0.0, in der Testphase.** Eine öffentliche Version gibt es noch nicht. Die neuesten Funktionen und der Mehrspielermodus müssen noch im Spiel getestet werden. Sichere vorher deinen Spielstand.
 
 ## Seiten
 
