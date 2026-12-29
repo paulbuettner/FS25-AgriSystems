@@ -20,6 +20,12 @@ Second run the same day with Spray 1.3.0.0 / Farm 1.2.0.0:
 
 GIANTS TestRunner 0.9.25 with Spray 1.3.3.0 / Farm 1.2.3.0: 14 of 15 modules pass for both. The only error was `descVersion` 116 instead of 117, changed in 1.3.4.0 / 1.2.4.0 and not rerun yet.
 
+2026-12-29, both 0.10.1.0 (log only, no report on behaviour yet):
+
+- No errors or Lua call stacks from the mods. The only warning of ours is the known non-binary mesh in `dirtPatches.i3d`.
+- Both menu pages register; 13 vehicle and 14 placeable types; three sprayers load; settings and game save.
+- Vantage 4300: 9 separately controlled nozzles. Cow barn with feeding robot: 73 parts can get dirty, pasture: 0.
+
 Still open: cleaning and disease.
 
 New in Spray 1.4.0.0 / Farm 1.3.0.0, all untested:
