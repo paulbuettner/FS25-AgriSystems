@@ -201,6 +201,8 @@ local function newSprayer(isServer, savegame)
     function v:getNextDirtyFlag() return 1 end
     function v:raiseDirtyFlags() end
     v.getAgriSystemsCleaningObstacle = Spec.getAgriSystemsCleaningObstacle
+    v.getAgriSystemsPumpObstacle, v.getAgriSystemsFlushObstacle = Spec.getAgriSystemsPumpObstacle, Spec.getAgriSystemsFlushObstacle
+    function v:getSprayerFillUnitIndex() return 1 end
     function v:raiseActive() self.active = self.active + 1 end
     Spec.onLoad(v, savegame)
     return v, v[specKey]
@@ -364,6 +366,7 @@ boom.spec_sprayer.effects = newEffects(12)
 function boom:getName() return "Boom" end
 function boom:getActiveSprayType() return nil end
 function boom:getSprayerFillUnitIndex() return 1 end
+function boom:getFillUnitFirstSupportedFillType() return FillType.HERBICIDE end
 function boom:getFillUnitFillType() return self.fillType end
 function boom:getFillUnitLastValidFillType() return self.fillType end
 function boom:getAgriSystemsProductClass() return "HERBICIDE" end
@@ -435,6 +438,39 @@ assert(countOn(boom.spec_sprayer.effects) == 12, "flushing is invisible")
 boomSpec.cleaning.activeAction = nil
 Spec.onUpdate(boom, 200)
 assert(countOn(boom.spec_sprayer.effects) == 0 and notes[#notes][1] == "ok", "flushing does not end")
+
+-- Flushing needs a nearly empty tank, an unfolded boom and, on a tractor, the running engine.
+local fill, unfolded, engine = 0.5, true, false
+boom.getFillUnitFillLevelPercentage = function() return fill end
+boom.getIsUnfolded = function() return unfolded end
+boom.spec_powerConsumer = {ptoRpm = 540}
+boom.rootVehicle = {getIsMotorStarted = function() return engine end}
+local function native() return false end
+boomSpec.cleaning = mod.SprayerCleaning.addResidue(mod.SprayerCleaning.createState(), "tank", "HERBICIDE", 0.9)
+assert(Spec.getAgriSystemsCleaningObstacle(boom, "rinseTank") == "ags_clean_tank_full")
+assert(not Spec.requestAgriSystemsCleaningAction(boom, "rinseTank"), "flushing a full tank")
+fill = 0.1
+assert(Spec.getAgriSystemsCleaningObstacle(boom, "rinseTank") == "ags_clean_start_engine")
+unfolded = false
+assert(Spec.getAgriSystemsCleaningObstacle(boom, "rinseTank") == "ags_clean_unfold")
+unfolded, engine = true, true
+assert(not Spec.getDoConsumePtoPower(boom, native), "PTO without flushing")
+assert(Spec.requestAgriSystemsCleaningAction(boom, "rinseTank"))
+assert(Spec.getDoConsumePtoPower(boom, native), "engine speed does not rise")
+Spec.onUpdate(boom, 200)
+assert(countOn(boom.spec_sprayer.effects) == 12, "rinsing is invisible")
+engine = false
+local remaining = boomSpec.cleaning.activeAction.remainingMs
+Spec.onUpdateTick(boom, 500)
+Spec.onUpdate(boom, 200)
+assert(boomSpec.cleaning.activeAction.remainingMs == remaining and not Spec.getDoConsumePtoPower(boom, native))
+assert(countOn(boom.spec_sprayer.effects) == 0, "spray without pump")
+engine = true
+Spec.onUpdateTick(boom, 500)
+assert(boomSpec.cleaning.activeAction.remainingMs < remaining)
+boomSpec.cleaning.activeAction = nil
+Spec.onUpdate(boom, 200)
+boom.getFillUnitFillLevelPercentage, boom.getIsUnfolded, boom.spec_powerConsumer, boom.rootVehicle = nil, nil, nil, nil
 
 -- Neglected nozzles add native damage; the info box lists the state.
 local damage, lines = 0, {}

@@ -35,6 +35,11 @@ function Hud.getHint(vehicle, spec, drift, hitsNeighbour)
     local Cleaning = Mod.SprayerCleaning
     local active = spec.cleaning.activeAction
     if active ~= nil then
+        local waiting = (active.name == "rinseTank" or active.name == "flushLines")
+            and vehicle.getAgriSystemsPumpObstacle ~= nil and vehicle:getAgriSystemsPumpObstacle() or nil
+        if waiting ~= nil then
+            return g_i18n:getText(waiting, MOD_NAME), BAD, 1 - active.remainingMs / active.durationMs
+        end
         return string.format(g_i18n:getText("ags_hud_cleaning", MOD_NAME), math.ceil(active.remainingMs / 1000)),
             GOOD, 1 - active.remainingMs / active.durationMs
     end

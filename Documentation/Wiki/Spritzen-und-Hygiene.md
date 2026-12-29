@@ -43,7 +43,8 @@ Beim Spritzen setzt sich Mittel außen am Gerät ab. Ab 50 % entsteht Werkstatts
 | Filter/Düsen reinigen | 60 s | etwa 61 | Entfernt 90 % der Filterrückstände und der Düsenverstopfung |
 
 - Die Spritze muss ausgeschaltet sein. Während der Reinigung kannst du sie nicht einschalten, nicht einklappen und keinem Helfer geben. Eine Meldung nennt den Grund.
-- Spülst du die Leitungen mit ausgeklapptem Gestänge, siehst du es sprühen.
+- **Tank und Leitungen spülen** geht nur mit höchstens 10 % im Tank und ausgeklapptem Gestänge. Dabei sprüht die Spritze.
+- Spritzen am Traktor ohne eigene Pumpe brauchen den laufenden Motor. Die Drehzahl geht für die Zapfwelle hoch. Stellst du ihn ab, wartet das Spülen.
 - Das Wasser ist im Preis enthalten. Du musst keines einfüllen.
 
 ## Reste eines anderen Mittels

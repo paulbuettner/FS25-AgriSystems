@@ -4,6 +4,13 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
 Neither mod is released yet, so both are numbered below 1.0 again. The entries from 1.0.0.0 to 1.5.1.0 are older internal builds; their numbers stay, because logs and test notes name them.
 
+## [Spray & Hygiene 0.10.1.0] - 2026-12-29
+Not tested in the game yet.
+### Changed
+- Rinsing the tank and flushing the lines need a tank at most 10 % full and an unfolded boom.
+- A sprayer without own pump also needs the tractor with running engine, which raises its speed.
+- Both steps show the spray.
+
 ## [Farm Biosecurity 0.10.1.0] - 2026-12-29
 Not tested in the game yet.
 ### Changed

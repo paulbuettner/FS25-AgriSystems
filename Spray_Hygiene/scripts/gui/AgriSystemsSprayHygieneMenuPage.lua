@@ -368,7 +368,10 @@ function Page:refresh()
         self.txtStatus:setText(g_i18n:getText("ags_menu_select_sprayer"))
     elseif active ~= nil then
         setBar(self.barCleaning, 1 - active.remainingMs / active.durationMs, 1)
-        self.txtStatus:setText(string.format(g_i18n:getText("ags_cleaning_in_progress"), math.ceil(active.remainingMs / 1000)))
+        local waiting = (active.name == "rinseTank" or active.name == "flushLines")
+            and vehicle.getAgriSystemsPumpObstacle ~= nil and vehicle:getAgriSystemsPumpObstacle() or nil
+        self.txtStatus:setText(waiting ~= nil and g_i18n:getText(waiting)
+            or string.format(g_i18n:getText("ags_cleaning_in_progress"), math.ceil(active.remainingMs / 1000)))
     else
         local product = vehicle:getAgriSystemsProductClass()
         local mixed = product ~= nil

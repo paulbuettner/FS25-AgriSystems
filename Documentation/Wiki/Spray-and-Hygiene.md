@@ -43,7 +43,8 @@ Spraying leaves residue on the outside of the machine. From 50 % it causes works
 | Clean filters/nozzles | 60 s | about 61 | Removes 90 % of filter residues and nozzle blockage |
 
 - The sprayer must be off. While cleaning runs, you cannot turn it on, fold it or hand it to a helper. A message tells you why.
-- When you flush the lines with the boom unfolded, you see it spray.
+- **Rinsing the tank and flushing the lines** need a tank at most 10 % full and an unfolded boom. The sprayer sprays while doing so.
+- Sprayers on a tractor without own pump need the running engine. Its speed rises for the PTO. If you stop it, the flush waits.
 - Water is part of the price. You do not need to fill any.
 
 ## Residues of another product

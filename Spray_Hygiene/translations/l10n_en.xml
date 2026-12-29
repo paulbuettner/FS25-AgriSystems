@@ -54,5 +54,8 @@
         <text name="ags_nozzle_replace" text="Replace nozzle (%s)"/>
         <text name="ags_hud_neighbour" text="Drift hits the neighbouring field"/>
         <text name="ags_hud_outside" text="Residue outside: wash it off"/>
+        <text name="ags_clean_unfold" text="Unfold the sprayer to flush it"/>
+        <text name="ags_clean_tank_full" text="Flushing needs a tank that is at most 10 % full"/>
+        <text name="ags_clean_start_engine" text="Attach the sprayer and start the engine to drive the pump"/>
     </texts>
 </l10n>

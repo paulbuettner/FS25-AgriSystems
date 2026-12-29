@@ -54,5 +54,8 @@
         <text name="ags_nozzle_replace" text="Düse tauschen (%s)"/>
         <text name="ags_hud_neighbour" text="Abdrift trifft das Nachbarfeld"/>
         <text name="ags_hud_outside" text="Mittelreste außen: abwaschen"/>
+        <text name="ags_clean_unfold" text="Klappe die Spritze zum Spülen aus"/>
+        <text name="ags_clean_tank_full" text="Spülen geht nur mit höchstens 10 % im Tank"/>
+        <text name="ags_clean_start_engine" text="Kupple die Spritze an und starte den Motor für die Pumpe"/>
     </texts>
 </l10n>

@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>0.10.0.0</version>
+    <version>0.10.1.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -13,7 +13,7 @@
 Features:
 - Works with vehicles that use the sprayer function of the base game.
 - Own page in the in-game menu with condition, calibration, nozzle blockage and residues.
-- Three cleaning steps with duration and cost: rinse tank, flush lines, clean filters and nozzles.
+- Three cleaning steps with duration and cost: rinse tank, flush lines, clean filters and nozzles. Rinsing and flushing need a tank at most 10 % full, an unfolded boom and, on a tractor, the running engine.
 - Blocked nozzles fail and leave untreated strips. Replace single nozzles by hand at the boom.
 - Strong wind moves the spray sideways. Herbicide on a field of your neighbour costs compensation.
 - Spray residue on the outside of the machine comes off with the high-pressure washer.
@@ -28,6 +28,9 @@ Get into the vehicle, open the in-game menu and select the AgriSystems page. Sta
 Good to know:
 Application rate and consumption stay as in the base game. Blocked nozzles also add damage to the machine. With Precision Farming, strips and drift only apply to herbicide.
 
+Changelog 0.10.1.0:
+- Rinsing and flushing: nearly empty tank, unfolded boom, running engine, visible spray.
+
 Changelog 0.10.0.0:
 - Untreated strips, drift, replacing single nozzles, washing the outside.
 
@@ -39,7 +42,7 @@ Changelog 0.9.0.0:
 Funktionen:
 - Funktioniert mit Fahrzeugen, die die Spritzfunktion des Grundspiels nutzen.
 - Eigene Seite im Spielmenü mit Zustand, Kalibrierung, Düsenverstopfung und Rückständen.
-- Drei Reinigungsschritte mit Dauer und Kosten: Tank spülen, Leitungen spülen, Filter und Düsen reinigen.
+- Drei Reinigungsschritte mit Dauer und Kosten: Tank spülen, Leitungen spülen, Filter und Düsen reinigen. Spülen geht nur mit höchstens 10 % im Tank, ausgeklapptem Gestänge und am Traktor mit laufendem Motor.
 - Verstopfte Düsen fallen aus und lassen unbehandelte Streifen. Einzelne Düsen tauschst du von Hand am Gestänge.
 - Starker Wind trägt das Mittel zur Seite. Herbizid auf dem Feld des Nachbarn kostet Entschädigung.
 - Mittelreste außen am Gerät gehen mit dem Hochdruckreiniger ab.
@@ -53,6 +56,9 @@ Steig in das Fahrzeug, öffne das Spielmenü und wähle die AgriSystems-Seite. D
 
 Gut zu wissen:
 Ausbringmenge und Verbrauch bleiben wie im Grundspiel. Verstopfte Düsen erhöhen auch den Schaden am Gerät. Mit Precision Farming gelten Streifen und Abdrift nur für Herbizid.
+
+Changelog 0.10.1.0:
+- Spülen: fast leerer Tank, ausgeklapptes Gestänge, laufender Motor, sichtbarer Sprühnebel.
 
 Changelog 0.10.0.0:
 - Unbehandelte Streifen, Abdrift, Tausch einzelner Düsen, Außenwäsche.

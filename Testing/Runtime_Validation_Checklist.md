@@ -71,6 +71,12 @@ New in Farm 0.10.1.0, untested:
 - Set sick animals and severity 25 %: about half the milk, eggs or wool of those animals. At 50 % none, manure and slurry still grow.
 - Change the month with sick animals in the barn: no or fewer offspring. After recovery offspring come again.
 
+New in Spray 0.10.1.0, untested:
+- Tank above 10 %, boom folded or engine off: rinsing and flushing are refused with a message.
+- Trailed or mounted sprayer: during both steps the tractor speed rises, the PTO turns and the nozzles spray; the tank level stays.
+- Self-propelled sprayer: both steps spray with at most 10 % in the tank and unfolded boom, no tractor needed.
+- Stop the engine during a flush: it waits and continues after the start.
+
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.

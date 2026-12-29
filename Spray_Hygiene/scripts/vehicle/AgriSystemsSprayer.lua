@@ -177,6 +177,8 @@ end
 function Spec.registerFunctions(vehicleType)
     SpecializationUtil.registerFunction(vehicleType, "requestAgriSystemsCleaningAction", Spec.requestAgriSystemsCleaningAction)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsCleaningObstacle", Spec.getAgriSystemsCleaningObstacle)
+    SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsPumpObstacle", Spec.getAgriSystemsPumpObstacle)
+    SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsFlushObstacle", Spec.getAgriSystemsFlushObstacle)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsNozzleObstacle", Spec.getAgriSystemsNozzleObstacle)
     SpecializationUtil.registerFunction(vehicleType, "setAgriSystemsDebugValue", Spec.setAgriSystemsDebugValue)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsProductClass", Spec.getAgriSystemsProductClass)
@@ -189,6 +191,7 @@ function Spec.registerOverwrittenFunctions(vehicleType)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "showInfo", Spec.showInfo)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "processSprayerArea", AgriSystemsBoom.processArea)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "cleanVehicle", Spec.cleanVehicle)
+    SpecializationUtil.registerOverwrittenFunction(vehicleType, "getDoConsumePtoPower", Spec.getDoConsumePtoPower)
     for _, name in ipairs({"getCanBeTurnedOn", "getTurnedOnNotAllowedWarning", "getIsFoldAllowed", "getCanImplementBeUsedForAI"}) do
         SpecializationUtil.registerOverwrittenFunction(vehicleType, name, Spec[name])
     end
@@ -329,6 +332,56 @@ local function isCleaning(vehicle)
     return spec ~= nil and spec.cleaning.activeAction ~= nil
 end
 
+-- Rinsing and flushing pump water through the whole sprayer.
+local FLUSH_ACTIONS = {rinseTank = true, flushLines = true}
+local MAX_FLUSH_FILL = 0.1
+
+local function getFlushAction(vehicle)
+    local spec = vehicle[SPEC_TABLE_NAME]
+    local active = spec ~= nil and spec.cleaning.activeAction or nil
+    return active ~= nil and FLUSH_ACTIONS[active.name] and active or nil
+end
+
+local function isFolded(vehicle)
+    return vehicle.getIsUnfolded ~= nil and not vehicle:getIsUnfolded()
+end
+
+-- A sprayer behind or on a tractor has no pump of its own, the PTO drives it.
+local function needsTractorPump(vehicle)
+    local consumer = vehicle.spec_powerConsumer
+    return vehicle.spec_motorized == nil and consumer ~= nil and (consumer.ptoRpm or 0) > 0
+end
+
+-- Text key that tells why no water can be pumped right now, nil when it can.
+function Spec:getAgriSystemsPumpObstacle()
+    if isFolded(self) then return "ags_clean_unfold" end
+    if needsTractorPump(self) then
+        local root = self.rootVehicle
+        if root == nil or root == self or root.getIsMotorStarted == nil or not root:getIsMotorStarted() then
+            return "ags_clean_start_engine"
+        end
+    end
+    return nil
+end
+
+-- The same before a step starts: the tank also has to be nearly empty.
+function Spec:getAgriSystemsFlushObstacle()
+    if self.getFillUnitFillLevelPercentage ~= nil
+        and self:getFillUnitFillLevelPercentage(self:getSprayerFillUnitIndex()) > MAX_FLUSH_FILL then
+        return "ags_clean_tank_full"
+    end
+    return self:getAgriSystemsPumpObstacle()
+end
+
+local function isPumping(vehicle)
+    return getFlushAction(vehicle) ~= nil and vehicle:getAgriSystemsPumpObstacle() == nil
+end
+
+-- The tractor raises its engine speed for the PTO while the pump runs.
+function Spec:getDoConsumePtoPower(superFunc)
+    return superFunc(self) or (needsTractorPump(self) and isPumping(self))
+end
+
 -- While a cleaning step runs, the machine cannot be turned on, folded or handed to a helper.
 function Spec:getCanBeTurnedOn(superFunc)
     return not isCleaning(self) and superFunc(self)
@@ -340,7 +393,10 @@ function Spec:getTurnedOnNotAllowedWarning(superFunc)
 end
 
 function Spec:getIsFoldAllowed(superFunc, direction, onAiTurnOn)
-    if isCleaning(self) then return false, g_i18n:getText("ags_clean_wait", MOD_NAME) end
+    -- A flush that waits for the boom, for example after loading a savegame, must stay solvable.
+    if isCleaning(self) and not (getFlushAction(self) ~= nil and isFolded(self)) then
+        return false, g_i18n:getText("ags_clean_wait", MOD_NAME)
+    end
     return superFunc(self, direction, onAiTurnOn)
 end
 
@@ -421,6 +477,7 @@ function Spec:requestAgriSystemsCleaningAction(actionName, connection, place)
     local farmId = getRequestFarmId(self, connection)
     if farmId == nil then return false end
     if actionName == "replaceNozzle" then return replaceNozzle(self, spec, place, farmId, config) end
+    if FLUSH_ACTIONS[actionName] and self:getAgriSystemsFlushObstacle() ~= nil then return false end
     local updated, action = AgriSystemsSprayHygiene.SprayerCleaning.startAction(
         spec.cleaning, actionName, config, farmId,
         AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition)
@@ -442,6 +499,8 @@ function Spec:onUpdateTick(dt)
     self:raiseActive()
     -- Cleaning waits while the machine works anyway, for example a tool without a switch.
     if self.spec_sprayer.workAreaParameters.isActive == true then return end
+    -- Flushing waits for the running engine and the unfolded boom.
+    if getFlushAction(self) ~= nil and self:getAgriSystemsPumpObstacle() ~= nil then return end
     local updated, finished = AgriSystemsSprayHygiene.SprayerCleaning.advanceAction(spec.cleaning, dt, config)
     if finished ~= nil and finished.name == "cleanFilters" then
         spec.condition = AgriSystemsSprayHygiene.SprayerCondition.cleanNozzles(spec.condition, finished.effectiveness)
@@ -571,13 +630,15 @@ local function updateNozzles(vehicle, spec)
     end
 end
 
--- Flushing the lines pushes water through the nozzles, so show the liquid spray of an unfolded boom.
-local function getIsFlushing(vehicle, spec)
-    local active = spec.cleaning.activeAction
-    if active == nil or active.name ~= "flushLines" then return false end
-    if vehicle.getIsUnfolded ~= nil and not vehicle:getIsUnfolded() then return false end
-    local fillType = vehicle:getFillUnitLastValidFillType(vehicle:getSprayerFillUnitIndex())
-    return isLiquid(fillType)
+-- Water leaves the nozzles while the pump runs, so show the liquid spray.
+local function getIsFlushing(vehicle)
+    if not isPumping(vehicle) then return false end
+    local unit = vehicle:getSprayerFillUnitIndex()
+    local fillType = vehicle:getFillUnitLastValidFillType(unit)
+    if fillType ~= nil and fillType ~= FillType.UNKNOWN then return isLiquid(fillType) end
+    -- A sprayer that was never filled.
+    return vehicle.getFillUnitSupportsFillType ~= nil and (vehicle:getFillUnitSupportsFillType(unit, FillType.HERBICIDE)
+        or vehicle:getFillUnitSupportsFillType(unit, FillType.LIQUIDFERTILIZER))
 end
 
 -- With Precision Farming updateSprayerEffects is empty, so start and stop the effects here.
@@ -587,7 +648,10 @@ local function setFlushingEffects(vehicle, isFlushing)
     local sprayType = vehicle:getActiveSprayType()
     for _, effects in ipairs({vehicle.spec_sprayer.effects, sprayType ~= nil and sprayType.effects or nil}) do
         if isFlushing then
-            g_effectManager:setEffectTypeInfo(effects, vehicle:getFillUnitLastValidFillType(vehicle:getSprayerFillUnitIndex()))
+            local unit = vehicle:getSprayerFillUnitIndex()
+            local fillType = vehicle:getFillUnitLastValidFillType(unit)
+            if fillType == nil or fillType == FillType.UNKNOWN then fillType = vehicle:getFillUnitFirstSupportedFillType(unit) end
+            g_effectManager:setEffectTypeInfo(effects, fillType)
             g_effectManager:startEffects(effects)
         else
             g_effectManager:stopEffects(effects)
@@ -615,7 +679,7 @@ function Spec:onUpdate(dt)
         notifyFinishedCleaning(self, spec.lastActionName)
     end
     spec.lastActionName = active ~= nil and active.name or nil
-    local isFlushing = getIsFlushing(self, spec)
+    local isFlushing = getIsFlushing(self)
     if isFlushing ~= spec.isFlushing then
         spec.isFlushing = isFlushing
         self:updateSprayerEffects()
@@ -707,6 +771,8 @@ function Spec:getAgriSystemsCleaningObstacle(actionName)
         return "ags_clean_turn_off"
     elseif not Cleaning.canStartAction(spec.cleaning, actionName, getBlockage(spec)) then
         return "ags_clean_not_needed"
+    elseif FLUSH_ACTIONS[actionName] and self:getAgriSystemsFlushObstacle() ~= nil then
+        return self:getAgriSystemsFlushObstacle()
     elseif g_currentMission:getMoney(self:getOwnerFarmId()) < Cleaning.getActionCost(Cleaning.getActionDefinition(actionName, config)) then
         return "ags_clean_no_money"
     end
