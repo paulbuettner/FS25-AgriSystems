@@ -503,6 +503,12 @@ for _ = 1, 40 do Spec.onEndWorkAreaProcessing(field, 1000, true) end
 assert(g_currentMission.money < moneyBefore and g_currentMission.money > moneyBefore - 100, "drift costs are wrong")
 farmlandBorder, wind = 1000, {0, 0, 0}
 
+-- All nozzles failed: nothing is treated, but the native function still runs and uses the product.
+fieldSpec.condition.nozzleBlockage["1"] = 100
+process()
+assert(#sprayedParts == 1 and sprayedParts[1][1] == sprayedParts[1][2] and sprayedParts[1][3] == sprayedParts[1][4],
+    "no consumption with all nozzles failed")
+
 -- A player at the boom replaces one nozzle, all others stay as they are.
 fieldSpec.condition.nozzleBlockage["1"] = 50
 g_client, g_currentMission.vehicleSystem.vehicles = {}, {field}
@@ -1025,6 +1031,20 @@ assert(again.state.carcasses == 1 and #again.state.log == #barnSpec.state.log an
 H.onWriteStream(barn, 0, connectionToClient)
 H.onReadStream(clientBarn, 0, connectionToServer)
 assert(#stream == 0 and clientBarnSpec.state.carcasses == 1 and clientBarnSpec.state.log[1].name == barnSpec.state.log[1].name)
+assert(again.state.log[1].cost == barnSpec.state.log[1].cost and clientBarnSpec.state.log[1].cost == barnSpec.state.log[1].cost)
+-- The log view names its own columns, also for a barn without animals.
+g_currentMission.placeableSystem.placeables = {barn}
+page.selectedHusbandry, page.showLog = barn, true
+page:refresh()
+assert(page.txtHeadName.text == "agsBio_column_time" and page.txtStatus1.text ~= "")
+local animalsBefore = barnSpec.state
+barnSpec.state = bio.Simulation.createState()
+barnSpec.state.log, page.showLog = animalsBefore.log, false
+page:refresh()
+assert(page.showLog and page.txtHeadStatus.text == "agsBio_column_event" and page.txtStatus1.text ~= "")
+barnSpec.state, page.showLog = animalsBefore, false
+page:refresh()
+assert(page.txtHeadName.text == "agsBio_column_group")
 g_currentMission.money = 1000
 assert(H.requestAgriSystemsBiosecurityAction(barn, "removeCarcasses", nil, connection(7)))
 assert(barnSpec.state.carcasses == 0 and g_currentMission.money == 940)

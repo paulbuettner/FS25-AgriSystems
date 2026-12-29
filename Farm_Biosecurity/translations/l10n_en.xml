@@ -77,5 +77,8 @@
         <text name="agsBio_log_disinfectBarn" text="Barn disinfected"/>
         <text name="agsBio_log_removeCarcasses" text="%sDead animals collected: %d"/>
         <text name="agsBio_log_trackGerms" text="Germs brought in on boots"/>
+        <text name="agsBio_column_time" text="Time"/>
+        <text name="agsBio_column_event" text="Event"/>
+        <text name="agsBio_column_cost" text="Cost"/>
     </texts>
 </l10n>

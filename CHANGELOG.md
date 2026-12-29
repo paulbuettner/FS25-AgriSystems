@@ -13,7 +13,7 @@ Not tested in the game yet.
 - Spray: settings for strips and drift.
 - Farm: the vet has to diagnose an illness before it can be treated.
 - Farm: germs travel on boots between barns unless they are disinfected.
-- Farm: dead animals stay in the barn until they are collected. Barn log in the group selection.
+- Farm: dead animals stay in the barn until they are collected. Barn log with costs in the group selection.
 ### Changed
 - Spray: the display and the nozzles work with places of one meter on the boom.
 

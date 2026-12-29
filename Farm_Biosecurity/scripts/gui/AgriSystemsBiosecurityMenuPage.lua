@@ -78,6 +78,7 @@ end
 function Page:onClickHusbandry()
     self.selectedHusbandry = self.husbandries[self.optHusbandry.state]
     self.selectedGroupId = nil
+    self.showLog = false
     self:refresh()
 end
 
@@ -244,12 +245,18 @@ function Page:refresh()
     -- The barn log is the last entry of the group selection.
     if state ~= nil then
         table.insert(titles, g_i18n:getText("agsBio_log_title"))
+        -- A barn without animals has nothing else to show, and a single option cannot be clicked.
+        if #self.groupIds == 0 then self.showLog = true end
         if self.showLog then groupIndex, self.selectedGroupId = #titles, nil end
     end
 
     setOptions(self.optHusbandry, #names > 0 and names or {"-"}, index)
     setOptions(self.optCohort, #titles > 0 and titles or {"-"}, groupIndex)
     self:refreshButtons(state)
+    local isLog = self.showLog == true and state ~= nil
+    self.txtHeadName:setText(g_i18n:getText(isLog and "agsBio_column_time" or "agsBio_column_group"))
+    self.txtHeadStatus:setText(g_i18n:getText(isLog and "agsBio_column_event" or "agsBio_column_status"))
+    self.txtHeadQuarantine:setText(g_i18n:getText(isLog and "agsBio_column_cost" or "agsBio_column_quarantine"))
     self:refreshDebug(spec)
 
     for row = 1, MAX_ROWS do
@@ -265,7 +272,8 @@ function Page:refresh()
             self["txtName" .. row]:setText(entry ~= nil
                 and string.format(g_i18n:getText("agsBio_log_ago"), math.max(0, spec.clockHours - entry.hour)) or "")
             self["txtStatus" .. row]:setText(entry ~= nil and getLogText(entry) or "")
-            self["txtQuarantine" .. row]:setText("")
+            self["txtQuarantine" .. row]:setText(entry ~= nil and entry.cost > 0
+                and g_i18n:formatMoney(entry.cost, 0, true, true) or "")
         end
     end
     if state == nil then

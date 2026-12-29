@@ -77,7 +77,8 @@ function Simulation.validateState(candidate)
     for _, entry in ipairs(type(candidate.log) == "table" and candidate.log or {}) do
         if #result.log < MAX_LOG and type(entry) == "table" and type(entry.name) == "string" then
             table.insert(result.log, {name = entry.name, hour = tonumber(entry.hour) or 0,
-                groupId = type(entry.groupId) == "string" and entry.groupId or "", count = toCount(entry.count)})
+                groupId = type(entry.groupId) == "string" and entry.groupId or "", count = toCount(entry.count),
+                cost = math.max(0, tonumber(entry.cost) or 0)})
         end
     end
     local count = 0
@@ -98,8 +99,9 @@ function Simulation.validateState(candidate)
 end
 
 -- Newest first, for the barn log in the menu.
-local function addLog(state, name, hour, groupId, count)
-    table.insert(state.log, 1, {name = name, hour = hour, groupId = groupId or "", count = count or 0})
+local function addLog(state, name, hour, groupId, count, cost)
+    table.insert(state.log, 1,
+        {name = name, hour = hour, groupId = groupId or "", count = count or 0, cost = cost or 0})
     state.log[MAX_LOG + 1] = nil
 end
 
@@ -415,7 +417,8 @@ function Simulation.runAction(state, actionName, groupId, now, config, index)
     local result = Simulation.validateState(state)
     if not Simulation.canRunAction(result, actionName, groupId, config, index) then return result, false end
     if Simulation.CARE_ACTIONS[actionName] == nil and actionName ~= "requestRelease" then
-        addLog(result, actionName, now, groupId, actionName == "removeCarcasses" and result.carcasses or 0)
+        addLog(result, actionName, now, groupId, actionName == "removeCarcasses" and result.carcasses or 0,
+            Simulation.getCost(result, actionName, groupId, config))
     end
     local care = Simulation.CARE_ACTIONS[actionName]
     if care == "floor" then

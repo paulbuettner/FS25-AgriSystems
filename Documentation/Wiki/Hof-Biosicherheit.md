@@ -42,7 +42,7 @@ Jeder Stall hat seinen eigenen Zustand. Alle Zeiten auf dieser Seite sind Spiels
 
 - Bei kranken Tieren steht erst „Ursache unbekannt“. **Tierarzt holen** (80) nennt die Krankheit, erst dann kannst du behandeln.
 - Gestorbene Tiere bleiben im Stall und erhöhen die Keimbelastung, bis du sie abholen lässt (60 je Tier).
-- **Stallprotokoll:** letzter Eintrag in der Auswahl der Tiergruppen.
+- **Stallprotokoll:** letzter Eintrag in der Auswahl der Tiergruppen. Es zeigt die letzten 8 Ereignisse mit ihren Kosten.
 
 ## Stiefelhygiene
 

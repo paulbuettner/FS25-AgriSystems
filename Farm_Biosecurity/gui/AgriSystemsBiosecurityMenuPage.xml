@@ -61,9 +61,9 @@
             <Bitmap profile="agsBioIcon" position="24px -22px" name="agsSlot5"/>
             <Text profile="agsBioTitle" position="66px -22px" size="330px 30px" text="$l10n_agsBio_cohorts"/>
             <MultiTextOption profile="agsBioOption" position="430px -14px" size="386px 48px" id="optCohort" onClick="onClickCohort"/>
-            <Text profile="agsBioHead" position="24px -76px" size="280px 28px" text="$l10n_agsBio_column_group"/>
-            <Text profile="agsBioHead" position="312px -76px" size="270px 28px" text="$l10n_agsBio_column_status"/>
-            <Text profile="agsBioHead" position="604px -76px" size="212px 28px" text="$l10n_agsBio_column_quarantine"/>
+            <Text profile="agsBioHead" position="24px -76px" size="280px 28px" id="txtHeadName" text="$l10n_agsBio_column_group"/>
+            <Text profile="agsBioHead" position="312px -76px" size="270px 28px" id="txtHeadStatus" text="$l10n_agsBio_column_status"/>
+            <Text profile="agsBioHead" position="604px -76px" size="212px 28px" id="txtHeadQuarantine" text="$l10n_agsBio_column_quarantine"/>
             <Bitmap profile="agsBioLine" position="24px -106px" width="792px" name="agsSlot1"/>
             <Bitmap profile="agsBioRow" position="12px -112px" name="agsSlot1" id="rowCohort1" visible="false"/>
             <Text profile="agsBioCell" position="24px -112px" size="280px 46px" id="txtName1"/>

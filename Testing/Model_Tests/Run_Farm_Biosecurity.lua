@@ -142,7 +142,7 @@ assert(not Sim.canRunAction(sick,"treatGroup","PIG",config))
 assert(not Sim.canRunAction(sick,"treatGroup","COW",config))
 assert(not Sim.canRunAction(sick,"examineGroup","PIG",config))
 local known,seen=Sim.runAction(sick,"examineGroup","COW",10,config)
-assert(seen and known.groups.COW.diagnosed and known.log[1].name=="examineGroup")
+assert(seen and known.groups.COW.diagnosed and known.log[1].name=="examineGroup" and known.log[1].cost==80)
 assert(not Sim.canRunAction(known,"examineGroup","COW",config))
 sick=known
 local treated,ok=Sim.runAction(sick,"treatGroup","COW",10,config)
@@ -159,7 +159,8 @@ assert(dead.carcasses==1 and Sim.getCost(dead,"removeCarcasses",nil,config)==60)
 dead=Sim.advanceHour(dead,1,config,never)
 assert(Sim.getBarn(dead).contamination>0.01)
 dead,done=Sim.runAction(dead,"removeCarcasses",nil,1,config)
-assert(done and dead.carcasses==0 and dead.log[1].count==1 and not Sim.canRunAction(dead,"removeCarcasses",nil,config))
+assert(done and dead.log[1].cost==60)
+assert(dead.carcasses==0 and dead.log[1].count==1 and not Sim.canRunAction(dead,"removeCarcasses",nil,config))
 for hour=2,20 do dead=Sim.runAction(dead,"examineGroup","COW",hour,config); dead=Sim.runAction(dead,"startQuarantine","COW",hour,config) end
 assert(#Sim.validateState(dead).log<=8)
 

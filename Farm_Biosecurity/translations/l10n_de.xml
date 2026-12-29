@@ -77,5 +77,8 @@
         <text name="agsBio_log_disinfectBarn" text="Stall desinfiziert"/>
         <text name="agsBio_log_removeCarcasses" text="%sTote Tiere abgeholt: %d"/>
         <text name="agsBio_log_trackGerms" text="Keime an den Stiefeln eingeschleppt"/>
+        <text name="agsBio_column_time" text="Zeit"/>
+        <text name="agsBio_column_event" text="Ereignis"/>
+        <text name="agsBio_column_cost" text="Kosten"/>
     </texts>
 </l10n>

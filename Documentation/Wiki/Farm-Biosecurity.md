@@ -42,7 +42,7 @@ Every barn has its own state. All times on this page are in-game hours.
 
 - Sick animals first show "cause unknown". **Call the vet** (80) names the disease, only then can you treat.
 - Animals that died stay in the barn and raise the germ load until you have them collected (60 per animal).
-- **Barn log:** last entry in the animal group selection.
+- **Barn log:** last entry in the animal group selection. It shows the last 8 events with their costs.
 
 ## Boot hygiene
 

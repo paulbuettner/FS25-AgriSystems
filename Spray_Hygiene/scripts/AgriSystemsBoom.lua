@@ -148,13 +148,21 @@ function Boom.processArea(vehicle, superFunc, workArea, dt)
         {start = nodes.start, width = nodes.width, height = nodes.height},
         {__index = workArea, __newindex = workArea}
     )
+    -- With every nozzle failed the native function still has to run, or no product would be used:
+    -- it gets an area without any size.
+    local isDry = #parts == 0
+    if isDry then parts = {{0, 0}} end
     local changedArea, totalArea = 0, 0
     for _, range in ipairs(parts) do
         local from, to = range[1], range[2]
         local ox, oy, oz = (wx - sx) * from, (wy - sy) * from, (wz - sz) * from
         setWorldTranslation(nodes.start, sx + ox + dx, sy + oy, sz + oz + dz)
         setWorldTranslation(nodes.width, sx + (wx - sx) * to + dx, sy + (wy - sy) * to, sz + (wz - sz) * to + dz)
-        setWorldTranslation(nodes.height, hx + ox + dx, hy + oy, hz + oz + dz)
+        if isDry then
+            setWorldTranslation(nodes.height, sx + dx, sy, sz + dz)
+        else
+            setWorldTranslation(nodes.height, hx + ox + dx, hy + oy, hz + oz + dz)
+        end
         local changed, total = superFunc(vehicle, part, dt)
         changedArea, totalArea = changedArea + (changed or 0), totalArea + (total or 0)
     end

@@ -39,6 +39,7 @@ function Spec.registerSavegameXMLPaths(schema, basePath)
     schema:register(XMLValueType.FLOAT, entry .. "#hour", "Barn log hour")
     schema:register(XMLValueType.STRING, entry .. "#groupId", "Barn log animal group")
     schema:register(XMLValueType.INT, entry .. "#count", "Barn log number of animals")
+    schema:register(XMLValueType.FLOAT, entry .. "#cost", "Barn log money spent")
     schema:register(XMLValueType.FLOAT, animal .. "#dirt", "Dirt of one animal")
     schema:register(XMLValueType.STRING, animal .. "#status", "Disease progression state")
     schema:register(XMLValueType.STRING, animal .. "#diseaseId", "Disease profile ID")
@@ -151,7 +152,8 @@ local function loadState(xmlFile, base)
         carcasses = xmlFile:getValue(base .. "#carcasses", 0)}
     for _, key in xmlFile:iterator(base .. ".log") do
         table.insert(data.log, {name = xmlFile:getValue(key .. "#name"), hour = xmlFile:getValue(key .. "#hour", 0),
-            groupId = xmlFile:getValue(key .. "#groupId", ""), count = xmlFile:getValue(key .. "#count", 0)})
+            groupId = xmlFile:getValue(key .. "#groupId", ""), count = xmlFile:getValue(key .. "#count", 0),
+            cost = xmlFile:getValue(key .. "#cost", 0)})
     end
     for _, key in xmlFile:iterator(base .. ".group") do
         local id = xmlFile:getValue(key .. "#id")
@@ -391,7 +393,7 @@ function Spec:saveToXMLFile(xmlFile, key, usedModNames)
     xmlFile:setValue(key .. "#carcasses", spec.state.carcasses)
     for number, entry in ipairs(spec.state.log) do
         local logKey = string.format("%s.log(%d)", key, number - 1)
-        for _, name in ipairs({"name", "hour", "groupId", "count"}) do xmlFile:setValue(logKey .. "#" .. name, entry[name]) end
+        for _, name in ipairs({"name", "hour", "groupId", "count", "cost"}) do xmlFile:setValue(logKey .. "#" .. name, entry[name]) end
     end
     local numGroups = 0
     local function getNextKey()
@@ -468,6 +470,7 @@ local function writeState(streamId, spec)
         streamWriteFloat32(streamId, entry.hour)
         streamWriteString(streamId, entry.groupId)
         streamWriteUInt16(streamId, entry.count)
+        streamWriteFloat32(streamId, entry.cost)
     end
     local barn = Simulation.getBarn(spec.state)
     streamWriteFloat32(streamId, barn.dirt)
@@ -501,6 +504,7 @@ local function readState(streamId, spec)
         entry.hour = streamReadFloat32(streamId)
         entry.groupId = streamReadString(streamId)
         entry.count = streamReadUInt16(streamId)
+        entry.cost = streamReadFloat32(streamId)
         data.log[number] = entry
     end
     local barn = {}
