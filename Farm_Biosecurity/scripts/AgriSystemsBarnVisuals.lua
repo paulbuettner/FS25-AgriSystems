@@ -189,6 +189,7 @@ end
 
 -- Returns the atlas slot and text for the symbol above a barn, nil when all is well.
 function Visuals.getSign(state)
+    if (state.carcasses or 0) > 0 then return SLOT_SICK, "agsBio_sign_carcass" end
     for _, record in pairs(state.groups) do
         if Mod.Simulation.getNumSick(record) > 0 then return SLOT_SICK, "agsBio_sign_sick" end
     end

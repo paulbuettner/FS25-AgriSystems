@@ -57,5 +57,25 @@
         <text name="agsBio_debug_severity" text="Debug: Schweregrad"/>
         <text name="agsBio_debug_phaseHours" text="Debug: Stunden in dieser Phase"/>
         <text name="agsBio_debug_quarantineHours" text="Debug: Quarantäne noch"/>
+        <text name="agsBio_action_examineGroup" text="Tierarzt holen"/>
+        <text name="agsBio_action_removeCarcasses" text="Tote Tiere abholen"/>
+        <text name="agsBio_disease_unknown" text="Ursache unbekannt"/>
+        <text name="agsBio_sign_carcass" text="Tote Tiere"/>
+        <text name="agsBio_hint_carcasses" text="Im Stall liegen tote Tiere und verbreiten Keime. Lass sie abholen."/>
+        <text name="agsBio_boots_clean" text="Stiefel desinfizieren"/>
+        <text name="agsBio_boots_done" text="Stiefel desinfiziert"/>
+        <text name="agsBio_log_title" text="Stallprotokoll"/>
+        <text name="agsBio_log_ago" text="vor %d Std."/>
+        <text name="agsBio_log_outbreak" text="%s: Krankheit ausgebrochen"/>
+        <text name="agsBio_log_recovered" text="%s: wieder gesund"/>
+        <text name="agsBio_log_died" text="%s: %d gestorben"/>
+        <text name="agsBio_log_released" text="%s: Quarantäne beendet"/>
+        <text name="agsBio_log_startQuarantine" text="%s: Quarantäne gestartet"/>
+        <text name="agsBio_log_examineGroup" text="%s: vom Tierarzt untersucht"/>
+        <text name="agsBio_log_treatGroup" text="%s: behandelt"/>
+        <text name="agsBio_log_cleanBarn" text="Stall gereinigt"/>
+        <text name="agsBio_log_disinfectBarn" text="Stall desinfiziert"/>
+        <text name="agsBio_log_removeCarcasses" text="%sTote Tiere abgeholt: %d"/>
+        <text name="agsBio_log_trackGerms" text="Keime an den Stiefeln eingeschleppt"/>
     </texts>
 </l10n>

@@ -11,6 +11,7 @@ local Disease = AgriSystemsFarmBiosecurity.DiseaseModel
 local Quarantine = AgriSystemsFarmBiosecurity.Quarantine
 local Hygiene = AgriSystemsFarmBiosecurity.Hygiene
 local SURFACE = "barn"
+local MAX_LOG = 8 -- the rows of the menu
 local MAX_GROUPS = 64
 -- shortcut: larger herds are represented by 60 animals, raise it if one needs every single chicken.
 local MAX_ANIMALS = 60
@@ -20,7 +21,7 @@ local MIN_LOAD = 0.01 -- below this the menu shows 0 or 1 %, so nobody should pa
 local SURFACE_DISEASE = "digestive"
 
 Simulation.ACTIONS = {cleanBarn = true, disinfectBarn = true, startQuarantine = true, requestRelease = true,
-    treatGroup = true, brushAnimal = true, washAnimal = true, washFloor = true, scrapeFloor = true}
+    treatGroup = true, examineGroup = true, removeCarcasses = true, trackGerms = true, brushAnimal = true, washAnimal = true, washFloor = true, scrapeFloor = true}
 Simulation.CARE_ACTIONS = {brushAnimal = "animal", washAnimal = "animal", washFloor = "floor", scrapeFloor = "floor"}
 
 local function toCount(value)
@@ -34,7 +35,7 @@ local function clampShare(value)
 end
 
 function Simulation.createState()
-    return {groups = {}, away = {}, hygiene = Hygiene.createState()}
+    return {groups = {}, away = {}, hygiene = Hygiene.createState(), carcasses = 0, log = {}}
 end
 
 local function newAnimal(id)
@@ -54,7 +55,8 @@ local function validateRecord(id, record)
         animals = {},
         quarantine = Quarantine.validateState(record.quarantine),
         numAnimals = toCount(record.numAnimals),
-        deaths = toCount(record.deaths)
+        deaths = toCount(record.deaths),
+        diagnosed = record.diagnosed == true -- the vet has named the illness
     }
     for index, animal in ipairs(type(record.animals) == "table" and record.animals or {}) do
         if index > MAX_ANIMALS then break end
@@ -71,6 +73,13 @@ function Simulation.validateState(candidate)
     local result = Simulation.createState()
     if type(candidate) ~= "table" then return result end
     result.hygiene = Hygiene.validateState(candidate.hygiene)
+    result.carcasses = toCount(candidate.carcasses)
+    for _, entry in ipairs(type(candidate.log) == "table" and candidate.log or {}) do
+        if #result.log < MAX_LOG and type(entry) == "table" and type(entry.name) == "string" then
+            table.insert(result.log, {name = entry.name, hour = tonumber(entry.hour) or 0,
+                groupId = type(entry.groupId) == "string" and entry.groupId or "", count = toCount(entry.count)})
+        end
+    end
     local count = 0
     for id, record in pairs(type(candidate.groups) == "table" and candidate.groups or {}) do
         local valid = validateRecord(id, record)
@@ -86,6 +95,12 @@ function Simulation.validateState(candidate)
         end
     end
     return result
+end
+
+-- Newest first, for the barn log in the menu.
+local function addLog(state, name, hour, groupId, count)
+    table.insert(state.log, 1, {name = name, hour = hour, groupId = groupId or "", count = count or 0})
+    state.log[MAX_LOG + 1] = nil
 end
 
 -- How many real animals one entry stands for.
@@ -209,7 +224,10 @@ local function advanceSurface(result, now, config)
         dirt = dirt + config.hygiene.dirtPerHour
             + occupancy * (config.hygiene.dirtPerHourFullBarn - config.hygiene.dirtPerHour)
     end
-    local contamination, isShedding = surface.contamination * (1 - config.hygiene.contaminationDecay), false
+    -- Dead animals that lie in the barn spread germs until somebody collects them.
+    local contamination = surface.contamination * (1 - config.hygiene.contaminationDecay)
+        + config.disease.carcassPerHour * result.carcasses
+    local isShedding = result.carcasses > 0
     for _, record in pairs(result.groups) do
         for _, animal in ipairs(record.animals) do
             if isInfectious(animal.disease) then
@@ -280,6 +298,7 @@ function Simulation.killAnimal(state, id, index)
     table.remove(record.animals)
     record.numAnimals = record.numAnimals - count
     record.deaths = record.deaths + count
+    result.carcasses = toCount(result.carcasses + count)
     fitAnimals(record, id)
     return result, count
 end
@@ -341,12 +360,21 @@ function Simulation.advanceHour(state, now, config, random)
         result, count = Simulation.killAnimal(result, dying[i].id, dying[i].index)
         deaths[dying[i].id] = (deaths[dying[i].id] or 0) + count
     end
+    for _, id in ipairs(Simulation.getGroupIds(result)) do
+        local record = result.groups[id]
+        if Simulation.getNumSick(record) == 0 then record.diagnosed = false end
+    end
+    for _, event in ipairs(Simulation.getEvents(state, result, config)) do
+        if event.name ~= "dirty" then addLog(result, event.name, now, event.groupId, event.count) end
+    end
     return result, deaths
 end
 
--- Medicine is paid per infectious animal, work by hand is free, everything else has a fixed price.
+-- Medicine is paid per infectious animal, the pickup per dead one, work by hand is free,
+-- everything else has a fixed price.
 function Simulation.getCost(state, actionName, groupId, config)
     local cost = config.costs[actionName] or 0
+    if actionName == "removeCarcasses" then return cost * (state.carcasses or 0) end
     if actionName ~= "treatGroup" then return cost end
     local record = groupId ~= nil and state.groups[groupId] or nil
     return record ~= nil and cost * countAnimals(record, isInfectious) or 0
@@ -361,6 +389,10 @@ function Simulation.canRunAction(state, actionName, groupId, config, index)
             and surface.dirt <= config.hygiene.requiredDirtThreshold
     elseif Simulation.CARE_ACTIONS[actionName] == "floor" then
         return surface.dirt > 0
+    elseif actionName == "removeCarcasses" then
+        return (state.carcasses or 0) > 0
+    elseif actionName == "trackGerms" then
+        return next(state.groups) ~= nil
     end
     local record = groupId ~= nil and state.groups[groupId] or nil
     if record == nil then return false end
@@ -368,8 +400,10 @@ function Simulation.canRunAction(state, actionName, groupId, config, index)
         return not isQuarantined(record)
     elseif actionName == "requestRelease" then
         return isQuarantined(record) and not record.quarantine.releaseRequested
+    elseif actionName == "examineGroup" then
+        return not record.diagnosed and Simulation.getNumSick(record) > 0
     elseif actionName == "treatGroup" then
-        return countAnimals(record, isInfectious) > 0
+        return record.diagnosed == true and countAnimals(record, isInfectious) > 0
     elseif Simulation.CARE_ACTIONS[actionName] == "animal" then
         return record.animals[index] ~= nil and record.animals[index].dirt > 0
     end
@@ -380,6 +414,9 @@ end
 function Simulation.runAction(state, actionName, groupId, now, config, index)
     local result = Simulation.validateState(state)
     if not Simulation.canRunAction(result, actionName, groupId, config, index) then return result, false end
+    if Simulation.CARE_ACTIONS[actionName] == nil and actionName ~= "requestRelease" then
+        addLog(result, actionName, now, groupId, actionName == "removeCarcasses" and result.carcasses or 0)
+    end
     local care = Simulation.CARE_ACTIONS[actionName]
     if care == "floor" then
         local surface = Hygiene.getSurface(result.hygiene, SURFACE)
@@ -396,6 +433,14 @@ function Simulation.runAction(state, actionName, groupId, now, config, index)
         )
     elseif actionName == "startQuarantine" then
         result.groups[groupId].quarantine = Quarantine.createState(groupId, now, config.quarantine.durationHours)
+    elseif actionName == "removeCarcasses" then
+        result.carcasses = 0
+    elseif actionName == "trackGerms" then
+        local surface = Hygiene.getSurface(result.hygiene, SURFACE)
+        result.hygiene = Hygiene.setLoad(result.hygiene, SURFACE, surface.dirt,
+            surface.contamination + config.hygiene.bootContamination)
+    elseif actionName == "examineGroup" then
+        result.groups[groupId].diagnosed = true
     elseif actionName == "treatGroup" then
         for _, animal in ipairs(result.groups[groupId].animals) do animal.disease = Disease.treat(animal.disease) end
     else

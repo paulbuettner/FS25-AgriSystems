@@ -83,6 +83,7 @@ end
 
 function Page:onClickCohort()
     self.selectedGroupId = self.groupIds[self.optCohort.state]
+    self.showLog = self.selectedGroupId == nil
     self:refresh()
 end
 
@@ -144,11 +145,15 @@ function Page:refreshButtons(state)
     local record = state ~= nil and state.groups[self.selectedGroupId] or nil
     local quarantineAction = record ~= nil and record.quarantine ~= nil and "requestRelease" or "startQuarantine"
     local buttons, signature = {self.btnBack}, ""
+    -- Dead animals come first, and only the vet's diagnosis allows a treatment.
+    local firstAction = state ~= nil and state.carcasses > 0 and "removeCarcasses" or "cleanBarn"
+    local sickAction = record ~= nil and not record.diagnosed and Simulation.getNumSick(record) > 0
+        and "examineGroup" or "treatGroup"
     for _, entry in ipairs({
-        {InputAction.MENU_ACTIVATE, "cleanBarn"},
+        {InputAction.MENU_ACTIVATE, firstAction},
         {InputAction.MENU_EXTRA_1, "disinfectBarn"},
         {InputAction.MENU_EXTRA_2, quarantineAction},
-        {InputAction.MENU_CANCEL, "treatGroup"}
+        {InputAction.MENU_CANCEL, sickAction}
     }) do
         local actionName = entry[2]
         local text, cost = g_i18n:getText("agsBio_action_" .. actionName), 0
@@ -182,7 +187,8 @@ local function getStatusText(id, record)
     if status == "incubating" then status = "susceptible" end
     if Simulation.getNumSick(record) > 0 then
         return string.format("%s (%s)", AgriSystemsHusbandry.getSickText(record),
-            g_i18n:getText("agsBio_disease_" .. (disease.diseaseId or "generic")))
+            g_i18n:getText(record.diagnosed and "agsBio_disease_" .. (disease.diseaseId or "generic")
+                or "agsBio_disease_unknown"))
     end
     return g_i18n:getText("agsBio_status_" .. status)
 end
@@ -204,7 +210,13 @@ local function getQuarantineText(record, clockHours)
     return hours > 0 and string.format(text, hours) or text
 end
 
+local function getLogText(entry)
+    local title = entry.groupId ~= "" and AgriSystemsHusbandry.getCohortTitle(entry.groupId) or ""
+    return string.format(g_i18n:getText("agsBio_log_" .. entry.name), title, entry.count)
+end
+
 local function getHintKey(barn, state)
+    if state.carcasses > 0 then return "agsBio_hint_carcasses" end
     if next(state.groups) == nil then return "agsBio_hint_empty" end
     if barn.pendingDisinfectantEffectiveness > 0 then return "agsBio_hint_disinfecting" end
     if barn.contamination > 0 and barn.dirt > Mod.CONFIG.hygiene.requiredDirtThreshold then
@@ -229,6 +241,11 @@ function Page:refresh()
     self.selectedGroupId = self.groupIds[groupIndex]
     local titles = {}
     for number, id in ipairs(self.groupIds) do titles[number] = AgriSystemsHusbandry.getCohortTitle(id) end
+    -- The barn log is the last entry of the group selection.
+    if state ~= nil then
+        table.insert(titles, g_i18n:getText("agsBio_log_title"))
+        if self.showLog then groupIndex, self.selectedGroupId = #titles, nil end
+    end
 
     setOptions(self.optHusbandry, #names > 0 and names or {"-"}, index)
     setOptions(self.optCohort, #titles > 0 and titles or {"-"}, groupIndex)
@@ -242,6 +259,14 @@ function Page:refresh()
         self["txtName" .. row]:setText(record ~= nil and string.format("%s (%d)", titles[row], record.numAnimals) or "")
         self["txtStatus" .. row]:setText(record ~= nil and getStatusText(id, record) or "")
         self["txtQuarantine" .. row]:setText(record ~= nil and getQuarantineText(record, spec.clockHours) or "")
+        if self.showLog and state ~= nil then
+            local entry = state.log[row]
+            self["rowCohort" .. row]:setVisible(false)
+            self["txtName" .. row]:setText(entry ~= nil
+                and string.format(g_i18n:getText("agsBio_log_ago"), math.max(0, spec.clockHours - entry.hour)) or "")
+            self["txtStatus" .. row]:setText(entry ~= nil and getLogText(entry) or "")
+            self["txtQuarantine" .. row]:setText("")
+        end
     end
     if state == nil then
         for _, key in ipairs({"Score", "Dirt", "Contamination"}) do

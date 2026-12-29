@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
  <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_FarmBiosecurity.dds</iconFilename>
- <version>0.9.0.0</version>
+ <version>0.10.0.0</version>
  <title><en>AgriSystems Farm Biosecurity</en><de>AgriSystems Hof-Biosicherheit</de></title>
  <description>
   <en><![CDATA[AgriSystems Farm Biosecurity adds disease, quarantine and hygiene to your animal barns. Barns get dirty, new animals can bring diseases, and germs spread between animal groups and through the barn.
@@ -11,7 +11,9 @@ Features:
 - Own page in the in-game menu with dirt, germ load, animal groups and a biosecurity score for each barn.
 - Respiratory, digestive and general diseases with recovery and temporary immunity.
 - Animal types that are new to a barn start in quarantine for 48 in-game hours.
-- Five actions: clean barn, disinfect, start or release quarantine and treat sick animals.
+- Actions: clean, disinfect, start or release quarantine, call the vet, treat and collect dead animals.
+- Only the vet names the illness. Germs travel on your boots unless you disinfect them.
+- Barn log with outbreaks, deaths and your actions.
 - Every animal gets dirty and sick on its own and can infect others. A long untreated illness can kill it.
 - Clean by hand: horse brush, high-pressure washer, shovel or bucket on a vehicle.
 - Neglected barns get dirty visibly. Sick animals produce less.
@@ -23,6 +25,9 @@ Cleaning by hand is free: brush or hose down single animals, hose down dirt patc
 Good to know:
 Animals that are already in the barn when you install the mod count as healthy. Health and reproduction values of the animals stay as in the base game.
 
+Changelog 0.10.0.0:
+- Vet diagnosis, boot hygiene, collecting dead animals, barn log.
+
 Changelog 0.9.0.0:
 - First version for test players. Numbers above 1.0 were internal builds.
 ]]></en>
@@ -32,7 +37,9 @@ Funktionen:
 - Eigene Seite im Spielmenü mit Verschmutzung, Keimbelastung, Tiergruppen und Biosicherheitswert für jeden Stall.
 - Atemwegs-, Verdauungs- und allgemeine Erkrankungen mit Genesung und zeitweiser Immunität.
 - Tierarten, die neu in einen Stall kommen, starten für 48 Spielstunden in Quarantäne.
-- Fünf Aktionen: Stall reinigen, desinfizieren, Quarantäne starten oder freigeben und kranke Tiere behandeln.
+- Aktionen: reinigen, desinfizieren, Quarantäne starten oder freigeben, Tierarzt holen, behandeln und tote Tiere abholen.
+- Erst der Tierarzt nennt die Krankheit. Keime wandern an den Stiefeln mit, wenn du sie nicht desinfizierst.
+- Stallprotokoll mit Ausbrüchen, Todesfällen und deinen Aktionen.
 - Jedes Tier verdreckt und erkrankt für sich und kann andere anstecken. Lange unbehandelte Krankheiten können tödlich enden.
 - Reinigen von Hand: Pferdebürste, Hochdruckreiniger, Schaufel am Fahrzeug.
 - Vernachlässigte Ställe verschmutzen sichtbar. Kranke Tiere bringen weniger Ertrag.
@@ -43,6 +50,9 @@ Reinigen von Hand ist kostenlos: einzelne Tiere bürsten oder abspritzen, Dreckf
 
 Gut zu wissen:
 Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Werte für Gesundheit und Vermehrung bleiben wie im Grundspiel.
+
+Changelog 0.10.0.0:
+- Tierarzt-Diagnose, Stiefelhygiene, tote Tiere abholen, Stallprotokoll.
 
 Changelog 0.9.0.0:
 - Erste Version für Testspieler. Nummern über 1.0 waren interne Testversionen.
@@ -67,5 +77,6 @@ Changelog 0.9.0.0:
   <sourceFile filename="scripts/gui/AgriSystemsBiosecurityGui.lua"/>
   <sourceFile filename="scripts/AgriSystemsBarnVisuals.lua"/>
   <sourceFile filename="scripts/AgriSystemsHandTools.lua"/>
+  <sourceFile filename="scripts/AgriSystemsBoots.lua"/>
  </extraSourceFiles>
 </modDesc>

@@ -802,6 +802,10 @@ local info = {}
 H.updateInfo(barn, noop, info)
 assert(#info == 4 and info[3].title == "agsBio_outputLoss" and info[4].accentuate)
 g_currentMission.money = 1000
+assert(not H.requestAgriSystemsBiosecurityAction(barn, "treatGroup", "COW_HOLSTEIN", connection(7)), "treated without diagnosis")
+assert(H.requestAgriSystemsBiosecurityAction(barn, "examineGroup", "COW_HOLSTEIN", connection(7)))
+assert(g_currentMission.money == 920 and barnSpec.state.log[1].name == "examineGroup")
+g_currentMission.money = 1000
 assert(H.requestAgriSystemsBiosecurityAction(barn, "treatGroup", "COW_HOLSTEIN", connection(7)))
 assert(g_currentMission.money == 975, "treatment is not paid per sick animal")
 
@@ -1010,6 +1014,60 @@ local receivedEvent = AgriSystemsBiosecurityActionEvent.emptyNew()
 receivedEvent.run = noop
 receivedEvent:readStream(0)
 assert(#stream == 0 and receivedEvent.x == 3.5 and receivedEvent.z == -2)
+
+-- Dead animals stay until they are collected, the log and both survive save and stream.
+barnSpec.state = bio.Simulation.killAnimal(barnSpec.state, "COW_HOLSTEIN", 1)
+assert(barnSpec.state.carcasses == 1 and V.getSign(barnSpec.state) == 4)
+saved = {}
+H.saveToXMLFile(barn, newXml(saved, true), saveKey .. "." .. bioName)
+local _, again = newBarn(true, {xmlFile = newXml(saved, true), key = saveKey})
+assert(again.state.carcasses == 1 and #again.state.log == #barnSpec.state.log and #again.state.log > 0)
+H.onWriteStream(barn, 0, connectionToClient)
+H.onReadStream(clientBarn, 0, connectionToServer)
+assert(#stream == 0 and clientBarnSpec.state.carcasses == 1 and clientBarnSpec.state.log[1].name == barnSpec.state.log[1].name)
+g_currentMission.money = 1000
+assert(H.requestAgriSystemsBiosecurityAction(barn, "removeCarcasses", nil, connection(7)))
+assert(barnSpec.state.carcasses == 0 and g_currentMission.money == 940)
+
+-- Boots carry germs from a sick barn to the next one unless they are disinfected.
+dofile("Farm_Biosecurity/scripts/AgriSystemsBoots.lua")
+local Boots = AgriSystemsBoots
+local sickState = barnSpec.state
+sickState = bio.DebugValues.set(sickState, "sickShare", "COW_HOLSTEIN", 1, 0, bio.CONFIG)
+local clean = bio.Simulation.createState()
+clean.groups = {COW_HOLSTEIN = {numAnimals = 1, animals = {{}}}}
+local function place(state, x)
+    local node = newNode(nil, {x = x})
+    return {rootNode = node, getOwnerFarmId = function() return 1 end,
+        spec_agriSystemsBiosecurity = {state = bio.Simulation.validateState(state)}}, {animals = {{node = node}}}
+end
+local sickBarn, sickData = place(sickState, 0)
+local cleanBarn, cleanData = place(clean, 100)
+V.barns = {[sickBarn] = sickData, [cleanBarn] = cleanData}
+local sentTo = {}
+local send = AgriSystemsBiosecurityActionEvent.sendEvent
+AgriSystemsBiosecurityActionEvent.sendEvent = function(target, name) sentTo[#sentTo + 1] = {target, name} end
+g_currentMission.activatableObjectsSystem = {addActivatable = function(self, o) self.object = o end,
+    removeActivatable = function(self) self.object = nil end}
+g_currentMission.showBlinkingWarning = noop
+local at = 0
+g_client, g_time = {}, 1000
+g_localPlayer = {getIsInVehicle = function() return false end, getPosition = function() return at, 0, 0 end}
+local function walk(x) at = x; Boots:update(1000) end
+walk(0)
+assert(Boots.source == sickBarn and g_currentMission.activatableObjectsSystem.object == nil)
+walk(80)
+assert(g_currentMission.activatableObjectsSystem.object == Boots, "no chance to disinfect")
+Boots:run()
+walk(100)
+assert(#sentTo == 0 and g_currentMission.activatableObjectsSystem.object == nil, "clean boots carry germs")
+walk(0)
+walk(100)
+assert(#sentTo == 1 and sentTo[1][1] == cleanBarn and sentTo[1][2] == "trackGerms", "germs not carried")
+local germs = bio.Simulation.runAction(clean, "trackGerms", nil, 0, bio.CONFIG)
+assert(bio.Simulation.getBarn(germs).contamination > 0)
+AgriSystemsBiosecurityActionEvent.sendEvent, g_localPlayer = send, nil
+V.barns = {}
 
 H.onDelete(barn)
 assert(next(V.barns) == nil)

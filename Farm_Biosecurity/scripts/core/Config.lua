@@ -17,6 +17,7 @@ local VALUES = {
         deathRate = {0.004, 0, 1}, -- per hour at full severity, in the second half of an untreated illness
         sheddingPerHour = {0.03, 0, 1},
         immunityHours = {360, 1, 100000},
+        carcassPerHour = {0.02, 0, 1}, -- germs per dead animal that lies in the barn
         productivityLoss = {0.6, 0, 1} -- at full severity in the whole barn
     },
     animals = {
@@ -35,6 +36,7 @@ local VALUES = {
         fullBarnAnimals = {50, 1, 10000},
         contaminationDecay = {0.01, 0, 1},
         dirtRemoval = {0.9, 0, 1},
+        bootContamination = {0.1, 0, 1}, -- germs one pair of dirty boots brings into a barn
         disinfectionEffectiveness = {0.85, 0, 1},
         requiredDirtThreshold = {0.2, 0, 1},
         contactHours = {1, 0, 24},
@@ -43,7 +45,9 @@ local VALUES = {
     costs = {
         cleanBarn = {150, 0, 100000},
         disinfectBarn = {250, 0, 100000},
-        treatGroup = {25, 0, 100000} -- per infectious animal
+        treatGroup = {25, 0, 100000}, -- per infectious animal
+        examineGroup = {80, 0, 100000},
+        removeCarcasses = {60, 0, 100000} -- per dead animal
     },
     scoreWeights = {
         quarantine = {0.3, 0, 1},

@@ -138,12 +138,30 @@ infect(sick.groups.COW,4,"infectious",10,0.6)
 assert(Sim.getProductivity(sick,config)<1 and Sim.getProductivity(sick,config)>0.9)
 assert(Sim.getCost(sick,"treatGroup","COW",config)==100 and Sim.getCost(sick,"treatGroup",nil,config)==0)
 assert(not Sim.canRunAction(sick,"treatGroup","PIG",config))
+-- Only the vet's diagnosis allows a treatment, and it ends with the illness.
+assert(not Sim.canRunAction(sick,"treatGroup","COW",config))
+assert(not Sim.canRunAction(sick,"examineGroup","PIG",config))
+local known,seen=Sim.runAction(sick,"examineGroup","COW",10,config)
+assert(seen and known.groups.COW.diagnosed and known.log[1].name=="examineGroup")
+assert(not Sim.canRunAction(known,"examineGroup","COW",config))
+sick=known
 local treated,ok=Sim.runAction(sick,"treatGroup","COW",10,config)
 assert(ok and status(treated.groups.COW)=="recovering" and status(sick.groups.COW)=="infectious")
 assert(Sim.getProductivity(treated,config)>Sim.getProductivity(sick,config))
 local healed=treated
 for hour=11,46 do healed=Sim.advanceHour(healed,hour,config,never) end
-assert(status(healed.groups.COW)=="recovered")
+assert(status(healed.groups.COW)=="recovered" and not healed.groups.COW.diagnosed)
+assert(healed.log[1].name=="recovered")
+
+-- Dead animals raise the germ load until somebody pays for the pickup.
+local dead=Sim.killAnimal(Sim.addCohorts(Sim.createState(),{COW=3},0,config,always,true),"COW",1)
+assert(dead.carcasses==1 and Sim.getCost(dead,"removeCarcasses",nil,config)==60)
+dead=Sim.advanceHour(dead,1,config,never)
+assert(Sim.getBarn(dead).contamination>0.01)
+dead,done=Sim.runAction(dead,"removeCarcasses",nil,1,config)
+assert(done and dead.carcasses==0 and dead.log[1].count==1 and not Sim.canRunAction(dead,"removeCarcasses",nil,config))
+for hour=2,20 do dead=Sim.runAction(dead,"examineGroup","COW",hour,config); dead=Sim.runAction(dead,"startQuarantine","COW",hour,config) end
+assert(#Sim.validateState(dead).log<=8)
 
 -- Messages: one per change, none for an infection nobody can see yet.
 local function names(old,new)

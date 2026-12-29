@@ -57,5 +57,25 @@
         <text name="agsBio_debug_severity" text="Debug: severity"/>
         <text name="agsBio_debug_phaseHours" text="Debug: hours in this phase"/>
         <text name="agsBio_debug_quarantineHours" text="Debug: quarantine left"/>
+        <text name="agsBio_action_examineGroup" text="Call the vet"/>
+        <text name="agsBio_action_removeCarcasses" text="Collect dead animals"/>
+        <text name="agsBio_disease_unknown" text="cause unknown"/>
+        <text name="agsBio_sign_carcass" text="Dead animals"/>
+        <text name="agsBio_hint_carcasses" text="Dead animals lie in the barn and spread germs. Have them collected."/>
+        <text name="agsBio_boots_clean" text="Disinfect boots"/>
+        <text name="agsBio_boots_done" text="Boots disinfected"/>
+        <text name="agsBio_log_title" text="Barn log"/>
+        <text name="agsBio_log_ago" text="%d h ago"/>
+        <text name="agsBio_log_outbreak" text="%s: outbreak of a disease"/>
+        <text name="agsBio_log_recovered" text="%s: healthy again"/>
+        <text name="agsBio_log_died" text="%s: %d died"/>
+        <text name="agsBio_log_released" text="%s: quarantine ended"/>
+        <text name="agsBio_log_startQuarantine" text="%s: quarantine started"/>
+        <text name="agsBio_log_examineGroup" text="%s: examined by the vet"/>
+        <text name="agsBio_log_treatGroup" text="%s: treated"/>
+        <text name="agsBio_log_cleanBarn" text="Barn cleaned"/>
+        <text name="agsBio_log_disinfectBarn" text="Barn disinfected"/>
+        <text name="agsBio_log_removeCarcasses" text="%sDead animals collected: %d"/>
+        <text name="agsBio_log_trackGerms" text="Germs brought in on boots"/>
     </texts>
 </l10n>

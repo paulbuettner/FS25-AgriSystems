@@ -26,12 +26,19 @@ end
 
 function Spec.registerSavegameXMLPaths(schema, basePath)
     local group, animal, surface = basePath .. ".group(?)", basePath .. ".group(?).animal(?)", basePath .. ".surface(?)"
+    local entry = basePath .. ".log(?)"
     schema:setXMLSpecializationType("AgriSystemsHusbandry")
     schema:register(XMLValueType.INT, basePath .. "#schemaVersion", "AgriSystems Biosecurity schema")
     schema:register(XMLValueType.FLOAT, basePath .. "#clockHours", "Elapsed in-game hours")
     schema:register(XMLValueType.STRING, group .. "#id", "Animal cohort, equal to the subtype name")
     schema:register(XMLValueType.INT, group .. "#numAnimals", "Number of animals")
     schema:register(XMLValueType.INT, group .. "#deaths", "Animals that died of a disease")
+    schema:register(XMLValueType.BOOL, group .. "#diagnosed", "The vet has named the illness")
+    schema:register(XMLValueType.INT, basePath .. "#carcasses", "Dead animals in the barn")
+    schema:register(XMLValueType.STRING, entry .. "#name", "Barn log entry")
+    schema:register(XMLValueType.FLOAT, entry .. "#hour", "Barn log hour")
+    schema:register(XMLValueType.STRING, entry .. "#groupId", "Barn log animal group")
+    schema:register(XMLValueType.INT, entry .. "#count", "Barn log number of animals")
     schema:register(XMLValueType.FLOAT, animal .. "#dirt", "Dirt of one animal")
     schema:register(XMLValueType.STRING, animal .. "#status", "Disease progression state")
     schema:register(XMLValueType.STRING, animal .. "#diseaseId", "Disease profile ID")
@@ -140,7 +147,12 @@ function Spec:onDelete()
 end
 
 local function loadState(xmlFile, base)
-    local data = {groups = {}, away = {}, hygiene = {surfaces = {}}}
+    local data = {groups = {}, away = {}, hygiene = {surfaces = {}}, log = {},
+        carcasses = xmlFile:getValue(base .. "#carcasses", 0)}
+    for _, key in xmlFile:iterator(base .. ".log") do
+        table.insert(data.log, {name = xmlFile:getValue(key .. "#name"), hour = xmlFile:getValue(key .. "#hour", 0),
+            groupId = xmlFile:getValue(key .. "#groupId", ""), count = xmlFile:getValue(key .. "#count", 0)})
+    end
     for _, key in xmlFile:iterator(base .. ".group") do
         local id = xmlFile:getValue(key .. "#id")
         if id ~= nil and id ~= "" then
@@ -159,6 +171,7 @@ local function loadState(xmlFile, base)
                 quarantine = quarantine,
                 numAnimals = xmlFile:getValue(key .. "#numAnimals", 1),
                 deaths = xmlFile:getValue(key .. "#deaths", 0),
+                diagnosed = xmlFile:getValue(key .. "#diagnosed", false),
                 animals = {}
             }
             for _, animalKey in xmlFile:iterator(key .. ".animal") do
@@ -352,6 +365,7 @@ local function saveGroup(xmlFile, groupKey, id, record)
     xmlFile:setValue(groupKey .. "#id", id)
     xmlFile:setValue(groupKey .. "#numAnimals", record.numAnimals)
     xmlFile:setValue(groupKey .. "#deaths", record.deaths)
+    xmlFile:setValue(groupKey .. "#diagnosed", record.diagnosed == true)
     for index, animal in ipairs(record.animals) do
         local animalKey, disease = string.format("%s.animal(%d)", groupKey, index - 1), animal.disease
         xmlFile:setValue(animalKey .. "#dirt", animal.dirt)
@@ -374,6 +388,11 @@ function Spec:saveToXMLFile(xmlFile, key, usedModNames)
     if not self.isServer or spec == nil then return end
     xmlFile:setValue(key .. "#schemaVersion", 1)
     xmlFile:setValue(key .. "#clockHours", spec.clockHours)
+    xmlFile:setValue(key .. "#carcasses", spec.state.carcasses)
+    for number, entry in ipairs(spec.state.log) do
+        local logKey = string.format("%s.log(%d)", key, number - 1)
+        for _, name in ipairs({"name", "hour", "groupId", "count"}) do xmlFile:setValue(logKey .. "#" .. name, entry[name]) end
+    end
     local numGroups = 0
     local function getNextKey()
         numGroups = numGroups + 1
@@ -432,6 +451,7 @@ local function writeState(streamId, spec)
         streamWriteString(streamId, id)
         streamWriteUInt16(streamId, record.numAnimals)
         streamWriteUInt16(streamId, record.deaths)
+        streamWriteBool(streamId, record.diagnosed == true)
         streamWriteUInt8(streamId, #record.animals)
         for _, animal in ipairs(record.animals) do writeAnimal(streamId, animal) end
         if streamWriteBool(streamId, record.quarantine ~= nil) then
@@ -440,6 +460,14 @@ local function writeState(streamId, spec)
             streamWriteBool(streamId, record.quarantine.hygieneCompliant)
             streamWriteBool(streamId, record.quarantine.releaseRequested)
         end
+    end
+    streamWriteUInt16(streamId, spec.state.carcasses)
+    streamWriteUInt8(streamId, #spec.state.log)
+    for _, entry in ipairs(spec.state.log) do
+        streamWriteString(streamId, entry.name)
+        streamWriteFloat32(streamId, entry.hour)
+        streamWriteString(streamId, entry.groupId)
+        streamWriteUInt16(streamId, entry.count)
     end
     local barn = Simulation.getBarn(spec.state)
     streamWriteFloat32(streamId, barn.dirt)
@@ -455,6 +483,7 @@ local function readState(streamId, spec)
     for _ = 1, streamReadUInt8(streamId) do
         local id = streamReadString(streamId)
         local record = {numAnimals = streamReadUInt16(streamId), deaths = streamReadUInt16(streamId), animals = {}}
+        record.diagnosed = streamReadBool(streamId)
         for index = 1, streamReadUInt8(streamId) do record.animals[index] = readAnimal(streamId, id) end
         if streamReadBool(streamId) then
             record.quarantine = {groupId = id, active = true}
@@ -464,6 +493,15 @@ local function readState(streamId, spec)
             record.quarantine.releaseRequested = streamReadBool(streamId)
         end
         data.groups[id] = record
+    end
+    data.carcasses = streamReadUInt16(streamId)
+    data.log = {}
+    for number = 1, streamReadUInt8(streamId) do
+        local entry = {name = streamReadString(streamId)}
+        entry.hour = streamReadFloat32(streamId)
+        entry.groupId = streamReadString(streamId)
+        entry.count = streamReadUInt16(streamId)
+        data.log[number] = entry
     end
     local barn = {}
     barn.dirt = streamReadFloat32(streamId)
