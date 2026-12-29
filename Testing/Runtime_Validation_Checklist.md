@@ -25,7 +25,7 @@ GIANTS TestRunner 0.9.25 (game 1.26.0.0, Editor 10.0.14), 2026-12-29, both 0.10.
 - Spray 14 of 15, Farm 11 of 15 modules pass. `descVersion` is no longer reported.
 - Both: version below 1.0.0.0 is rejected. Expected until the public version.
 - Farm: `dirtPatches.i3d` has no binary `.shapes` file (I3DCheck and EditorCheck). ShaderCheckEditor: its material configuration (alpha blend, diffuse, gloss, decal) is not in the shader cache, which only matters on consoles.
-- After that run the mesh was saved as binary (`dirtPatches.i3d.shapes`). Rerun: Farm 13 of 15, I3DCheck and EditorCheck pass; only the version and the shader cache remain. Not yet checked in game: dirt patches must look as before.
+- After that run the mesh was saved as binary (`dirtPatches.i3d.shapes`). Rerun: Farm 13 of 15, I3DCheck and EditorCheck pass; only the version and the shader cache remain. The user then confirmed that the dirt patches look right in game.
 
 2026-12-29, both 0.10.1.0, single player (log; user report "everything worked", without listing single features; multiplayer not tested):
 
