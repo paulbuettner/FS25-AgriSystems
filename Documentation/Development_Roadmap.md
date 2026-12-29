@@ -4,8 +4,9 @@
 
 Both mods have a complete game loop in source: Spray & Hygiene builds up wear, residues and blockage while spraying and offers cleaning and repair; Farm Biosecurity simulates barn hygiene, disease and quarantine per husbandry and offers actions in its own menu page. Models and engine-facing code are covered by local tests against stubs. Confirmed in-game results are listed in `Testing/Runtime_Validation_Checklist.md`. No public release is available.
 
-## Requested by the user, undecided
-- [ ] Failed nozzles leave really untreated strips. This would change the rule to never touch native spraying.
+## Built in 0.10.0.0, game test pending
+- [x] Untreated strips and wind drift: the native function gets changed areas, usage stays native.
+- [x] Single nozzle replacement, outside washing, vet diagnosis, boot hygiene, dead animal pickup, barn log.
 
 ## Phase 1 — Research and specifications
 - [x] Project structure, conventions and technical specifications.

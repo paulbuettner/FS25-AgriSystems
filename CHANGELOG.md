@@ -4,6 +4,19 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
 Neither mod is released yet, so both are numbered below 1.0 again. The entries from 1.0.0.0 to 1.5.1.0 are older internal builds; their numbers stay, because logs and test notes name them.
 
+## [Spray & Hygiene 0.10.0.0, Farm Biosecurity 0.10.0.0] - 2026-12-29
+Not tested in the game yet.
+### Added
+- Spray: failed nozzles leave untreated strips. Single nozzles can be replaced by hand at the boom (15 per nozzle).
+- Spray: strong wind moves the spray up to 3 m. Herbicide on a field of a neighbour costs compensation.
+- Spray: residue on the outside of the machine, washed off with the high-pressure washer. Heavy residue damages the machine.
+- Spray: settings for strips and drift.
+- Farm: the vet has to diagnose an illness before it can be treated.
+- Farm: germs travel on boots between barns unless they are disinfected.
+- Farm: dead animals stay in the barn until they are collected. Barn log in the group selection.
+### Changed
+- Spray: the display and the nozzles work with places of one meter on the boom.
+
 ## [Spray & Hygiene 0.9.0.0, Farm Biosecurity 0.9.0.0] - 2026-12-28
 ### Changed
 - New version numbers only. The content equals Spray & Hygiene 1.5.0.0 and Farm Biosecurity 1.5.1.0. 1.0.0.0 is kept for the public release.

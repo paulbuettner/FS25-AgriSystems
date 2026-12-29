@@ -38,6 +38,16 @@ Every barn has its own state. All times on this page are in-game hours.
 - **Animals can die** in the second half of an illness that nobody treats. Dirty animals are at higher risk.
 - **Treat group** costs 25 per contagious animal. The animals stop infecting others and recover faster.
 
+## Vet, dead animals and barn log
+
+- Sick animals first show "cause unknown". **Call the vet** (80) names the disease, only then can you treat.
+- Animals that died stay in the barn and raise the germ load until you have them collected (60 per animal).
+- **Barn log:** last entry in the animal group selection.
+
+## Boot hygiene
+
+After being among animals in a germ-laden barn you carry the germs to the next one. Near a barn you can disinfect your boots with the activate key.
+
 ## Quarantine
 
 Animal types that are new to a barn start in quarantine for 48 hours. You can also start it yourself. Between a group in quarantine and the others the risk of infection is only 30 %.

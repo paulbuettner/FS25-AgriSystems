@@ -23,7 +23,16 @@ Zustand und Kalibrierung werden angezeigt, verändern das Spritzen aber noch nic
 - Sie fallen nacheinander aus: die erste frühestens bei 12 % Verstopfung, die letzte spätestens bei 95 %.
 - Wie fein man das sieht, hängt vom Fahrzeugmodell ab. Manche Modelle können nur ganze Abschnitte abschalten. Eine Spritze mit nur einem Sprüheffekt sprüht nur ungleichmäßig.
 - Ab 30 % Verstopfung nimmt das Gerät beim Spritzen zusätzlich Schaden. Den bezahlst du in der Werkstatt.
-- **Der Ausfall ist nur optisch.** Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Die Fläche hinter einer ausgefallenen Düse gilt also trotzdem als gespritzt.
+- **Ausgefallene Düsen lassen unbehandelte Streifen.** Ausbringmenge und Verbrauch bleiben wie im Grundspiel. Mit Precision Farming gilt das nur für Herbizid. Abschaltbar in den Einstellungen.
+- Du kannst einzelne Düsen tauschen: Gerät aus, Gestänge ausklappen, zu Fuß an die Düse gehen und die Aktivieren-Taste drücken (15 je Düse).
+
+## Wind und Abdrift
+
+Ab 11 km/h Wind wird das Mittel versetzt, höchstens 3 m. Trifft Herbizid dabei das Feld eines Nachbarn, zahlst du Entschädigung. Die Anzeige warnt dich. Abschaltbar in den Einstellungen.
+
+## Außenwäsche
+
+Beim Spritzen setzt sich Mittel außen am Gerät ab. Ab 50 % entsteht Werkstattschaden. Mit dem Hochdruckreiniger wäschst du es ab.
 
 ## Reinigung
 

@@ -40,7 +40,7 @@ Use the skill `ponytail` for every programming task (`.claude/skills/`, from git
 - Develop on the branch `dev` only. `main` receives finished states.
 - The mods never depend on each other. There is no shared runtime mod.
 - The server owns all state. Client events carry intent only; the server checks farm, funds and state.
-- Never change native spray usage, fill levels or `workAreaParameters`. Observe only.
+- Never change native spray usage, fill levels or `workAreaParameters`. Only the sprayed areas may change (strips and drift in `AgriSystemsBoom.lua`, decided by the user).
 - Check engine calls against the GIANTS docs before using them (skill `fs25-api-check`). Do not guess fields.
 - Stay below 1.0 until the user decides to release; 1.0.0.0 is the first public version.
 - Wiki pages live in `Documentation/Wiki/`, every page in English and German. A push to `dev` publishes them; edits made in the GitHub wiki are overwritten.

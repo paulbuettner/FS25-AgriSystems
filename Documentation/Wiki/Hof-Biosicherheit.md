@@ -38,6 +38,16 @@ Jeder Stall hat seinen eigenen Zustand. Alle Zeiten auf dieser Seite sind Spiels
 - **Tiere können sterben**, und zwar in der zweiten Hälfte einer Krankheit, die niemand behandelt. Schmutzige Tiere sind stärker gefährdet.
 - **Gruppe behandeln** kostet 25 je ansteckendem Tier. Die Tiere stecken dann keine anderen mehr an und genesen schneller.
 
+## Tierarzt, tote Tiere und Stallprotokoll
+
+- Bei kranken Tieren steht erst „Ursache unbekannt“. **Tierarzt holen** (80) nennt die Krankheit, erst dann kannst du behandeln.
+- Gestorbene Tiere bleiben im Stall und erhöhen die Keimbelastung, bis du sie abholen lässt (60 je Tier).
+- **Stallprotokoll:** letzter Eintrag in der Auswahl der Tiergruppen.
+
+## Stiefelhygiene
+
+Warst du bei Tieren in einem verkeimten Stall, trägst du die Keime in den nächsten. In der Nähe eines Stalls kannst du mit der Aktivieren-Taste die Stiefel desinfizieren.
+
 ## Quarantäne
 
 Tierarten, die neu in einen Stall kommen, starten für 48 Stunden in Quarantäne. Du kannst sie auch selbst starten. Zwischen einer Gruppe in Quarantäne und den anderen beträgt das Ansteckungsrisiko nur noch 30 %.

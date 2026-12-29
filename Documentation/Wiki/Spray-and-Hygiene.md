@@ -23,7 +23,16 @@ Condition and calibration are shown but do not change the spray yet.
 - They fail one after another: the first at 12 % blockage at the earliest, the last at 95 % at the latest.
 - How finely this shows depends on the vehicle model. Some models can only switch whole sections. A sprayer with a single spray effect only sputters.
 - From 30 % blockage on, spraying also damages the machine. You pay for that in the workshop.
-- **The effect is visual.** Application rate, consumption and yield stay as in the base game, so the area behind a failed nozzle still counts as sprayed.
+- **Failed nozzles leave untreated strips.** Application rate and consumption stay as in the base game. With Precision Farming this only applies to herbicide. Can be switched off in the settings.
+- You can replace single nozzles: machine off, boom unfolded, walk to the nozzle and press the activate key (15 per nozzle).
+
+## Wind and drift
+
+From 11 km/h of wind the spray is moved, at most 3 m. Herbicide on a field of your neighbour costs compensation. The display warns you. Can be switched off in the settings.
+
+## Washing the outside
+
+Spraying leaves residue on the outside of the machine. From 50 % it causes workshop damage. Wash it off with the high-pressure washer.
 
 ## Cleaning
 
