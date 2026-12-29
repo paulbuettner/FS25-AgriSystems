@@ -2,7 +2,7 @@
 <modDesc descVersion="117">
     <author>Paul</author>
     <iconFilename>icon_FS25_AgriSystems_SprayHygiene.dds</iconFilename>
-    <version>0.9.0.0</version>
+    <version>0.10.0.0</version>
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
@@ -14,17 +14,22 @@ Features:
 - Works with vehicles that use the sprayer function of the base game.
 - Own page in the in-game menu with condition, calibration, nozzle blockage and residues.
 - Three cleaning steps with duration and cost: rinse tank, flush lines, clean filters and nozzles.
-- Blocked nozzles visibly fail.
+- Blocked nozzles fail and leave untreated strips. Replace single nozzles by hand at the boom.
+- Strong wind moves the spray sideways. Herbicide on a field of your neighbour costs compensation.
+- Spray residue on the outside of the machine comes off with the high-pressure washer.
 - Display while driving and cleaning with a key.
 - Warning when residues of another product are still in the sprayer.
 - Repairs in the workshop restore condition and calibration.
-- The host can switch wear and calibration loss on or off and set the wear rate.
+- The host can switch wear, calibration loss, untreated strips and drift on or off and set the wear rate.
 
 How to use:
 Get into the vehicle, open the in-game menu and select the AgriSystems page. Start cleaning with the buttons at the bottom while the sprayer is not working.
 
 Good to know:
-Application rate, consumption and yield stay as in the base game. You can see blocked nozzles in the spray, and they add damage to the machine.
+Application rate and consumption stay as in the base game. Blocked nozzles also add damage to the machine. With Precision Farming, strips and drift only apply to herbicide.
+
+Changelog 0.10.0.0:
+- Untreated strips, drift, replacing single nozzles, washing the outside.
 
 Changelog 0.9.0.0:
 - First version for test players. Numbers above 1.0 were internal builds.
@@ -35,17 +40,22 @@ Funktionen:
 - Funktioniert mit Fahrzeugen, die die Spritzfunktion des Grundspiels nutzen.
 - Eigene Seite im Spielmenü mit Zustand, Kalibrierung, Düsenverstopfung und Rückständen.
 - Drei Reinigungsschritte mit Dauer und Kosten: Tank spülen, Leitungen spülen, Filter und Düsen reinigen.
-- Verstopfte Düsen fallen sichtbar aus.
+- Verstopfte Düsen fallen aus und lassen unbehandelte Streifen. Einzelne Düsen tauschst du von Hand am Gestänge.
+- Starker Wind trägt das Mittel zur Seite. Herbizid auf dem Feld des Nachbarn kostet Entschädigung.
+- Mittelreste außen am Gerät gehen mit dem Hochdruckreiniger ab.
 - Anzeige beim Fahren und Reinigung per Taste.
 - Warnung, wenn noch Reste eines anderen Mittels im Gerät sind.
 - Eine Reparatur in der Werkstatt stellt Zustand und Kalibrierung wieder her.
-- Der Host kann Verschleiß und Kalibrierungsabnahme ein- und ausschalten und die Verschleißrate einstellen.
+- Der Host kann Verschleiß, Kalibrierungsabnahme, Streifen und Abdrift ein- und ausschalten und die Verschleißrate einstellen.
 
 So geht's:
 Steig in das Fahrzeug, öffne das Spielmenü und wähle die AgriSystems-Seite. Die Reinigung startest du mit den Tasten am unteren Rand, während die Spritze nicht arbeitet.
 
 Gut zu wissen:
-Ausbringmenge, Verbrauch und Ertrag bleiben wie im Grundspiel. Verstopfte Düsen siehst du am Spritzbild, und sie erhöhen den Schaden am Gerät.
+Ausbringmenge und Verbrauch bleiben wie im Grundspiel. Verstopfte Düsen erhöhen auch den Schaden am Gerät. Mit Precision Farming gelten Streifen und Abdrift nur für Herbizid.
+
+Changelog 0.10.0.0:
+- Unbehandelte Streifen, Abdrift, Tausch einzelner Düsen, Außenwäsche.
 
 Changelog 0.9.0.0:
 - Erste Version für Testspieler. Nummern über 1.0 waren interne Testversionen.
@@ -54,20 +64,22 @@ Changelog 0.9.0.0:
     <multiplayer supported="true"/>
     <l10n filenamePrefix="translations/l10n"/>
     <extraSourceFiles>
-        <sourceFile filename="scripts/register/AgriSystemsSprayerRegistration.lua"/>
         <sourceFile filename="scripts/core/Config.lua"/>
         <sourceFile filename="scripts/core/SprayerCondition.lua"/>
         <sourceFile filename="scripts/core/SprayerCleaning.lua"/>
         <sourceFile filename="scripts/core/NozzleModel.lua"/>
+        <sourceFile filename="scripts/core/SprayDrift.lua"/>
+        <sourceFile filename="scripts/AgriSystemsBoom.lua"/>
+        <sourceFile filename="scripts/register/AgriSystemsSprayerRegistration.lua"/>
         <sourceFile filename="scripts/events/AgriSystemsCleaningActionEvent.lua"/>
         <sourceFile filename="scripts/events/AgriSystemsSettingsEvent.lua"/>
-        <sourceFile filename="scripts/core/SprayDrift.lua"/>
         <sourceFile filename="scripts/core/FieldContamination.lua"/>
         <sourceFile filename="scripts/core/StateStore.lua"/>
         <sourceFile filename="scripts/AgriSystemsSprayHygiene.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayHygieneMenuPage.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayHygieneGui.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayerHud.lua"/>
+        <sourceFile filename="scripts/AgriSystemsNozzleService.lua"/>
     </extraSourceFiles>
     <actions>
         <action name="AGS_CLEAN_SPRAYER" category="VEHICLE" axisType="HALF"/>

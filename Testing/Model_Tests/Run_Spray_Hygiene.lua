@@ -74,11 +74,11 @@ assert(Cleaning.getRecommendedAction(Cleaning.createState(),4)==nil)
 
 -- Nozzles fail one after another, never all at once, and a single effect only sputters.
 local Nozzle=root.NozzleModel
-local function countSpraying(count,blockage)
+local function countSpraying(count,blockage,replaced)
     local working,sputtering=0,0
-    for index=1,count do
+    for place=1,count do
         local on=0
-        for time=0,1300,100 do if Nozzle.isSpraying(index,count,blockage,time) then on=on+1 end end
+        for time=0,1300,100 do if Nozzle.isSpraying(place,place,blockage,replaced,time,count>1) then on=on+1 end end
         if on==14 then working=working+1 elseif on>0 then sputtering=sputtering+1 end
     end
     return working,sputtering
@@ -87,17 +87,48 @@ assert(countSpraying(24,0)==24)
 local working,sputtering=countSpraying(24,50)
 assert(working>4 and working<18 and sputtering>0)
 assert(countSpraying(24,90)<working)
-near(Nozzle.getFailedShare(24,0),0)
-near(Nozzle.getFailedShare(24,100),1)
-near(Nozzle.getFailedShare(1,100),0)
-assert(not Nozzle.hasSymptoms(24,0) and Nozzle.hasSymptoms(24,30))
+near(Nozzle.getFailedShare(1,24,0),0)
+near(Nozzle.getFailedShare(1,24,100),1)
+assert(not Nozzle.hasSymptoms(1,24,0) and Nozzle.hasSymptoms(1,24,30))
 working,sputtering=countSpraying(1,100)
 assert(working==0 and sputtering==1)
+-- A wide part of the spray stops when half of its nozzles have failed.
+assert(not Nozzle.isSpraying(1,12,95,nil,0,true) and Nozzle.isSpraying(1,12,0,nil,0,true))
 
-local drift=root.SprayDrift.evaluate({windSpeedMps=8,dropletSizeMicron=100,boomHeightM=2,windToDirectionX=1,windToDirectionZ=0})
-near(drift.risk,1)
-near(drift.transportDirectionX,1)
-assert(root.SprayDrift.getRiskBand(drift.risk)=="high")
+-- Places cover the boom from end to end in both directions.
+local first,last=Nozzle.getPlaces(-18,18)
+assert(last-first+1==36 and Nozzle.getPlaces(18,-18)==first)
+for _,ends in ipairs({{-18,18},{18,-18},{3.4,-9.7},{0,0.2}}) do
+    local all=Nozzle.getWorkingParts(ends[1],ends[2],0)
+    assert(#all==1 and all[1][1]==0 and all[1][2]==1,"gap in a clean boom")
+    assert(#Nozzle.getWorkingParts(ends[1],ends[2],100)==0)
+end
+local covered=0
+for _,part in ipairs(Nozzle.getWorkingParts(-18,18,50)) do
+    assert(part[1]>=0 and part[2]<=1 and part[1]<part[2])
+    covered=covered+part[2]-part[1]
+end
+near(covered,1-Nozzle.getFailedShare(first,last,50))
+
+-- A replaced nozzle works again until it has blocked itself. Cleaning keeps this lead.
+local boom=Condition.setNozzleBlockage(Condition.createState(),1,60)
+local bad=first
+while not Nozzle.hasFailed(bad,60) do bad=bad+1 end
+boom=Condition.replaceNozzle(boom,bad)
+assert(not Nozzle.hasSymptom(bad,60,boom.replacedNozzles) and Nozzle.hasFailed(bad,60))
+boom=Condition.cleanNozzles(boom,0.5)
+near(boom.replacedNozzles[bad],30)
+assert(next(Condition.setNozzleBlockage(boom,1,0).replacedNozzles)==nil)
+assert(next(Condition.validateState({replacedNozzles={[0]=5,[65]=5,[1.5]=5,x=5}}).replacedNozzles)==nil)
+
+near(Condition.addOutside(Condition.createState(),3600000,30,3).outside,60)
+near(Condition.washOutside({outside=60},0.2).outside,40)
+
+local x,z,distance=root.SprayDrift.getOffset(0,2,5)
+near(x,0) near(z,1) near(distance,1)
+near(select(3,root.SprayDrift.getOffset(1,0,100)),3)
+near(select(3,root.SprayDrift.getOffset(1,0,2)),0)
+near(select(3,root.SprayDrift.getOffset(0/0,0,9)),0)
 
 local field=root.FieldContamination.createState()
 local transferred

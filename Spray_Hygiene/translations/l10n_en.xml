@@ -41,12 +41,18 @@
         <text name="ags_hud_foreign_residue" text="Residue of another product"/>
         <text name="ags_hud_nozzles_failed" text="%d %% of nozzles failed"/>
         <text name="ags_hud_nozzles_sputter" text="Nozzles spray unevenly"/>
-        <text name="ags_hud_wind" text="Strong wind: %d km/h"/>
+        <text name="ags_hud_wind" text="Drift: %.1f m"/>
         <text name="input_AGS_CLEAN_SPRAYER" text="Clean sprayer"/>
         <text name="input_AGS_TOGGLE_HUD" text="Toggle sprayer display"/>
         <text name="ags_debug_foreign" text="Residue of another product"/>
         <text name="ags_debug_damage" text="Damage (workshop)"/>
         <text name="ags_debug_value" text="Debug: value"/>
         <text name="ags_debug_level" text="Debug: set to"/>
+        <text name="ags_menu_outside" text="Outside of the machine"/>
+        <text name="ags_setting_strips" text="Failed nozzles leave strips"/>
+        <text name="ags_setting_wind_drift" text="Drift by wind"/>
+        <text name="ags_nozzle_replace" text="Replace nozzle (%s)"/>
+        <text name="ags_hud_neighbour" text="Drift hits the neighbouring field"/>
+        <text name="ags_hud_outside" text="Residue outside: wash it off"/>
     </texts>
 </l10n>

@@ -132,11 +132,29 @@ g_currentModName = "FS25_AgriSystems_SprayHygiene"
 FSCareerMissionInfo = {saveToXMLFile = noop}
 print = noop
 for _, f in ipairs({"core/Config", "core/SprayerCondition", "core/SprayerCleaning", "core/NozzleModel", "core/SprayDrift",
-    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
-    "gui/AgriSystemsSprayHygieneMenuPage", "gui/AgriSystemsSprayerHud"}) do
+    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "AgriSystemsBoom", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
+    "gui/AgriSystemsSprayHygieneMenuPage", "gui/AgriSystemsSprayerHud", "AgriSystemsNozzleService"}) do
     dofile("Spray_Hygiene/scripts/" .. f .. ".lua")
 end
 assert(rawget(_G, "Page_mt") == nil, "menu page leaks a global")
+
+-- Nodes are plain tables with a position. Machines look along z, so x is the way along the boom.
+WorkAreaType = {SPRAYER = 1}
+MathUtil = {vector2Length = function(x, z) return math.sqrt(x * x + z * z) end}
+function createTransformGroup() return {x = 0, z = 0} end
+function getRootNode() return {x = 0, z = 0} end
+link, delete = noop, noop
+function getWorldTranslation(node) return node.x, 0, node.z end
+function setWorldTranslation(node, x, _, z) node.x, node.z = x, z end
+function worldToLocal(node, x, y, z) return x - node.x, y, z - node.z end
+function localToLocal(node, root) return node.x - root.x, 0, node.z - root.z end
+local wind = {0, 0, 0}
+local farmlandBorder = 1000 -- land with a higher x belongs to a neighbour
+g_farmlandManager = {
+    getFarmlandIdAtWorldPosition = function(_, x) return x > farmlandBorder and 2 or 1 end,
+    getFarmlandOwner = function(_, id) return id == 1 and 1 or 0 end
+}
+FSDensityMapUtil = {getFieldDataAtWorldPosition = function() return true end}
 
 local mod = AgriSystemsSprayHygiene
 g_currentMission = {
@@ -145,7 +163,13 @@ g_currentMission = {
     getMoney = function(self) return self.money end,
     addMoney = function(self, v) self.money = self.money + v end,
     userManager = {getUserByConnection = function(_, c) return c.user end},
-    getFarmId = function() return 1 end
+    getFarmId = function() return 1 end,
+    environment = {weather = {windUpdater = {getCurrentValues = function() return wind[1], wind[2], wind[3], 1 end}}},
+    vehicleSystem = {vehicles = {}},
+    activatableObjectsSystem = {
+        addActivatable = function(self, object) self.object = object end,
+        removeActivatable = function(self) self.object = nil end
+    }
 }
 g_farmManager = {
     updateFarmStats = noop,
@@ -165,7 +189,14 @@ assert(mod.CONFIG.wearEnabled == false and mod.CONFIG.wearRateMultiplier == 2.5 
 local Spec = AgriSystemsSprayer
 local specKey = "spec_" .. g_currentModName .. ".agriSystemsSprayer"
 local function newSprayer(isServer, savegame)
-    local v = {isServer = isServer, spec_sprayer = {workAreaParameters = {}}, active = 0}
+    local v = {isServer = isServer, spec_sprayer = {workAreaParameters = {}}, active = 0, rootNode = {x = 0, z = 0}}
+    v.spec_workArea = {workAreas = {{type = 1, start = {x = 12, z = 0}, width = {x = -12, z = 0}, height = {x = 12, z = -2}}}}
+    function v:getActiveSprayType() return nil end
+    function v:getActiveFarm() return 1 end
+    function v:getLastSpeed() return 10 end
+    v.getAgriSystemsNozzleObstacle = Spec.getAgriSystemsNozzleObstacle
+    v.requestAgriSystemsCleaningAction = Spec.requestAgriSystemsCleaningAction
+    function v:getIsSynchronized() return true end
     function v:getOwnerFarmId() return 1 end
     function v:getNextDirtyFlag() return 1 end
     function v:raiseDirtyFlags() end
@@ -192,16 +223,21 @@ assert(spec.cleaning.activeAction.remainingMs == 29983.5, "sub-millisecond time 
 for i = 1, 60 do
     spec.cleaning = mod.SprayerCleaning.addResidue(spec.cleaning, "lines", "CLASS" .. i, 0.5)
 end
+spec.condition.nozzleBlockage["1"], spec.condition.outside = 50, 40
+spec.condition = mod.SprayerCondition.replaceNozzle(spec.condition, 30)
 local saved, saveKey = {}, "vehicles.vehicle(0)"
 Spec.saveToXMLFile(vehicle, newXml(saved, true), saveKey .. "." .. g_currentModName .. ".agriSystemsSprayer")
 local _, reloaded = newSprayer(true, {xmlFile = newXml(saved, true), key = saveKey})
 assert(reloaded.cleaning.activeAction ~= nil, "active cleaning lost on save")
+assert(reloaded.condition.replacedNozzles[30] == 50 and reloaded.condition.outside == 40, "nozzles or outside lost on save")
 
 local client, clientSpec = newSprayer(false)
 Spec.onWriteStream(vehicle, 0)
 Spec.onReadStream(client, 0)
 assert(#stream == 0, "sprayer stream not fully consumed")
 assert(clientSpec.cleaning.activeAction.name == "rinseTank")
+assert(clientSpec.condition.replacedNozzles[30] == 50 and clientSpec.condition.outside == 40)
+spec.condition = mod.SprayerCondition.createState()
 
 -- Real spraying fills residues and blockage; the workshop restores the machine.
 mod.CONFIG.wearEnabled = true
@@ -218,11 +254,12 @@ Spec.repairVehicle(worker, function() repaired = true end)
 assert(repaired and workerSpec.condition.condition == 100, "repair not applied")
 
 -- Host settings reach clients unchanged.
-mod.CONFIG.wearRateMultiplier, mod.CONFIG.wearEnabled = 2, false
+mod.CONFIG.wearRateMultiplier, mod.CONFIG.wearEnabled, mod.CONFIG.stripsEnabled = 2, false, false
 AgriSystemsSettingsEvent.new():writeStream(0, connectionToClient)
 mod.CONFIG = mod.Config.createDefaults()
 AgriSystemsSettingsEvent.emptyNew():readStream(0, connectionToServer)
-assert(#stream == 0 and mod.CONFIG.wearRateMultiplier == 2 and mod.CONFIG.wearEnabled == false, "settings not synchronized")
+assert(#stream == 0 and mod.CONFIG.wearRateMultiplier == 2 and mod.CONFIG.wearEnabled == false
+    and mod.CONFIG.stripsEnabled == false and mod.CONFIG.windDriftEnabled, "settings not synchronized")
 
 -- Settings page: every id exists, options are only set on a change, clients cannot edit.
 local sprayPage = loadPage(AgriSystemsSprayHygieneMenuPage, "Spray_Hygiene/gui/AgriSystemsSprayHygieneMenuPage.xml")
@@ -246,7 +283,7 @@ assert(sprayPage.txtCondition.text == "100 %" and sprayPage.barCondition.size[1]
 assert(sprayPage.boxCleaning.visible and sprayPage.txtLines.text == "100 %")
 -- Debug options set the chosen value and show the current one.
 vehicle.setAgriSystemsDebugValue = Spec.setAgriSystemsDebugValue
-for state, key in ipairs({"Condition", "Calibration", "Blockage", "Tank", "Lines", "Filters"}) do
+for state, key in ipairs({"Condition", "Calibration", "Blockage", "Tank", "Lines", "Filters", "Outside"}) do
     sprayPage.optDebugValue.state, sprayPage.optDebugLevel.state = state, 7
     sprayPage:onClickDebugLevel()
     assert(sprayPage["txt" .. key].text == "60 %" and sprayPage.optDebugLevel.state == 7, "debug option ignored: " .. key)
@@ -327,6 +364,7 @@ boom.spec_sprayer.effects = newEffects(12)
 function boom:getName() return "Boom" end
 function boom:getActiveSprayType() return nil end
 function boom:getSprayerFillUnitIndex() return 1 end
+function boom:getFillUnitFillType() return self.fillType end
 function boom:getFillUnitLastValidFillType() return self.fillType end
 function boom:getAgriSystemsProductClass() return "HERBICIDE" end
 function boom:updateSprayerEffects() nativeUpdateEffects(self) end
@@ -407,7 +445,89 @@ mod.CONFIG = mod.Config.createDefaults()
 for _ = 1, 10 do Spec.onEndWorkAreaProcessing(worker, 500, true) end
 assert(damage > 0 and damage < 0.001, "damage out of range")
 Spec.showInfo(worker, noop, {addLine = function(_, title) lines[#lines + 1] = title end})
-assert(#lines == 3)
+assert(#lines == 4)
+
+-- What reaches the ground: native areas without the failed places, moved by the wind.
+local sprayedParts = {}
+local function nativeProcess(_, area)
+    sprayedParts[#sprayedParts + 1] = {area.start.x, area.width.x, area.start.z, area.height.z}
+    return 1, 2
+end
+local field, fieldSpec = newSprayer(true)
+local fieldArea = field.spec_workArea.workAreas[1]
+field.spec_sprayer.workAreaParameters = {isActive = true, sprayFillType = FillType.HERBICIDE}
+local function process()
+    sprayedParts = {}
+    return AgriSystemsBoom.processArea(field, nativeProcess, fieldArea, 16)
+end
+process()
+assert(#sprayedParts == 1 and sprayedParts[1][1] == 12 and sprayedParts[1][2] == -12)
+fieldSpec.condition.nozzleBlockage["1"] = 50
+local changed, total = process()
+assert(#sprayedParts > 1 and changed == #sprayedParts and total == 2 * changed, "failed nozzles leave no strips")
+local firstPlace, lastPlace = AgriSystemsBoom.getPlaces(field)
+assert(lastPlace - firstPlace + 1 == 24)
+local function isTreated(x)
+    for _, part in ipairs(sprayedParts) do
+        if x <= part[1] and x >= part[2] then return true end
+    end
+    return false
+end
+local badPlace = nil
+for place = firstPlace, lastPlace do
+    local failed = mod.NozzleModel.hasFailed(place, 50, {})
+    if failed then badPlace = badPlace or place end
+    assert(isTreated(mod.NozzleModel.getPlaceCenter(place)) ~= failed, "strip at the wrong place")
+end
+field[precisionKey] = {isFertilizing = true}
+process()
+assert(#sprayedParts == 1, "Precision Farming maps and strips do not match")
+field[precisionKey] = nil
+mod.CONFIG.stripsEnabled = false
+process()
+assert(#sprayedParts == 1)
+wind = {1, 0, 7} -- two meters to the right
+process()
+assert(sprayedParts[1][1] == 14 and sprayedParts[1][2] == -10 and sprayedParts[1][4] == -2, "wind does not move the spray")
+mod.CONFIG.windDriftEnabled = false
+process()
+assert(sprayedParts[1][1] == 12)
+mod.CONFIG.windDriftEnabled, mod.CONFIG.stripsEnabled = true, true
+
+-- Herbicide on the field of a neighbour costs money, on the own field it does not.
+local moneyBefore = g_currentMission.money
+for _ = 1, 40 do Spec.onEndWorkAreaProcessing(field, 1000, true) end
+assert(g_currentMission.money == moneyBefore, "own land is charged")
+farmlandBorder = 13
+for _ = 1, 40 do Spec.onEndWorkAreaProcessing(field, 1000, true) end
+assert(g_currentMission.money < moneyBefore and g_currentMission.money > moneyBefore - 100, "drift costs are wrong")
+farmlandBorder, wind = 1000, {0, 0, 0}
+
+-- A player at the boom replaces one nozzle, all others stay as they are.
+fieldSpec.condition.nozzleBlockage["1"] = 50
+g_client, g_currentMission.vehicleSystem.vehicles = {}, {field}
+field.spec_sprayer.workAreaParameters.isActive = false
+local px = mod.NozzleModel.getPlaceCenter(badPlace)
+g_localPlayer = {getIsInVehicle = function() return false end, getPosition = function() return px, 0, 0.5 end}
+AgriSystemsNozzleService:update(1000)
+assert(g_currentMission.activatableObjectsSystem.object == AgriSystemsNozzleService and AgriSystemsNozzleService.place == badPlace)
+moneyBefore = g_currentMission.money
+AgriSystemsNozzleService:run()
+process()
+assert(isTreated(px) and g_currentMission.money == moneyBefore - 15, "nozzle not replaced")
+assert(not Spec.requestAgriSystemsCleaningAction(field, "replaceNozzle", nil, badPlace), "good nozzle replaced")
+assert(not Spec.requestAgriSystemsCleaningAction(field, "replaceNozzle", nil, 200), "place outside of the boom")
+g_localPlayer.getPosition = function() return 500, 0, 0 end
+AgriSystemsNozzleService:update(1000)
+assert(g_currentMission.activatableObjectsSystem.object == nil)
+g_client, g_localPlayer = nil, nil
+
+-- The high-pressure washer also removes the spray residue.
+fieldSpec.condition.outside = 60
+local washed = 0
+Spec.cleanVehicle(field, function(_, amount) washed = washed + amount end, 0.25)
+assert(washed == 0.25 and fieldSpec.condition.outside == 35, "washing does not work")
+Spec.onDelete(field)
 
 -- Display while driving.
 local texts = {}

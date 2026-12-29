@@ -50,24 +50,30 @@
             <Text profile="agsSprayValue" position="646px -168px" size="110px 30px" id="txtBlockage"/>
             <Bitmap profile="agsSprayLine" position="24px -222px" width="732px" name="agsSlot1"/>
             <Text profile="agsSprayHead" position="24px -232px" size="732px 28px" text="$l10n_ags_menu_residues"/>
-            <Bitmap profile="agsSprayIcon" position="24px -268px" name="agsSlot5"/>
-            <Text profile="agsSprayLabel" position="66px -268px" size="262px 30px" text="$l10n_ags_menu_tank"/>
-            <Bitmap profile="agsSprayTrack" position="340px -276px" width="290px" name="agsSlot1">
+            <Bitmap profile="agsSprayIcon" position="24px -264px" name="agsSlot5"/>
+            <Text profile="agsSprayLabel" position="66px -264px" size="262px 30px" text="$l10n_ags_menu_tank"/>
+            <Bitmap profile="agsSprayTrack" position="340px -272px" width="290px" name="agsSlot1">
                 <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barTank"/>
             </Bitmap>
-            <Text profile="agsSprayValue" position="646px -268px" size="110px 30px" id="txtTank"/>
-            <Bitmap profile="agsSprayIcon" position="24px -312px" name="agsSlot6"/>
-            <Text profile="agsSprayLabel" position="66px -312px" size="262px 30px" text="$l10n_ags_menu_lines"/>
-            <Bitmap profile="agsSprayTrack" position="340px -320px" width="290px" name="agsSlot1">
+            <Text profile="agsSprayValue" position="646px -264px" size="110px 30px" id="txtTank"/>
+            <Bitmap profile="agsSprayIcon" position="24px -300px" name="agsSlot6"/>
+            <Text profile="agsSprayLabel" position="66px -300px" size="262px 30px" text="$l10n_ags_menu_lines"/>
+            <Bitmap profile="agsSprayTrack" position="340px -308px" width="290px" name="agsSlot1">
                 <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barLines"/>
             </Bitmap>
-            <Text profile="agsSprayValue" position="646px -312px" size="110px 30px" id="txtLines"/>
-            <Bitmap profile="agsSprayIcon" position="24px -356px" name="agsSlot7"/>
-            <Text profile="agsSprayLabel" position="66px -356px" size="262px 30px" text="$l10n_ags_menu_filters"/>
-            <Bitmap profile="agsSprayTrack" position="340px -364px" width="290px" name="agsSlot1">
+            <Text profile="agsSprayValue" position="646px -300px" size="110px 30px" id="txtLines"/>
+            <Bitmap profile="agsSprayIcon" position="24px -336px" name="agsSlot7"/>
+            <Text profile="agsSprayLabel" position="66px -336px" size="262px 30px" text="$l10n_ags_menu_filters"/>
+            <Bitmap profile="agsSprayTrack" position="340px -344px" width="290px" name="agsSlot1">
                 <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barFilters"/>
             </Bitmap>
-            <Text profile="agsSprayValue" position="646px -356px" size="110px 30px" id="txtFilters"/>
+            <Text profile="agsSprayValue" position="646px -336px" size="110px 30px" id="txtFilters"/>
+            <Bitmap profile="agsSprayIcon" position="24px -372px" name="agsSlot0"/>
+            <Text profile="agsSprayLabel" position="66px -372px" size="262px 30px" text="$l10n_ags_menu_outside"/>
+            <Bitmap profile="agsSprayTrack" position="340px -380px" width="290px" name="agsSlot1">
+                <Bitmap profile="agsSprayFill" position="0px 0px" width="290px" name="agsSlot1" id="barOutside"/>
+            </Bitmap>
+            <Text profile="agsSprayValue" position="646px -372px" size="110px 30px" id="txtOutside"/>
             <Bitmap profile="agsSprayLine" position="24px -410px" width="732px" name="agsSlot1"/>
             <Text profile="agsSprayNote" position="24px -424px" size="732px 54px" id="txtStatus" textMaxNumLines="2"/>
             <Bitmap profile="agsSprayTrack" position="24px -486px" width="732px" name="agsSlot1" id="boxCleaning" visible="false">
@@ -78,19 +84,23 @@
         <Bitmap profile="agsSprayPanel" position="800px -90px" size="560px 520px" name="agsSlot1">
             <Bitmap profile="agsSprayAccent" position="0px 0px" width="560px" name="agsSlot1"/>
             <Text profile="agsSprayTitle" position="24px -22px" size="512px 30px" text="$l10n_ags_settings_title"/>
-            <Text profile="agsSprayCell" position="24px -80px" size="272px 48px" text="$l10n_ags_setting_mod_enabled"/>
-            <MultiTextOption profile="agsSprayOption" position="306px -80px" id="optModEnabled" onClick="onClickModEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
-            <Text profile="agsSprayCell" position="24px -142px" size="272px 48px" text="$l10n_ags_setting_wear_enabled"/>
-            <MultiTextOption profile="agsSprayOption" position="306px -142px" id="optWearEnabled" onClick="onClickWearEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
-            <Text profile="agsSprayCell" position="24px -204px" size="272px 48px" text="$l10n_ags_setting_calibration_enabled"/>
-            <MultiTextOption profile="agsSprayOption" position="306px -204px" id="optCalibrationEnabled" onClick="onClickCalibrationEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
-            <Text profile="agsSprayCell" position="24px -266px" size="272px 48px" text="$l10n_ags_setting_wear_rate"/>
-            <MultiTextOption profile="agsSprayOption" position="306px -266px" id="optWearRate" onClick="onClickWearRate" texts="50 %|100 %|150 %|200 %|250 %|300 %"/>
-            <Text profile="agsSprayCell" position="24px -328px" size="272px 48px" text="$l10n_ags_debug_value"/>
-            <MultiTextOption profile="agsSprayOption" position="306px -328px" id="optDebugValue" onClick="onClickDebugValue" texts="$l10n_ags_hud_condition|$l10n_ags_menu_calibration|$l10n_ags_hud_blockage|$l10n_ags_menu_tank|$l10n_ags_menu_lines|$l10n_ags_menu_filters|$l10n_ags_debug_foreign|$l10n_ags_debug_damage"/>
-            <Text profile="agsSprayCell" position="24px -390px" size="272px 48px" text="$l10n_ags_debug_level"/>
-            <MultiTextOption profile="agsSprayOption" position="306px -390px" id="optDebugLevel" onClick="onClickDebugLevel" texts="0 %|10 %|20 %|30 %|40 %|50 %|60 %|70 %|80 %|90 %|100 %"/>
-            <Text profile="agsSprayNote" position="24px -452px" size="512px 54px" id="txtSettingsStatus" textMaxNumLines="2"/>
+            <Text profile="agsSprayCell" position="24px -64px" size="272px 48px" text="$l10n_ags_setting_mod_enabled"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -64px" id="optModEnabled" onClick="onClickModEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -112px" size="272px 48px" text="$l10n_ags_setting_wear_enabled"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -112px" id="optWearEnabled" onClick="onClickWearEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -160px" size="272px 48px" text="$l10n_ags_setting_calibration_enabled"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -160px" id="optCalibrationEnabled" onClick="onClickCalibrationEnabled" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -208px" size="272px 48px" text="$l10n_ags_setting_wear_rate"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -208px" id="optWearRate" onClick="onClickWearRate" texts="50 %|100 %|150 %|200 %|250 %|300 %"/>
+            <Text profile="agsSprayCell" position="24px -256px" size="272px 48px" text="$l10n_ags_setting_strips"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -256px" id="optStrips" onClick="onClickStrips" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -304px" size="272px 48px" text="$l10n_ags_setting_wind_drift"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -304px" id="optWindDrift" onClick="onClickWindDrift" texts="$l10n_ags_off|$l10n_ags_on"/>
+            <Text profile="agsSprayCell" position="24px -352px" size="272px 48px" text="$l10n_ags_debug_value"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -352px" id="optDebugValue" onClick="onClickDebugValue" texts="$l10n_ags_hud_condition|$l10n_ags_menu_calibration|$l10n_ags_hud_blockage|$l10n_ags_menu_tank|$l10n_ags_menu_lines|$l10n_ags_menu_filters|$l10n_ags_menu_outside|$l10n_ags_debug_foreign|$l10n_ags_debug_damage"/>
+            <Text profile="agsSprayCell" position="24px -400px" size="272px 48px" text="$l10n_ags_debug_level"/>
+            <MultiTextOption profile="agsSprayOption" position="306px -400px" id="optDebugLevel" onClick="onClickDebugLevel" texts="0 %|10 %|20 %|30 %|40 %|50 %|60 %|70 %|80 %|90 %|100 %"/>
+            <Text profile="agsSprayNote" position="24px -456px" size="512px 54px" id="txtSettingsStatus" textMaxNumLines="2"/>
         </Bitmap>
     </GuiElement>
 </GUI>

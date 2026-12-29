@@ -4,7 +4,7 @@ local Mod = AgriSystemsSprayHygiene
 
 Mod.MOD_NAME = g_currentModName or "FS25_AgriSystems_SprayHygiene"
 Mod.MOD_DIRECTORY = g_currentModDirectory or ""
-Mod.VERSION = "0.9.0.0"
+Mod.VERSION = "0.10.0.0"
 Mod.CONFIG = nil
 Mod.STATE_STORE = nil
 
@@ -47,6 +47,8 @@ function Mod:loadSettingsFromSavegame()
         enabled = xmlFile:getBool(key .. "#enabled", self.CONFIG.enabled),
         wearEnabled = xmlFile:getBool(key .. "#wearEnabled", self.CONFIG.wearEnabled),
         calibrationEnabled = xmlFile:getBool(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled),
+        stripsEnabled = xmlFile:getBool(key .. "#stripsEnabled", self.CONFIG.stripsEnabled),
+        windDriftEnabled = xmlFile:getBool(key .. "#windDriftEnabled", self.CONFIG.windDriftEnabled),
         showHud = xmlFile:getBool(key .. "#showHud", self.CONFIG.showHud),
         wearRateMultiplier = xmlFile:getFloat(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier)
     }
@@ -82,6 +84,8 @@ function Mod:saveSettingsToSavegame(missionInfo)
     xmlFile:setBool(key .. "#enabled", self.CONFIG.enabled ~= false)
     xmlFile:setBool(key .. "#wearEnabled", self.CONFIG.wearEnabled ~= false)
     xmlFile:setBool(key .. "#calibrationEnabled", self.CONFIG.calibrationEnabled ~= false)
+    xmlFile:setBool(key .. "#stripsEnabled", self.CONFIG.stripsEnabled ~= false)
+    xmlFile:setBool(key .. "#windDriftEnabled", self.CONFIG.windDriftEnabled ~= false)
     xmlFile:setBool(key .. "#showHud", self.CONFIG.showHud ~= false)
     xmlFile:setFloat(key .. "#wearRateMultiplier", self.CONFIG.wearRateMultiplier or 1.0)
     local saved = xmlFile:save()

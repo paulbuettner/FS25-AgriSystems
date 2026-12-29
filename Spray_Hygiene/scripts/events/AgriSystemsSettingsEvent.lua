@@ -21,6 +21,8 @@ function AgriSystemsSettingsEvent:writeStream(streamId, connection)
     streamWriteBool(streamId, config.enabled ~= false)
     streamWriteBool(streamId, config.wearEnabled ~= false)
     streamWriteBool(streamId, config.calibrationEnabled ~= false)
+    streamWriteBool(streamId, config.stripsEnabled ~= false)
+    streamWriteBool(streamId, config.windDriftEnabled ~= false)
     streamWriteFloat32(streamId, config.wearRateMultiplier or 1)
 end
 
@@ -35,6 +37,8 @@ function AgriSystemsSettingsEvent:readStream(streamId, connection)
         enabled = streamReadBool(streamId),
         wearEnabled = streamReadBool(streamId),
         calibrationEnabled = streamReadBool(streamId),
+        stripsEnabled = streamReadBool(streamId),
+        windDriftEnabled = streamReadBool(streamId),
         wearRateMultiplier = streamReadFloat32(streamId)
     })
 end

@@ -5,7 +5,6 @@ local Hud = AgriSystemsSprayerHud
 local Mod = AgriSystemsSprayHygiene
 local MOD_NAME = g_currentModName
 local SEARCH_MS = 500
-local STRONG_WIND_MPS = 6
 local WIDTH, ROW_HEIGHT, PADDING, TEXT_SIZE = 0.15, 0.022, 0.006, 0.0115
 local RIGHT, TOP = 0.99, 0.62
 local GOOD, MEDIUM, BAD = {0.25, 0.45, 0.02}, {0.85, 0.35, 0.02}, {0.6, 0.04, 0.02}
@@ -22,20 +21,17 @@ function Hud:update(dt)
     end
     if g_currentMission ~= nil and g_client ~= nil then
         self.vehicle, self.spec = AgriSystemsSprayHygieneMenuPage.getCurrentSprayer()
+        self.drift, self.hitsNeighbour = 0, false
+        if self.vehicle ~= nil and AgriSystemsBoom.isLiquid(self.vehicle:getFillUnitFillType(self.vehicle:getSprayerFillUnitIndex())) then
+            self.drift = select(3, AgriSystemsBoom.getDrift())
+            self.hitsNeighbour = self.vehicle:getIsTurnedOn() and AgriSystemsBoom.getHitsNeighbour(self.vehicle)
+        end
     end
 end
 
-local function getWindSpeed()
-    local environment = g_currentMission.environment
-    local weather = environment ~= nil and environment.weather or nil
-    local updater = weather ~= nil and weather.windUpdater or nil
-    if updater == nil or updater.getCurrentValues == nil then return 0 end
-    local _, _, velocity = updater:getCurrentValues()
-    return velocity or 0
-end
-
 -- Returns text, color and progress (nil without a running cleaning) for the last row.
-function Hud.getHint(vehicle, spec, windSpeed)
+-- drift: distance in meters that the wind moves the spray.
+function Hud.getHint(vehicle, spec, drift, hitsNeighbour)
     local Cleaning = Mod.SprayerCleaning
     local active = spec.cleaning.activeAction
     if active ~= nil then
@@ -46,17 +42,18 @@ function Hud.getHint(vehicle, spec, windSpeed)
     if product ~= nil and Cleaning.getForeignResidue(spec.cleaning, product) >= 0.05 then
         return g_i18n:getText("ags_hud_foreign_residue", MOD_NAME), BAD
     end
-    local blockage = Mod.SprayerCondition.getAverageBlockage(spec.condition) or 0
-    if Mod.NozzleModel.hasSymptoms(spec.numNozzles or 0, blockage) then
-        local share = Mod.NozzleModel.getFailedShare(spec.numNozzles or 0, blockage)
+    if hitsNeighbour then return g_i18n:getText("ags_hud_neighbour", MOD_NAME), BAD end
+    local blockage, replaced = Mod.SprayerCondition.getAverageBlockage(spec.condition) or 0, spec.condition.replacedNozzles
+    local first, last = AgriSystemsBoom.getPlaces(vehicle)
+    if Mod.NozzleModel.hasSymptoms(first, last, blockage, replaced) then
+        local share = Mod.NozzleModel.getFailedShare(first, last, blockage, replaced)
         if share > 0 then
             return string.format(g_i18n:getText("ags_hud_nozzles_failed", MOD_NAME), math.ceil(share * 100)), BAD
         end
         return g_i18n:getText("ags_hud_nozzles_sputter", MOD_NAME), MEDIUM
     end
-    if windSpeed >= STRONG_WIND_MPS then
-        return string.format(g_i18n:getText("ags_hud_wind", MOD_NAME), windSpeed * 3.6), MEDIUM
-    end
+    if drift >= 0.5 then return string.format(g_i18n:getText("ags_hud_wind", MOD_NAME), drift), MEDIUM end
+    if spec.condition.outside >= 50 then return g_i18n:getText("ags_hud_outside", MOD_NAME), MEDIUM end
     return nil
 end
 
@@ -88,7 +85,7 @@ function Hud:draw()
         {"ags_hud_blockage", blockage, 1 - blockage},
         {"ags_hud_residue", residue, 1 - residue}
     }
-    local hint, hintColor, progress = Hud.getHint(vehicle, spec, getWindSpeed())
+    local hint, hintColor, progress = Hud.getHint(vehicle, spec, self.drift or 0, self.hitsNeighbour)
 
     new2DLayer()
     local height = PADDING * 2 + ROW_HEIGHT * (#rows + (hint ~= nil and 1 or 0))

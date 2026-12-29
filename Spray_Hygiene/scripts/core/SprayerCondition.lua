@@ -31,7 +31,9 @@ function Condition.createState()
         condition = 100,
         wear = 0,
         calibration = 100,
-        nozzleBlockage = {}
+        outside = 0, -- spray residue on the machine itself, 0..100
+        nozzleBlockage = {},
+        replacedNozzles = {} -- blockage of the boom when the nozzle at this place was replaced
     }
 end
 
@@ -44,7 +46,14 @@ function Condition.validateState(candidate)
     state.condition = clamp(candidate.condition, 0, 100, 100)
     state.wear = clamp(candidate.wear, 0, 100, 0)
     state.calibration = clamp(candidate.calibration, 0, 100, 100)
+    state.outside = clamp(candidate.outside, 0, 100, 0)
     state.nozzleBlockage = copyGroups(candidate.nozzleBlockage)
+    for place, blockage in pairs(type(candidate.replacedNozzles) == "table" and candidate.replacedNozzles or {}) do
+        if type(place) == "number" and place >= 1 and place <= 64 and place == math.floor(place) then
+            local value = clamp(blockage, 0, 100, 0)
+            state.replacedNozzles[place] = value > 0 and value or nil
+        end
+    end
     return state
 end
 
@@ -80,7 +89,32 @@ function Condition.setNozzleBlockage(state, groupId, blockage)
         return result
     end
 
-    result.nozzleBlockage[tostring(groupId)] = clamp(blockage, 0, 100, 0)
+    blockage = clamp(blockage, 0, 100, 0)
+    result.nozzleBlockage[tostring(groupId)] = blockage
+    for place, value in pairs(result.replacedNozzles) do
+        result.replacedNozzles[place] = blockage > 0 and math.min(value, blockage) or nil
+    end
+    return result
+end
+
+-- The new nozzle starts clean, the others keep their blockage.
+function Condition.replaceNozzle(state, place)
+    local result = Condition.validateState(state)
+    result.replacedNozzles[place] = Condition.getAverageBlockage(result)
+    return result
+end
+
+-- Spray residue on the outside, more of it in the wind.
+function Condition.addOutside(state, elapsedMs, perHour, driftMeters)
+    local result = Condition.validateState(state)
+    local hours = clamp(elapsedMs, 0, 3600000, 0) / 3600000
+    result.outside = math.min(100, result.outside + clamp(perHour, 0, 100, 0) * hours * (1 + clamp(driftMeters, 0, 10, 0) / 3))
+    return result
+end
+
+function Condition.washOutside(state, share)
+    local result = Condition.validateState(state)
+    result.outside = math.max(0, result.outside - clamp(share, 0, 1, 0) * 100)
     return result
 end
 
@@ -91,6 +125,9 @@ function Condition.cleanNozzles(state, effectiveness)
     for groupId, blockage in pairs(result.nozzleBlockage) do
         local remaining = blockage * factor
         result.nozzleBlockage[groupId] = remaining < 0.1 and 0 or remaining
+    end
+    for place, blockage in pairs(result.replacedNozzles) do
+        result.replacedNozzles[place] = blockage * factor >= 0.1 and blockage * factor or nil
     end
     return result
 end

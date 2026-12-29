@@ -14,7 +14,7 @@ local CLEANING_BUTTONS = {
     {input = "MENU_EXTRA_2", action = "cleanFilters", text = "ags_cleaning_clean_filters"}
 }
 local FOREIGN_RESIDUE_WARNING = 0.05
-local DEBUG_VALUES = {"condition", "calibration", "blockage", "tank", "lines", "filters", "foreign", "damage"}
+local DEBUG_VALUES = {"condition", "calibration", "blockage", "tank", "lines", "filters", "outside", "foreign", "damage"}
 local WEAR_RATE_VALUES = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
 
 function Page.new()
@@ -70,6 +70,8 @@ function Page:refreshSettings()
     setOption(self.optModEnabled, c.enabled ~= false and 2 or 1)
     setOption(self.optWearEnabled, c.wearEnabled ~= false and 2 or 1)
     setOption(self.optCalibrationEnabled, c.calibrationEnabled ~= false and 2 or 1)
+    setOption(self.optStrips, c.stripsEnabled ~= false and 2 or 1)
+    setOption(self.optWindDrift, c.windDriftEnabled ~= false and 2 or 1)
     setOption(self.optWearRate, getWearRateIndex(c.wearRateMultiplier or 1))
 end
 
@@ -90,6 +92,14 @@ end
 
 function Page:onClickCalibrationEnabled()
     self:changeSetting("calibrationEnabled", self.optCalibrationEnabled.state == 2)
+end
+
+function Page:onClickStrips()
+    self:changeSetting("stripsEnabled", self.optStrips.state == 2)
+end
+
+function Page:onClickWindDrift()
+    self:changeSetting("windDriftEnabled", self.optWindDrift.state == 2)
 end
 
 function Page:onClickWearRate()
@@ -253,7 +263,8 @@ function Page:onFrameOpen()
     Page:superClass().onFrameOpen(self)
     self._refreshTimer = 0
     local isHost = g_server ~= nil
-    for _, option in ipairs({self.optModEnabled, self.optWearEnabled, self.optCalibrationEnabled, self.optWearRate}) do
+    for _, option in ipairs({self.optModEnabled, self.optWearEnabled, self.optCalibrationEnabled, self.optWearRate,
+        self.optStrips, self.optWindDrift}) do
         option:setDisabled(not isHost)
     end
     self.txtSettingsStatus:setText(g_i18n:getText(isHost and "ags_settings_saved_on_save" or "ags_settings_host_only"))
@@ -341,6 +352,7 @@ function Page:refresh()
     self:showValue("Condition", condition ~= nil and condition.condition or nil, true)
     self:showValue("Calibration", condition ~= nil and condition.calibration or nil, true)
     self:showValue("Blockage", blockage, false)
+    self:showValue("Outside", condition ~= nil and condition.outside or nil, false)
     for key, compartment in pairs({Tank = "tank", Lines = "lines", Filters = "filters"}) do
         local residue = nil
         if cleaning ~= nil then

@@ -41,12 +41,18 @@
         <text name="ags_hud_foreign_residue" text="Reste eines anderen Mittels"/>
         <text name="ags_hud_nozzles_failed" text="%d %% der Düsen ausgefallen"/>
         <text name="ags_hud_nozzles_sputter" text="Düsen sprühen ungleichmäßig"/>
-        <text name="ags_hud_wind" text="Starker Wind: %d km/h"/>
+        <text name="ags_hud_wind" text="Abdrift: %.1f m"/>
         <text name="input_AGS_CLEAN_SPRAYER" text="Spritze reinigen"/>
         <text name="input_AGS_TOGGLE_HUD" text="Spritzenanzeige ein/aus"/>
         <text name="ags_debug_foreign" text="Rest eines anderen Mittels"/>
         <text name="ags_debug_damage" text="Schaden (Werkstatt)"/>
         <text name="ags_debug_value" text="Debug: Wert"/>
         <text name="ags_debug_level" text="Debug: Einstellen auf"/>
+        <text name="ags_menu_outside" text="Außen am Gerät"/>
+        <text name="ags_setting_strips" text="Ausgefallene Düsen lassen Streifen"/>
+        <text name="ags_setting_wind_drift" text="Abdrift durch Wind"/>
+        <text name="ags_nozzle_replace" text="Düse tauschen (%s)"/>
+        <text name="ags_hud_neighbour" text="Abdrift trifft das Nachbarfeld"/>
+        <text name="ags_hud_outside" text="Mittelreste außen: abwaschen"/>
     </texts>
 </l10n>

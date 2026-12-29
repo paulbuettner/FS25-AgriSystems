@@ -12,6 +12,8 @@ Config.DEFAULTS = {
     enabled = true,
     wearEnabled = true,
     calibrationEnabled = true,
+    stripsEnabled = true, -- failed nozzles leave untreated strips
+    windDriftEnabled = true,
     wearRateMultiplier = 1.0,
     showHud = true,
     modules = {
@@ -21,15 +23,16 @@ Config.DEFAULTS = {
         fieldContamination = false
     },
     drift = {
-        windScale = 1.0,
-        maxRisk = 1.0,
-        updateIntervalMs = 1000
+        compensationPerSquareMeter = 0.25
     },
     engineering = {
         conditionLossPerHectare = 0.02,
         wearPerHour = 3,
         blockagePerHour = 20,
         damagePerHour = 0.1, -- native damage share per hour with fully blocked nozzles
+        outsidePerHour = 30, -- spray residue on the machine itself
+        outsideDamagePerHour = 0.03, -- native damage share per hour with a fully covered machine
+        nozzleCost = 15,
         minimumCoverage = 0.5
     },
     -- Share of the remaining capacity that fills up per hour of spraying.
@@ -83,6 +86,8 @@ function Config.createDefaults()
         enabled = defaults.enabled,
         wearEnabled = defaults.wearEnabled,
         calibrationEnabled = defaults.calibrationEnabled,
+        stripsEnabled = defaults.stripsEnabled,
+        windDriftEnabled = defaults.windDriftEnabled,
         wearRateMultiplier = defaults.wearRateMultiplier,
         showHud = defaults.showHud,
         modules = {
@@ -92,15 +97,16 @@ function Config.createDefaults()
             fieldContamination = defaults.modules.fieldContamination
         },
         drift = {
-            windScale = defaults.drift.windScale,
-            maxRisk = defaults.drift.maxRisk,
-            updateIntervalMs = defaults.drift.updateIntervalMs
+            compensationPerSquareMeter = defaults.drift.compensationPerSquareMeter
         },
         engineering = {
             conditionLossPerHectare = defaults.engineering.conditionLossPerHectare,
             wearPerHour = defaults.engineering.wearPerHour,
             blockagePerHour = defaults.engineering.blockagePerHour,
             damagePerHour = defaults.engineering.damagePerHour,
+            outsidePerHour = defaults.engineering.outsidePerHour,
+            outsideDamagePerHour = defaults.engineering.outsideDamagePerHour,
+            nozzleCost = defaults.engineering.nozzleCost,
             minimumCoverage = defaults.engineering.minimumCoverage
         },
         residue = {
@@ -141,6 +147,8 @@ function Config.validate(candidate)
     result.enabled = candidate.enabled ~= false
     result.wearEnabled = candidate.wearEnabled ~= false
     result.calibrationEnabled = candidate.calibrationEnabled ~= false
+    result.stripsEnabled = candidate.stripsEnabled ~= false
+    result.windDriftEnabled = candidate.windDriftEnabled ~= false
     result.showHud = candidate.showHud ~= false
     result.wearRateMultiplier = clampNumber(candidate.wearRateMultiplier, 0, 3, result.wearRateMultiplier)
 
@@ -151,9 +159,7 @@ function Config.validate(candidate)
     end
 
     if type(candidate.drift) == "table" then
-        result.drift.windScale = clampNumber(candidate.drift.windScale, 0, 5, result.drift.windScale)
-        result.drift.maxRisk = clampNumber(candidate.drift.maxRisk, 0, 1, result.drift.maxRisk)
-        result.drift.updateIntervalMs = math.floor(clampNumber(candidate.drift.updateIntervalMs, 250, 10000, result.drift.updateIntervalMs))
+        result.drift.compensationPerSquareMeter = clampNumber(candidate.drift.compensationPerSquareMeter, 0, 100, result.drift.compensationPerSquareMeter)
     end
 
     if type(candidate.engineering) == "table" then
@@ -161,6 +167,9 @@ function Config.validate(candidate)
         result.engineering.wearPerHour = clampNumber(candidate.engineering.wearPerHour, 0, 10, result.engineering.wearPerHour)
         result.engineering.blockagePerHour = clampNumber(candidate.engineering.blockagePerHour, 0, 100, result.engineering.blockagePerHour)
         result.engineering.damagePerHour = clampNumber(candidate.engineering.damagePerHour, 0, 1, result.engineering.damagePerHour)
+        result.engineering.outsidePerHour = clampNumber(candidate.engineering.outsidePerHour, 0, 100, result.engineering.outsidePerHour)
+        result.engineering.outsideDamagePerHour = clampNumber(candidate.engineering.outsideDamagePerHour, 0, 1, result.engineering.outsideDamagePerHour)
+        result.engineering.nozzleCost = clampNumber(candidate.engineering.nozzleCost, 0, 100000, result.engineering.nozzleCost)
         result.engineering.minimumCoverage = clampNumber(candidate.engineering.minimumCoverage, 0, 1, result.engineering.minimumCoverage)
     end
 

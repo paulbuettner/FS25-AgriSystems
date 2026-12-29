@@ -20,10 +20,25 @@ local function safeNumber(value, minimum, maximum, fallback)
     return math.max(minimum, math.min(maximum, value))
 end
 
+-- Places of the boom with a replaced nozzle, at most 64.
+local function getReplacedPlaces(spec)
+    local places = {}
+    for place in pairs(spec.condition.replacedNozzles) do table.insert(places, place) end
+    table.sort(places)
+    return places
+end
+
 local function writeState(streamId, spec)
     streamWriteFloat32(streamId, spec.condition.condition)
     streamWriteFloat32(streamId, spec.condition.wear)
     streamWriteFloat32(streamId, spec.condition.calibration)
+    streamWriteFloat32(streamId, spec.condition.outside)
+    local places = getReplacedPlaces(spec)
+    streamWriteUInt8(streamId, #places)
+    for _, place in ipairs(places) do
+        streamWriteUInt8(streamId, place)
+        streamWriteFloat32(streamId, spec.condition.replacedNozzles[place])
+    end
 
     local groups = {}
     for groupId, blockage in pairs(spec.condition.nozzleBlockage) do
@@ -85,8 +100,14 @@ local function readState(streamId, spec)
         condition = streamReadFloat32(streamId),
         wear = streamReadFloat32(streamId),
         calibration = streamReadFloat32(streamId),
-        nozzleBlockage = {}
+        outside = streamReadFloat32(streamId),
+        nozzleBlockage = {},
+        replacedNozzles = {}
     }
+    for _ = 1, streamReadUInt8(streamId) do
+        local place = streamReadUInt8(streamId)
+        condition.replacedNozzles[place] = streamReadFloat32(streamId)
+    end
 
     local groupCount = math.min(streamReadUInt8(streamId), MAX_NOZZLE_GROUPS)
     for _ = 1, groupCount do
@@ -138,6 +159,9 @@ function Spec.initSpecialization()
     schema:register(XMLValueType.FLOAT, base .. "#condition", "Sprayer condition")
     schema:register(XMLValueType.FLOAT, base .. "#wear", "Sprayer wear")
     schema:register(XMLValueType.FLOAT, base .. "#calibration", "Sprayer calibration")
+    schema:register(XMLValueType.FLOAT, base .. "#outside", "Spray residue on the machine itself")
+    schema:register(XMLValueType.INT, base .. ".replacedNozzle(?)#place", "Place on the boom")
+    schema:register(XMLValueType.FLOAT, base .. ".replacedNozzle(?)#blockage", "Blockage of the boom at the replacement")
     schema:register(XMLValueType.INT, base .. ".nozzleGroup(?)#index", "Nozzle group index")
     schema:register(XMLValueType.FLOAT, base .. ".nozzleGroup(?)#blockage", "Nozzle group blockage")
     schema:register(XMLValueType.STRING, base .. ".residue(?)#compartment", "Residue compartment")
@@ -153,15 +177,18 @@ end
 function Spec.registerFunctions(vehicleType)
     SpecializationUtil.registerFunction(vehicleType, "requestAgriSystemsCleaningAction", Spec.requestAgriSystemsCleaningAction)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsCleaningObstacle", Spec.getAgriSystemsCleaningObstacle)
+    SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsNozzleObstacle", Spec.getAgriSystemsNozzleObstacle)
     SpecializationUtil.registerFunction(vehicleType, "setAgriSystemsDebugValue", Spec.setAgriSystemsDebugValue)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsProductClass", Spec.getAgriSystemsProductClass)
 end
 
--- No effect on vehicle types without the native Wearable specialization.
+-- A function the vehicle type does not have, for example of Wearable or Washable, is skipped.
 function Spec.registerOverwrittenFunctions(vehicleType)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "repairVehicle", Spec.repairVehicle)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "getAreEffectsVisible", Spec.getAreEffectsVisible)
     SpecializationUtil.registerOverwrittenFunction(vehicleType, "showInfo", Spec.showInfo)
+    SpecializationUtil.registerOverwrittenFunction(vehicleType, "processSprayerArea", AgriSystemsBoom.processArea)
+    SpecializationUtil.registerOverwrittenFunction(vehicleType, "cleanVehicle", Spec.cleanVehicle)
     for _, name in ipairs({"getCanBeTurnedOn", "getTurnedOnNotAllowedWarning", "getIsFoldAllowed", "getCanImplementBeUsedForAI"}) do
         SpecializationUtil.registerOverwrittenFunction(vehicleType, name, Spec[name])
     end
@@ -179,7 +206,23 @@ function Spec:repairVehicle(superFunc, ...)
     return result
 end
 
+-- The high-pressure washer calls this on the server many times per second.
+function Spec:cleanVehicle(superFunc, amount, ...)
+    superFunc(self, amount, ...)
+    local spec = self[SPEC_TABLE_NAME]
+    if self.isServer and spec ~= nil and spec.condition.outside > 0 then
+        spec.condition = AgriSystemsSprayHygiene.SprayerCondition.washOutside(spec.condition, amount)
+        markStateDirty(self, spec)
+    end
+end
+
+function Spec:onDelete()
+    local spec = self[SPEC_TABLE_NAME]
+    if spec ~= nil then AgriSystemsBoom.deleteNodes(spec) end
+end
+
 function Spec.registerEventListeners(vehicleType)
+    SpecializationUtil.registerEventListener(vehicleType, "onDelete", Spec)
     SpecializationUtil.registerEventListener(vehicleType, "onLoad", Spec)
     SpecializationUtil.registerEventListener(vehicleType, "onEndWorkAreaProcessing", Spec)
     SpecializationUtil.registerEventListener(vehicleType, "onUpdate", Spec)
@@ -231,8 +274,13 @@ function Spec:onLoad(savegame)
         condition = xmlFile:getValue(base .. "#condition", 100),
         wear = xmlFile:getValue(base .. "#wear", 0),
         calibration = xmlFile:getValue(base .. "#calibration", 100),
-        nozzleBlockage = {}
+        outside = xmlFile:getValue(base .. "#outside", 0),
+        nozzleBlockage = {},
+        replacedNozzles = {}
     }
+    for _, key in xmlFile:iterator(base .. ".replacedNozzle") do
+        condition.replacedNozzles[xmlFile:getValue(key .. "#place", 0)] = xmlFile:getValue(key .. "#blockage", 0)
+    end
 
     for _, key in xmlFile:iterator(base .. ".nozzleGroup") do
         local index = xmlFile:getValue(key .. "#index")
@@ -316,9 +364,52 @@ local function getRequestFarmId(vehicle, connection)
     return ownerFarmId
 end
 
+local function payCost(farmId, cost)
+    local mission = g_currentMission
+    if mission == nil or mission:getMoney(farmId) < cost then return false end
+    if cost > 0 then
+        g_farmManager:updateFarmStats(farmId, "expenses", cost)
+        mission:addMoney(-cost, farmId, MoneyType.VEHICLE_RUNNING_COSTS, true)
+    end
+    return true
+end
+
+local function hasNozzleSymptom(spec, place)
+    return AgriSystemsSprayHygiene.NozzleModel.hasSymptom(place,
+        AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or 0, spec.condition.replacedNozzles)
+end
+
+-- Text key that tells the player why a nozzle cannot be replaced now, nil when it can.
+function Spec:getAgriSystemsNozzleObstacle(place)
+    local config, spec = AgriSystemsSprayHygiene.CONFIG, self[SPEC_TABLE_NAME]
+    if isWorking(self) then
+        return "ags_clean_turn_off"
+    elseif isCleaning(self) then
+        return "ags_clean_running"
+    elseif not hasNozzleSymptom(spec, place) then
+        return "ags_clean_not_needed"
+    elseif g_currentMission:getMoney(self:getOwnerFarmId()) < config.engineering.nozzleCost then
+        return "ags_clean_no_money"
+    end
+    return nil
+end
+
+local function replaceNozzle(vehicle, spec, place, farmId, config)
+    local first, last = AgriSystemsBoom.getPlaces(vehicle)
+    if place == nil or place < first or place > last or vehicle:getAgriSystemsNozzleObstacle(place) ~= nil
+        or not payCost(farmId, config.engineering.nozzleCost) then
+        return false
+    end
+    spec.condition = AgriSystemsSprayHygiene.SprayerCondition.replaceNozzle(spec.condition, place)
+    markStateDirty(vehicle, spec)
+    vehicle:raiseActive()
+    return true
+end
+
 -- Called only by the network event. The server recomputes the plan and cost;
 -- neither a client-provided duration nor residue value can affect the result.
-function Spec:requestAgriSystemsCleaningAction(actionName, connection)
+-- shortcut: the distance to the player is not checked, add it if strangers cheat in multiplayer.
+function Spec:requestAgriSystemsCleaningAction(actionName, connection, place)
     if not self.isServer then return false end
     local config = AgriSystemsSprayHygiene ~= nil and AgriSystemsSprayHygiene.CONFIG or nil
     local spec = self[SPEC_TABLE_NAME]
@@ -329,22 +420,13 @@ function Spec:requestAgriSystemsCleaningAction(actionName, connection)
     if isWorking(self) then return false end
     local farmId = getRequestFarmId(self, connection)
     if farmId == nil then return false end
+    if actionName == "replaceNozzle" then return replaceNozzle(self, spec, place, farmId, config) end
     local updated, action = AgriSystemsSprayHygiene.SprayerCleaning.startAction(
         spec.cleaning, actionName, config, farmId,
         AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition)
     )
     if action == nil then return false end
-    local cost = AgriSystemsSprayHygiene.SprayerCleaning.getActionCost(action)
-    local mission = g_currentMission
-    if mission == nil or type(mission.getMoney) ~= "function" or mission:getMoney(farmId) < cost then
-        return false
-    end
-    if cost > 0 then
-        if g_farmManager ~= nil and type(g_farmManager.updateFarmStats) == "function" then
-            g_farmManager:updateFarmStats(farmId, "expenses", cost)
-        end
-        mission:addMoney(-cost, farmId, MoneyType.VEHICLE_RUNNING_COSTS, true)
-    end
+    if not payCost(farmId, AgriSystemsSprayHygiene.SprayerCleaning.getActionCost(action)) then return false end
     spec.cleaning = updated
     markStateDirty(self, spec)
     self:raiseActive()
@@ -391,10 +473,7 @@ local function getBlockage(spec)
     return AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or 0
 end
 
--- Only these products go through fine nozzles, spreaders and slurry tools do not block.
-local function isLiquid(fillType)
-    return fillType == FillType.HERBICIDE or fillType == FillType.LIQUIDFERTILIZER
-end
+local isLiquid = AgriSystemsBoom.isLiquid
 
 local function isShape(node)
     return getHasClassId(node, ClassIds.SHAPE)
@@ -450,20 +529,38 @@ local function setNozzleSpraying(nozzle, isSpraying)
     end
 end
 
--- Visual only: the native spray usage and the sprayed area stay untouched.
+-- Gives every visible part of the spray its places on the boom, so it stops where a strip stays untreated.
+local function assignPlaces(vehicle, nozzles)
+    local left, right = AgriSystemsBoom.getEnds(vehicle)
+    if left == nil then left, right = 0, #nozzles end
+    local width, lowest, highest = (right - left) / math.max(1, #nozzles), math.huge, -math.huge
+    for _, nozzle in ipairs(nozzles) do
+        local node = nozzle.node or nozzle.effect.node
+        nozzle.x = node ~= nil and localToLocal(node, vehicle.rootNode, 0, 0, 0) or 0
+        lowest, highest = math.min(lowest, nozzle.x), math.max(highest, nozzle.x)
+    end
+    -- Some models keep all meshes at one point. Then only the order says where they are.
+    local isSpread = highest - lowest > (right - left) * 0.4
+    for index, nozzle in ipairs(nozzles) do
+        local x = isSpread and nozzle.x or left + (index - 0.5) * width
+        nozzle.first, nozzle.last = AgriSystemsSprayHygiene.NozzleModel.getPlaces(x - width / 2, x + width / 2)
+    end
+end
+
+-- The visible side. What reaches the ground is decided in AgriSystemsBoom.
 local function updateNozzles(vehicle, spec)
     local blockage = isLiquid(vehicle:getFillUnitLastValidFillType(vehicle:getSprayerFillUnitIndex())) and getBlockage(spec) or 0
-    if spec.numNozzles == nil then spec.numNozzles = #getNozzles(vehicle) end
     if blockage <= AgriSystemsSprayHygiene.NozzleModel.FIRST_SYMPTOM and next(spec.failedNozzles) == nil then return end
     local nozzles, isSpraying = getNozzles(vehicle)
     if not isSpraying then return end
-    spec.numNozzles = #nozzles
+    assignPlaces(vehicle, nozzles)
     if not spec.nozzlesLogged then
         spec.nozzlesLogged = true
         Logging.info("[AgriSystems Spray & Hygiene][DIAG] %s: %d separately controlled nozzles", vehicle:getName(), #nozzles)
     end
-    for index, nozzle in ipairs(nozzles) do
-        local works = AgriSystemsSprayHygiene.NozzleModel.isSpraying(index, #nozzles, blockage, g_time)
+    for _, nozzle in ipairs(nozzles) do
+        local works = AgriSystemsSprayHygiene.NozzleModel.isSpraying(
+            nozzle.first, nozzle.last, blockage, spec.condition.replacedNozzles, g_time, #nozzles > 1)
         local hasFailed = spec.failedNozzles[nozzle.key] == true
         -- The game restarts all effects at once, for example after a change of the working width.
         local isRestarted = hasFailed and nozzle.effect ~= nil and nozzle.effect:isRunning()
@@ -546,6 +643,7 @@ function Spec:showInfo(superFunc, box)
     addPercent("ags_menu_condition", spec.condition.condition, spec.condition.condition < 33)
     addPercent("ags_menu_blockage", blockage, blockage >= 33)
     addPercent("ags_menu_residues", residue * 100, residue >= 0.66)
+    addPercent("ags_menu_outside", spec.condition.outside, spec.condition.outside >= 50)
 end
 
 function Spec:onRegisterActionEvents(isActiveForInput, isActiveForInputIgnoreSelection)
@@ -578,7 +676,7 @@ function Spec:setAgriSystemsDebugValue(name, percent)
     local Condition, Cleaning = AgriSystemsSprayHygiene.SprayerCondition, AgriSystemsSprayHygiene.SprayerCleaning
     if name == "blockage" then
         spec.condition = Condition.setNozzleBlockage(spec.condition, NOZZLE_GROUP, percent)
-    elseif name == "condition" or name == "calibration" then
+    elseif name == "condition" or name == "calibration" or name == "outside" then
         local condition = Condition.validateState(spec.condition)
         condition[name] = percent
         condition.wear = 100 - condition.condition
@@ -656,6 +754,16 @@ function Spec:onEndWorkAreaProcessing(dt, hasProcessed)
     end
 
     local productClass = getProductClass(spraySpec.workAreaParameters.sprayFillType)
+    local damagePerHour = 0
+    if isLiquid(spraySpec.workAreaParameters.sprayFillType) then
+        local _, _, drift = AgriSystemsBoom.getDrift()
+        spec.condition = Condition.addOutside(spec.condition, updateMs, config.engineering.outsidePerHour, drift)
+        AgriSystemsBoom.chargeDrift(self, updateMs)
+        -- Spray residue eats into paint and seals until somebody washes the machine.
+        if spec.condition.outside >= 50 then
+            damagePerHour = config.engineering.outsideDamagePerHour * spec.condition.outside / 100
+        end
+    end
     if config.modules.sprayerCleaning and productClass ~= nil then
         spec.cleaning = Cleaning.applySpraying(spec.cleaning, productClass, updateMs, config.residue)
         if config.wearEnabled ~= false and isLiquid(spraySpec.workAreaParameters.sprayFillType) then
@@ -669,10 +777,12 @@ function Spec:onEndWorkAreaProcessing(dt, hasProcessed)
 
     -- The pump works against blocked nozzles: neglect ends up on the native repair bill.
     local blockage = Condition.getAverageBlockage(spec.condition) or 0
-    if config.wearEnabled ~= false and blockage >= 30 and self.addDamageAmount ~= nil
-        and isLiquid(spraySpec.workAreaParameters.sprayFillType)
+    if blockage >= 30 and isLiquid(spraySpec.workAreaParameters.sprayFillType) then
+        damagePerHour = damagePerHour + config.engineering.damagePerHour * blockage / 100
+    end
+    if config.wearEnabled ~= false and damagePerHour > 0 and self.addDamageAmount ~= nil
         and (self.getUsageCausesDamage == nil or self:getUsageCausesDamage()) then
-        self:addDamageAmount(config.engineering.damagePerHour * blockage / 100 * updateMs / 3600000)
+        self:addDamageAmount(damagePerHour * updateMs / 3600000)
     end
     markStateDirty(self, spec)
 end
@@ -745,6 +855,12 @@ function Spec:saveToXMLFile(xmlFile, key, usedModNames)
     xmlFile:setValue(base .. "#condition", spec.condition.condition)
     xmlFile:setValue(base .. "#wear", spec.condition.wear)
     xmlFile:setValue(base .. "#calibration", spec.condition.calibration)
+    xmlFile:setValue(base .. "#outside", spec.condition.outside)
+    for number, place in ipairs(getReplacedPlaces(spec)) do
+        local nozzleKey = string.format("%s.replacedNozzle(%d)", base, number - 1)
+        xmlFile:setValue(nozzleKey .. "#place", place)
+        xmlFile:setValue(nozzleKey .. "#blockage", spec.condition.replacedNozzles[place])
+    end
 
     local index = 0
     for groupId, blockage in pairs(spec.condition.nozzleBlockage) do
