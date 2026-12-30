@@ -101,8 +101,9 @@ function Page:onClickDebugLevel()
         self:refresh()
         return
     end
-    if g_server == nil or self.selectedHusbandry == nil then return end
-    self.selectedHusbandry:setAgriSystemsDebugValue(target.name, self.selectedGroupId, target.values[self.optDebugLevel.state])
+    if not Mod.Tuning.isAllowed() or self.selectedHusbandry == nil then return end
+    AgriSystemsBioTuningEvent.sendEvent({object = self.selectedHusbandry, name = target.name,
+        group = self.selectedGroupId, level = self.optDebugLevel.state})
     self:refresh()
 end
 
@@ -130,10 +131,12 @@ function Page:refreshDebug(spec)
     if Mod.DebugValues.TARGETS[targetIndex] == nil then
         setOptions(self.optDebugValue, names, targetIndex)
         setOptions(self.optDebugLevel, Mod.Tuning.getLevelTexts(targetIndex - #Mod.DebugValues.TARGETS))
-        if self.debugSignature ~= tostring(g_server == nil) then
-            self.debugSignature = tostring(g_server == nil)
-            self.optDebugValue:setDisabled(g_server == nil)
-            self.optDebugLevel:setDisabled(g_server == nil)
+        local isDisabled = not Mod.Tuning.isAllowed()
+        local signature = tostring(isDisabled) .. tostring(isDisabled)
+        if self.debugSignature ~= signature then
+            self.debugSignature = signature
+            self.optDebugValue:setDisabled(isDisabled)
+            self.optDebugLevel:setDisabled(isDisabled)
         end
         return
     end
@@ -143,7 +146,7 @@ function Page:refreshDebug(spec)
     setOptions(self.optDebugLevel, levels,
         spec ~= nil and Mod.DebugValues.getIndex(spec.state, target, self.selectedGroupId, spec.clockHours) or 1)
 
-    local isDisabled = g_server == nil or spec == nil
+    local isDisabled = not Mod.Tuning.isAllowed() or spec == nil
     local isLevelDisabled = isDisabled or (target.isGroup == true and self.selectedGroupId == nil)
     if self.debugSignature ~= tostring(isDisabled) .. tostring(isLevelDisabled) then
         self.debugSignature = tostring(isDisabled) .. tostring(isLevelDisabled)

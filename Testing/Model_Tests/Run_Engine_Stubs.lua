@@ -132,7 +132,7 @@ g_currentModName = "FS25_AgriSystems_SprayHygiene"
 FSCareerMissionInfo = {saveToXMLFile = noop}
 print = noop
 for _, f in ipairs({"core/Config", "core/SprayerCondition", "core/SprayerCleaning", "core/NozzleModel", "core/SprayDrift",
-    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "core/Tuning", "AgriSystemsBoom", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
+    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "core/Tuning", "AgriSystemsBoom", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent", "events/AgriSystemsSprayTuningEvent",
     "gui/AgriSystemsSprayHygieneMenuPage", "gui/AgriSystemsSprayerHud", "AgriSystemsNozzleService"}) do
     dofile("Spray_Hygiene/scripts/" .. f .. ".lua")
 end
@@ -621,6 +621,7 @@ for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "Biosecur
 end
 dofile("Farm_Biosecurity/scripts/AgriSystemsFarmBiosecurity.lua")
 dofile("Farm_Biosecurity/scripts/core/Tuning.lua")
+dofile("Farm_Biosecurity/scripts/events/AgriSystemsBioTuningEvent.lua")
 -- Inside a mod environment the manager prefixes names with the mod name.
 g_placeableSpecializationManager = {
     specs = {},
@@ -1209,5 +1210,43 @@ page:onClickDebugValue()
 page.optDebugLevel.state = 1
 page:onClickDebugLevel()
 assert(bio.CONFIG.quarantine.durationHours == 1, "farm menu ignores a value")
+
+-- Dedicated server: only an admin changes values, every client gets them.
+local bioTuning, sent = bio.Tuning, nil
+local function send(event, isFromServer) -- through the stream, as the engine does
+    event:writeStream(1, {getIsServer = function() return not isFromServer end})
+    local arrived = AgriSystemsBioTuningEvent.emptyNew()
+    arrived:readStream(1, {getIsServer = function() return isFromServer end, user = sent,
+        sendEvent = function(_, answer) sent = answer end})
+end
+local function user(isAdmin) return {getIsMasterUser = function() return isAdmin end} end
+g_server = {broadcastEvent = function() end}
+g_currentMission.userManager = {getUserByConnection = function(_, c) return c.user end}
+bio.CONFIG = bio.Config.createDefaults()
+local first = bioTuning.ENTRIES[1]
+sent = user(false)
+send(AgriSystemsBioTuningEvent.new({index = 1, value = 100}), false)
+assert(bioTuning.get(first) == first.default, "a player who is no admin changes a value")
+sent = user(true)
+send(AgriSystemsBioTuningEvent.new({index = 1, value = 100}), false)
+assert(bioTuning.get(first) == 100, "admin value ignored")
+local barnCall
+NetworkUtil = {writeNodeObject = function(_, o) barnCall = o end, readNodeObject = function() return barnCall end}
+local target = {getIsSynchronized = function() return true end,
+    setAgriSystemsDebugValue = function(self, name, group, value) self.got = name .. group .. value end}
+sent = user(true)
+send(AgriSystemsBioTuningEvent.new({object = target, name = "dirt", level = 11}), false)
+assert(target.got == "dirt1", "admin state change lost")
+-- The client asks and takes over the values of the server.
+send(AgriSystemsBioTuningEvent.new(), false)
+local answer = sent
+answer:writeStream(1, {getIsServer = function() return false end})
+bio.CONFIG = bio.Config.createDefaults()
+AgriSystemsBioTuningEvent.emptyNew():readStream(1, {getIsServer = function() return true end})
+assert(bioTuning.get(first) == 100, "client keeps the defaults")
+g_server, g_currentMission.isMasterUser = nil, false
+assert(not bioTuning.isAllowed())
+g_currentMission.isMasterUser = true
+assert(bioTuning.isAllowed(), "admin client locked out")
 
 io.write("Engine stub tests: PASS\n")

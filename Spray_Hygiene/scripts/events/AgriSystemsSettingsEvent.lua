@@ -41,6 +41,7 @@ function AgriSystemsSettingsEvent:readStream(streamId, connection)
         windDriftEnabled = streamReadBool(streamId),
         wearRateMultiplier = streamReadFloat32(streamId)
     })
+    if AgriSystemsSprayHygiene.Tuning ~= nil then AgriSystemsSprayHygiene.Tuning.receive() end
 end
 
 function AgriSystemsSettingsEvent.synchronize()

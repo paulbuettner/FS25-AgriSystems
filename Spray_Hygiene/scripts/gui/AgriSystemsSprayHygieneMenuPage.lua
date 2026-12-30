@@ -134,8 +134,8 @@ function Page:onClickDebugLevel()
         return
     end
     local vehicle = self._lastSelectedSprayer
-    if g_server == nil or vehicle == nil then return end
-    vehicle:setAgriSystemsDebugValue(DEBUG_VALUES[self.optDebugValue.state], (self.optDebugLevel.state - 1) * 10)
+    if vehicle == nil or not AgriSystemsSprayHygiene.Tuning.isAllowed() then return end
+    AgriSystemsSprayTuningEvent.sendEvent({object = vehicle, name = name, level = self.optDebugLevel.state})
     self:refresh()
 end
 
@@ -159,7 +159,7 @@ function Page:refreshDebug(vehicle, spec)
     -- The option is narrow, so the label beside it shows the whole name.
     self.txtDebugValue:setText(names[index])
     local isState = DEBUG_VALUES[index] ~= nil
-    local isDisabled = g_server == nil
+    local isDisabled = not Tuning.isAllowed()
     local isLevelDisabled = isDisabled or (isState and spec == nil)
     local signature = tostring(isDisabled) .. tostring(isLevelDisabled)
     if self._debugSignature ~= signature then

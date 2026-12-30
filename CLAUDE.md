@@ -42,7 +42,7 @@ Use the skill `ponytail` for every programming task (`.claude/skills/`, from git
 - The server owns all state. Client events carry intent only; the server checks farm, funds and state.
 - Never change native spray usage, fill levels or `workAreaParameters`. Only the sprayed areas may change (strips and drift in `AgriSystemsBoom.lua`, decided by the user).
 - Check engine calls against the GIANTS docs before using them (skill `fs25-api-check`). Do not guess fields.
-- 1.0.0.0 is the first public version (ModHub). Debug options stay behind the `DEBUG` flag. It is `true` in both `Config.lua` for testing; set it to `false` before the ModHub release (the build warns while it is on) and remove `scripts/core/Tuning.lua` (menu for all balance values). A new balance value goes into `Config.lua` and into `Tuning.lua`.
+- 1.0.0.0 is the first public version (ModHub). Debug options stay behind the `DEBUG` flag. It is `true` in both `Config.lua` for testing; set it to `false` before the ModHub release (the build warns while it is on) and remove `scripts/core/Tuning.lua` (menu for all balance values) and `scripts/events/*TuningEvent.lua`. A new balance value goes into `Config.lua` and into `Tuning.lua`.
 - Wiki pages live in `Documentation/Wiki/`, every page in English and German. A push to `dev` publishes them; edits made in the GitHub wiki are overwritten.
 - A new version goes into `modDesc.xml` (also its changelog text), `Mod.VERSION` and `CHANGELOG.md`; the build compares the first two.
 - `tools/build_mods.py` checks for literal code markers. If a refactoring breaks one, update the marker deliberately.

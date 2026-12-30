@@ -1,6 +1,6 @@
 -- Test help, remove together with the debug options before the release: every balance value can be
 -- changed on the menu page. Kept in modSettings/<mod>/tuning.xml, for all savegames.
--- shortcut: host only, clients keep the defaults; send the values if multiplayer tests need them.
+-- Host and admins change them; the server sends its values to all players.
 AgriSystemsSprayHygiene.Tuning = {}
 
 local Mod = AgriSystemsSprayHygiene
@@ -130,8 +130,52 @@ function Tuning.apply()
     xmlFile:delete()
 end
 
+-- Whether this player may change values.
+function Tuning.isAllowed()
+    return g_server ~= nil or (g_currentMission ~= nil and g_currentMission.isMasterUser == true)
+end
+
+-- Server side. getIsMasterUser is not in the GDN documentation, published mods use it the same way.
+function Tuning.isAdmin(connection)
+    if connection == nil then return true end
+    local user = g_currentMission.userManager:getUserByConnection(connection)
+    return user ~= nil and user:getIsMasterUser() == true
+end
+
+-- Server: index behind the last entry resets all. Everybody gets the new values.
+function Tuning.set(index, value)
+    if not Mod.DEBUG or Mod.CONFIG == nil then return end
+    local entry = Tuning.ENTRIES[index]
+    if entry ~= nil and value == value then -- not NaN
+        getTable(entry)[entry[3]] = round(clamp(entry, value))
+    elseif index == #Tuning.ENTRIES + 1 then
+        for _, each in ipairs(Tuning.ENTRIES) do getTable(each)[each[3]] = each.default end
+    end
+    Tuning.save()
+    if g_server ~= nil and g_server.broadcastEvent ~= nil then g_server:broadcastEvent(AgriSystemsSprayTuningEvent.new()) end
+end
+
+-- Client: the values of the server, also again after something rebuilt the config.
+function Tuning.receive(values)
+    Tuning.received = values or Tuning.received
+    if Tuning.received == nil or Mod.CONFIG == nil then return end
+    for index, entry in ipairs(Tuning.ENTRIES) do
+        local value = Tuning.received[index]
+        if value ~= nil then getTable(entry)[entry[3]] = round(value) end
+    end
+end
+
 function Tuning:loadMap()
+    Tuning.asked, Tuning.received = false, nil
     Tuning.apply()
+end
+
+-- A joining client asks once.
+function Tuning:update()
+    if not Tuning.asked and Mod.DEBUG and g_server == nil and g_client ~= nil then
+        Tuning.asked = true
+        AgriSystemsSprayTuningEvent.sendEvent(nil)
+    end
 end
 
 -- Menu: the entries, followed by "reset all".
@@ -154,14 +198,13 @@ function Tuning.getLevelTexts(index)
 end
 
 function Tuning.choose(index, state)
-    if g_server == nil or Mod.CONFIG == nil then return end
+    if not Tuning.isAllowed() or Mod.CONFIG == nil then return end
     local entry = Tuning.ENTRIES[index]
     if entry ~= nil then
-        getTable(entry)[entry[3]] = Tuning.getLevels(entry)[state]
+        AgriSystemsSprayTuningEvent.sendEvent({index = index, value = Tuning.getLevels(entry)[state]})
     elseif state > 1 then
-        for _, each in ipairs(Tuning.ENTRIES) do getTable(each)[each[3]] = each.default end
+        AgriSystemsSprayTuningEvent.sendEvent({index = index, value = 0})
     end
-    Tuning.save()
 end
 
 if addModEventListener ~= nil then addModEventListener(Tuning) end

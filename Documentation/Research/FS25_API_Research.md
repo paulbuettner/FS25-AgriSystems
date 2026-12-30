@@ -90,3 +90,8 @@ The public FS25 LUADOC confirms the following implementation details:
 - TypeManager: https://gdn.giants-software.com/documentation_scripting_fs25.php?category=77&class=615&version=script
 - Placeable: https://gdn.giants-software.com/documentation_scripting_fs25.php?category=66&class=591&version=script
 - Placeable specialization savegame schema example: https://gdn.giants-software.com/documentation_scripting_fs25.php?category=78&class=765&version=engine
+
+## Admin check (2026-12-31)
+
+- Client: `g_currentMission.isMasterUser` (GDN, FarmlandManager).
+- Server: `g_currentMission.userManager:getUserByConnection(connection):getIsMasterUser()`. Not in the GDN documentation, only seen in published mods; untested in game.

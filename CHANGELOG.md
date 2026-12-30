@@ -8,6 +8,7 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 ### Changed
 - Debug options are on in both mods for testing. Switch off before the release.
 - Test help: the host can change every balance value on the menu page (after the debug values, German names). Kept in `modSettings/<mod>/tuning.xml`.
+- Test help on a dedicated server: logged-in admins can use these options too, the values go to all players.
 
 ## [Spray & Hygiene 1.0.0.0, Farm Biosecurity 1.0.0.0] - 2026-12-29
 First version meant for ModHub, following the draft guidelines. Not tested in the game yet.
