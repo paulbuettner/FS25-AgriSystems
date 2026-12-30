@@ -2,9 +2,9 @@ AgriSystemsSprayHygiene = AgriSystemsSprayHygiene or {}
 
 AgriSystemsSprayHygiene.Config = {}
 -- Debug options and extra log lines. On for testing, set to false before the ModHub release.
-AgriSystemsSprayHygiene.DEBUG = true
+AgriSystemsSprayHygiene.DEBUG = false
 
--- Fixed values of the game rules, changeable while DEBUG is on (core/Tuning.lua).
+-- Fixed values of the game rules, kept here for balancing.
 AgriSystemsSprayHygiene.TUNING = {
     driftCalmMps = 3,
     driftMetersPerMps = 0.5,

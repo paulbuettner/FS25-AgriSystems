@@ -8,11 +8,10 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 ### Added
 - Farm: "Wash all animals" on the menu page, 5 per dirty animal.
 ### Changed
-- Debug options are on in both mods for testing. Switch off before the release.
-- Test help: the host can change every balance value on the menu page (after the debug values, German names). Kept in `modSettings/<mod>/tuning.xml`.
-- Test help on a dedicated server: logged-in admins can use these options too, the values go to all players.
 - Admins of a dedicated server can change the mod settings of Spray & Hygiene.
-- Both menu pages are behind the animals page now, so their symbols are visible in a long menu.
+- Both menu pages are behind the animals page, so their symbols are visible in a long menu.
+- New mod icons.
+- ModHub preparation: debug options off, the test menu for balance values removed.
 ### Fixed
 - Farm: script error while the prompt to disinfect the boots was shown. The same in Spray at the nozzle prompt.
 

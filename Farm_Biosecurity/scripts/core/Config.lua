@@ -1,9 +1,9 @@
 AgriSystemsFarmBiosecurity = AgriSystemsFarmBiosecurity or {}
 AgriSystemsFarmBiosecurity.Config = {}
 -- Debug options and extra log lines. On for testing, set to false before the ModHub release.
-AgriSystemsFarmBiosecurity.DEBUG = true
+AgriSystemsFarmBiosecurity.DEBUG = false
 
--- Fixed values of the game rules, changeable while DEBUG is on (core/Tuning.lua).
+-- Fixed values of the game rules, kept here for balancing.
 AgriSystemsFarmBiosecurity.TUNING = {
     respiratoryIncubationHours = 24,
     respiratoryInfectiousHours = 120,

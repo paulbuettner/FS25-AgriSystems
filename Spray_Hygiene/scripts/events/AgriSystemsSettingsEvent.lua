@@ -61,7 +61,7 @@ function AgriSystemsSettingsEvent:readStream(streamId, connection)
             return
         end
         local key, value = streamReadString(streamId), streamReadFloat32(streamId)
-        -- getIsMasterUser is not in the GDN documentation, confirmed on a dedicated server with the debug options.
+        -- getIsMasterUser is not in the GDN documentation, confirmed on a dedicated server.
         local user = g_currentMission.userManager:getUserByConnection(connection)
         if user ~= nil and user:getIsMasterUser() then AgriSystemsSettingsEvent.apply(key, value) end
         return
@@ -76,7 +76,6 @@ function AgriSystemsSettingsEvent:readStream(streamId, connection)
         windDriftEnabled = streamReadBool(streamId),
         wearRateMultiplier = streamReadFloat32(streamId)
     })
-    if AgriSystemsSprayHygiene.Tuning ~= nil then AgriSystemsSprayHygiene.Tuning.receive() end
 end
 
 function AgriSystemsSettingsEvent.synchronize()

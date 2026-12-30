@@ -55,7 +55,6 @@ function Mod:loadSettingsFromSavegame()
     xmlFile:delete()
 
     self.CONFIG = self.Config.validate(candidate)
-    if self.Tuning ~= nil then self.Tuning.apply() end -- the line above reset the tuned values
     log(string.format(
         "Loaded savegame settings: enabled=%s wear=%s calibration=%s wearRate=%.1fx",
         tostring(self.CONFIG.enabled), tostring(self.CONFIG.wearEnabled),

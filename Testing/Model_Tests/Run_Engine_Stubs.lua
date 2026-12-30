@@ -132,7 +132,7 @@ g_currentModName = "FS25_AgriSystems_SprayHygiene"
 FSCareerMissionInfo = {saveToXMLFile = noop}
 print = noop
 for _, f in ipairs({"core/Config", "core/SprayerCondition", "core/SprayerCleaning", "core/NozzleModel", "core/SprayDrift",
-    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "core/Tuning", "AgriSystemsBoom", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent", "events/AgriSystemsSprayTuningEvent",
+    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "AgriSystemsBoom", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
     "gui/AgriSystemsSprayHygieneMenuPage", "gui/AgriSystemsSprayerHud", "AgriSystemsNozzleService"}) do
     dofile("Spray_Hygiene/scripts/" .. f .. ".lua")
 end
@@ -633,8 +633,6 @@ for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "Biosecur
     dofile("Farm_Biosecurity/scripts/core/" .. f .. ".lua")
 end
 dofile("Farm_Biosecurity/scripts/AgriSystemsFarmBiosecurity.lua")
-dofile("Farm_Biosecurity/scripts/core/Tuning.lua")
-dofile("Farm_Biosecurity/scripts/events/AgriSystemsBioTuningEvent.lua")
 -- Inside a mod environment the manager prefixes names with the mod name.
 g_placeableSpecializationManager = {
     specs = {},
@@ -1182,95 +1180,6 @@ barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.status = "infectious"
 local slot = V.getSign(barnSpec.state)
 assert(slot == 4, "sick barn without symbol")
 V:deleteMap()
-
--- Tuning: every value can be set to every offered level, survives a restart and can be reset.
-g_server = {}
-local store = {}
-XMLFile = {
-    create = function() store = {} return {setFloat = function(_, k, v) store[k] = tonumber(string.format("%.8g", v)) end, save = noop, delete = noop} end,
-    load = function() return {getFloat = function(_, k, d) return store[k] or d end, delete = noop} end
-}
-function fileExists() return next(store) ~= nil end
-function getUserProfileAppPath() return "profile/" end
-function createFolder() end
-for _, mod in ipairs({AgriSystemsSprayHygiene, AgriSystemsFarmBiosecurity}) do
-    local Tuning = mod.Tuning
-    mod.CONFIG = mod.Config.createDefaults()
-    for index, entry in ipairs(Tuning.ENTRIES) do
-        assert(Tuning.get(entry) == entry.default, "no value: " .. entry.id)
-        local levels = Tuning.getLevels(entry)
-        assert(#levels > 1, "nothing to choose: " .. entry.id)
-        for state = 1, #levels do
-            Tuning.choose(index, state)
-            local texts, current = Tuning.getLevelTexts(index)
-            assert(Tuning.get(entry) == levels[state] and texts[current] ~= nil, "level ignored: " .. entry.id)
-            Tuning.choose(index, current)
-            assert(Tuning.get(entry) == levels[state], "level not shown again: " .. entry.id)
-        end
-        local kept = Tuning.get(entry)
-        mod.CONFIG = mod.Config.createDefaults()
-        if entry[4] ~= nil then mod.TUNING[entry[3]] = entry.default end
-        Tuning.apply()
-        assert(Tuning.get(entry) == kept, "value forgotten: " .. entry.id)
-        Tuning.choose(#Tuning.ENTRIES + 1, 2)
-        assert(Tuning.get(entry) == entry.default and next(store) == nil, "reset failed: " .. entry.id)
-    end
-end
-local nozzle = AgriSystemsSprayHygiene.NozzleModel
-AgriSystemsSprayHygiene.TUNING.nozzleFirstFailure = 0
-assert(nozzle.getFirstSymptom() == -12, "tuned nozzle value unused")
-AgriSystemsSprayHygiene.TUNING.nozzleFirstFailure = 12
--- The menu pages offer the values after the states.
-mod.CONFIG = mod.Config.createDefaults()
-sprayPage.optDebugValue.state = 10
-sprayPage:refresh()
-assert(sprayPage.txtDebugValue.text == mod.Tuning.ENTRIES[1][1] and not sprayPage.optDebugLevel.disabled)
-sprayPage.optDebugLevel.state = 1
-sprayPage:onClickDebugLevel()
-assert(mod.CONFIG.engineering.wearPerHour == 0, "spray menu ignores a value")
-page.optDebugValue.state = #bio.DebugValues.TARGETS + 1
-page:onClickDebugValue()
-page.optDebugLevel.state = 1
-page:onClickDebugLevel()
-assert(bio.CONFIG.quarantine.durationHours == 1, "farm menu ignores a value")
-
--- Dedicated server: only an admin changes values, every client gets them.
-local bioTuning, sent = bio.Tuning, nil
-local function send(event, isFromServer) -- through the stream, as the engine does
-    event:writeStream(1, {getIsServer = function() return not isFromServer end})
-    local arrived = AgriSystemsBioTuningEvent.emptyNew()
-    arrived:readStream(1, {getIsServer = function() return isFromServer end, user = sent,
-        sendEvent = function(_, answer) sent = answer end})
-end
-local function user(isAdmin) return {getIsMasterUser = function() return isAdmin end} end
-g_server = {broadcastEvent = function() end}
-g_currentMission.userManager = {getUserByConnection = function(_, c) return c.user end}
-bio.CONFIG = bio.Config.createDefaults()
-local first = bioTuning.ENTRIES[1]
-sent = user(false)
-send(AgriSystemsBioTuningEvent.new({index = 1, value = 100}), false)
-assert(bioTuning.get(first) == first.default, "a player who is no admin changes a value")
-sent = user(true)
-send(AgriSystemsBioTuningEvent.new({index = 1, value = 100}), false)
-assert(bioTuning.get(first) == 100, "admin value ignored")
-local barnCall
-NetworkUtil = {writeNodeObject = function(_, o) barnCall = o end, readNodeObject = function() return barnCall end}
-local target = {getIsSynchronized = function() return true end,
-    setAgriSystemsDebugValue = function(self, name, group, value) self.got = name .. group .. value end}
-sent = user(true)
-send(AgriSystemsBioTuningEvent.new({object = target, name = "dirt", level = 11}), false)
-assert(target.got == "dirt1", "admin state change lost")
--- The client asks and takes over the values of the server.
-send(AgriSystemsBioTuningEvent.new(), false)
-local answer = sent
-answer:writeStream(1, {getIsServer = function() return false end})
-bio.CONFIG = bio.Config.createDefaults()
-AgriSystemsBioTuningEvent.emptyNew():readStream(1, {getIsServer = function() return true end})
-assert(bioTuning.get(first) == 100, "client keeps the defaults")
-g_server, g_currentMission.isMasterUser = nil, false
-assert(not bioTuning.isAllowed())
-g_currentMission.isMasterUser = true
-assert(bioTuning.isAllowed(), "admin client locked out")
 
 AgriSystemsBoots:update()
 AgriSystemsNozzleService:update()
