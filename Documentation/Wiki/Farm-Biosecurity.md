@@ -17,6 +17,7 @@ Every barn has its own state. All times on this page are in-game hours.
 | What | How | Cost |
 |---|---|---|
 | Single animal | Horse brush or high-pressure washer | Free |
+| All animals | "Wash all animals" in the menu | 5 per dirty animal |
 | Barn floor | High-pressure washer on the patches, or drive over them with a shovel | Free |
 | Whole barn | "Clean barn" in the menu, removes 90 % of the dirt | 150 |
 | Germs | "Disinfect" in the menu, removes 85 % of the germ load after one hour | 250 |

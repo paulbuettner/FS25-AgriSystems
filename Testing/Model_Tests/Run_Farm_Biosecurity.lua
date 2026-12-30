@@ -208,6 +208,14 @@ assert(steps>=20 and steps<=30 and work.groups.COW.animals[2].dirt==0 and work.g
 assert(not Sim.canRunAction(work,"washAnimal","COW",config,0) and not Sim.canRunAction(work,"washAnimal","COW",config,4))
 assert(Sim.getCost(work,"washAnimal","COW",config)==0)
 work=Sim.runAction(work,"scrapeFloor",nil,1,config)
+-- Washing the herd costs per dirty animal and cleans all of them.
+local herd=Sim.validateState(work)
+for _,record in pairs(herd.groups) do for _,animal in ipairs(record.animals) do animal.dirt=0 end end
+herd.groups.COW.animals[1].dirt,herd.groups.COW.animals[2].dirt=0.5,0.005
+assert(Sim.getCost(herd,"washHerd",nil,config)==config.costs.washHerd and Sim.canRunAction(herd,"washHerd",nil,config))
+local washed,did=Sim.runAction(herd,"washHerd",nil,1,config)
+assert(did and washed.groups.COW.animals[1].dirt==0 and washed.log[1].cost==config.costs.washHerd)
+assert(not Sim.canRunAction(washed,"washHerd",nil,config))
 near(Sim.getBarn(work).dirt,1-config.care.scrapeFloor)
 near(Sim.getBarn(work).contamination,0.5)
 

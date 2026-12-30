@@ -20,7 +20,8 @@ local MIN_LOAD = 0.01 -- below this the menu shows 0 or 1 %, so nobody should pa
 local SURFACE_DISEASE = "digestive"
 
 Simulation.ACTIONS = {cleanBarn = true, disinfectBarn = true, startQuarantine = true, requestRelease = true,
-    treatGroup = true, examineGroup = true, trackGerms = true, brushAnimal = true, washAnimal = true, washFloor = true, scrapeFloor = true}
+    treatGroup = true, examineGroup = true, trackGerms = true, brushAnimal = true, washAnimal = true, washFloor = true, scrapeFloor = true,
+    washHerd = true}
 Simulation.CARE_ACTIONS = {brushAnimal = "animal", washAnimal = "animal", washFloor = "floor", scrapeFloor = "floor"}
 
 local function toCount(value)
@@ -334,9 +335,20 @@ function Simulation.advanceHour(state, now, config, random)
     return result
 end
 
--- Medicine is paid per infectious animal, work by hand is free, everything else has a fixed price.
+local function countDirty(state)
+    local count = 0
+    for _, record in pairs(state.groups) do
+        for _, animal in ipairs(record.animals) do
+            if animal.dirt >= MIN_LOAD then count = count + 1 end
+        end
+    end
+    return count
+end
+
+-- Medicine is paid per infectious animal, washing the herd per dirty animal, work by hand is free, everything else has a fixed price.
 function Simulation.getCost(state, actionName, groupId, config)
     local cost = config.costs[actionName] or 0
+    if actionName == "washHerd" then return cost * countDirty(state) end
     if actionName ~= "treatGroup" then return cost end
     local record = groupId ~= nil and state.groups[groupId] or nil
     return record ~= nil and cost * countAnimals(record, isInfectious) or 0
@@ -351,6 +363,8 @@ function Simulation.canRunAction(state, actionName, groupId, config, index)
             and surface.dirt <= config.hygiene.requiredDirtThreshold
     elseif Simulation.CARE_ACTIONS[actionName] == "floor" then
         return surface.dirt > 0
+    elseif actionName == "washHerd" then
+        return countDirty(state) > 0
     elseif actionName == "trackGerms" then
         return next(state.groups) ~= nil
     end
@@ -385,6 +399,10 @@ function Simulation.runAction(state, actionName, groupId, now, config, index)
     elseif care == "animal" then
         local animal = result.groups[groupId].animals[index]
         animal.dirt = math.max(0, animal.dirt - config.care[actionName])
+    elseif actionName == "washHerd" then
+        for _, record in pairs(result.groups) do
+            for _, animal in ipairs(record.animals) do animal.dirt = 0 end
+        end
     elseif actionName == "cleanBarn" then
         result.hygiene = Hygiene.cleanDirt(result.hygiene, SURFACE, config.hygiene.dirtRemoval)
     elseif actionName == "disinfectBarn" then

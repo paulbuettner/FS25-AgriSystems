@@ -71,6 +71,7 @@ local VALUES = {
     },
     costs = {
         cleanBarn = {150, 0, 100000},
+        washHerd = {5, 0, 100000}, -- per dirty animal
         disinfectBarn = {250, 0, 100000},
         treatGroup = {25, 0, 100000}, -- per infectious animal
         examineGroup = {80, 0, 100000},

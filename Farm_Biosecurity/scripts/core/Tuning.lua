@@ -32,6 +32,7 @@ Tuning.ENTRIES = {
     {"Desinfektion: Einwirkzeit (h)", "hygiene", "contactHours"},
     {"Stall gilt als schmutzig ab (0-1)", "hygiene", "dirtyThreshold"},
     {"Kosten: Stallreinigung", "costs", "cleanBarn"},
+    {"Kosten: Tierwäsche je Tier", "costs", "washHerd"},
     {"Kosten: Desinfektion", "costs", "disinfectBarn"},
     {"Kosten: Behandlung je Tier", "costs", "treatGroup"},
     {"Kosten: Untersuchung", "costs", "examineGroup"},

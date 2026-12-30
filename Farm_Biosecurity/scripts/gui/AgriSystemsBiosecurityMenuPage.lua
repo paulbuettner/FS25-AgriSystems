@@ -172,7 +172,8 @@ function Page:refreshButtons(state)
         {InputAction.MENU_ACTIVATE, "cleanBarn"},
         {InputAction.MENU_EXTRA_1, "disinfectBarn"},
         {InputAction.MENU_EXTRA_2, quarantineAction},
-        {InputAction.MENU_CANCEL, sickAction}
+        {InputAction.MENU_CANCEL, sickAction},
+        {InputAction.MENU_ACCEPT, "washHerd"}
     }) do
         local actionName = entry[2]
         local text, cost = g_i18n:getText("agsBio_action_" .. actionName), 0

@@ -8,6 +8,7 @@
         <text name="agsBio_contamination" text="Keimbelastung"/>
         <text name="agsBio_cohorts" text="Tiergruppen"/>
         <text name="agsBio_action_cleanBarn" text="Stall reinigen"/>
+        <text name="agsBio_action_washHerd" text="Alle Tiere waschen"/>
         <text name="agsBio_action_disinfectBarn" text="Desinfizieren"/>
         <text name="agsBio_action_startQuarantine" text="Quarantäne starten"/>
         <text name="agsBio_action_requestRelease" text="Freigabe anfordern"/>
@@ -68,6 +69,7 @@
         <text name="agsBio_log_examineGroup" text="%s: vom Tierarzt untersucht"/>
         <text name="agsBio_log_treatGroup" text="%s: behandelt"/>
         <text name="agsBio_log_cleanBarn" text="Stall gereinigt"/>
+        <text name="agsBio_log_washHerd" text="Alle Tiere gewaschen"/>
         <text name="agsBio_log_disinfectBarn" text="Stall desinfiziert"/>
         <text name="agsBio_log_trackGerms" text="Keime an den Stiefeln eingeschleppt"/>
         <text name="agsBio_column_time" text="Zeit"/>

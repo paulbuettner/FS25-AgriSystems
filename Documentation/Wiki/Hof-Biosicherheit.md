@@ -17,6 +17,7 @@ Jeder Stall hat seinen eigenen Zustand. Alle Zeiten auf dieser Seite sind Spiels
 | Was | Womit | Kosten |
 |---|---|---|
 | Einzelnes Tier | Pferdebürste oder Hochdruckreiniger | Kostenlos |
+| Alle Tiere | „Alle Tiere waschen“ im Menü | 5 je schmutzigem Tier |
 | Stallboden | Hochdruckreiniger auf die Flecken, oder mit einer Schaufel darüberfahren | Kostenlos |
 | Ganzer Stall | „Stall reinigen“ im Menü, entfernt 90 % des Schmutzes | 150 |
 | Keime | „Desinfizieren“ im Menü, entfernt nach einer Stunde 85 % der Keimbelastung | 250 |

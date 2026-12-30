@@ -8,6 +8,7 @@
         <text name="agsBio_contamination" text="Germ load"/>
         <text name="agsBio_cohorts" text="Animal groups"/>
         <text name="agsBio_action_cleanBarn" text="Clean barn"/>
+        <text name="agsBio_action_washHerd" text="Wash all animals"/>
         <text name="agsBio_action_disinfectBarn" text="Disinfect"/>
         <text name="agsBio_action_startQuarantine" text="Start quarantine"/>
         <text name="agsBio_action_requestRelease" text="Request release"/>
@@ -68,6 +69,7 @@
         <text name="agsBio_log_examineGroup" text="%s: examined by the vet"/>
         <text name="agsBio_log_treatGroup" text="%s: treated"/>
         <text name="agsBio_log_cleanBarn" text="Barn cleaned"/>
+        <text name="agsBio_log_washHerd" text="All animals washed"/>
         <text name="agsBio_log_disinfectBarn" text="Barn disinfected"/>
         <text name="agsBio_log_trackGerms" text="Germs brought in on boots"/>
         <text name="agsBio_column_time" text="Time"/>

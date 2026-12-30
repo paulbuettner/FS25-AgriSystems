@@ -5,6 +5,8 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 1.0.0.0 of 2026-12-29 is the first public version. The older entries from 1.0.0.0 to 1.5.1.0 further down were internal builds; their numbers stay, because logs and test notes name them.
 
 ## [Unreleased]
+### Added
+- Farm: "Wash all animals" on the menu page, 5 per dirty animal.
 ### Changed
 - Debug options are on in both mods for testing. Switch off before the release.
 - Test help: the host can change every balance value on the menu page (after the debug values, German names). Kept in `modSettings/<mod>/tuning.xml`.
