@@ -1,4 +1,5 @@
 // Renders the SVG sources to the DDS files used by the mods.
+// The logos set their lettering in the font Inter (OFL), it must be installed.
 // Needs Playwright with Chromium and ImageMagick: node tools/artwork/render.js [output folder] [name]
 const fs = require("fs"), os = require("os"), path = require("path");
 const { execFileSync } = require("child_process");
