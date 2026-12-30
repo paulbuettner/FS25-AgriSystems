@@ -54,6 +54,11 @@ New in Spray 1.5.0.0 / Farm 1.4.0.0, all untested:
 
 Log of the same evening with Spray 1.4.1.0 / Farm 1.3.1.0: no errors or call stacks. `COW_ANGUS` supports visible dirt, the cow pasture has no parts that can get dirty, the Vantage 4300 offers 9 separately controlled nozzles. The game warns once about the non-binary meshes of `dirtPatches.i3d`.
 
+2026-12-30, both 1.0.0.0 test build with debug options and the value menu, game 1.26.0.0, single player with other mods (log only, no user report on features):
+- No errors, warnings or call stacks from the mods. Both menu pages register; 13 vehicle and 14 placeable types; the game saves.
+- UX 5201 Super: 39 separately controlled nozzles (logged only once nozzles start to fail). Lely cow barn with feeding robot: 25 parts can get dirty, five cow breeds support visible dirt.
+- GIANTS TestRunner 0.9.25 (Editor 10.0.14): Spray 15 of 15, Farm 14 of 15. Only ShaderCheckEditor fails for Farm (`dirtPatches.i3d`, decal material not in the shader cache, consoles only).
+
 New in 1.0.0.0, all untested:
 - Release build: no debug rows on either menu page, no `[DIAG]` lines in the log. A build with `--debug` has both.
 - Spray: change position and size of the display on the menu page, also with another UI scale in the game settings. Restart: the values stay.
