@@ -57,7 +57,6 @@ function Spec.registerSavegameXMLPaths(schema, basePath)
 end
 
 function Spec.registerFunctions(placeableType)
-    SpecializationUtil.registerFunction(placeableType, "setAgriSystemsDebugValue", Spec.setAgriSystemsDebugValue)
     SpecializationUtil.registerFunction(placeableType, "requestAgriSystemsBiosecurityAction", Spec.requestAgriSystemsBiosecurityAction)
 end
 
@@ -339,21 +338,6 @@ function Spec:requestAgriSystemsBiosecurityAction(actionName, groupId, connectio
     AgriSystemsBarnWorld:trimPatches(self, x, z, dirtBefore)
     self:raiseDirtyFlags(spec.dirtyFlag)
     return true
-end
-
--- Test help for the host, free of charge. Clients have no way to call this.
-function Spec:setAgriSystemsDebugValue(name, groupId, value)
-    local spec = self[SPEC_TABLE_NAME]
-    if not self.isServer or spec == nil or value == nil then return end
-    if name == "advanceHours" then
-        for _ = 1, value do advanceHour(self, spec) end
-        return
-    end
-    local before = spec.state
-    spec.state = Mod.DebugValues.set(before, name, groupId, value, spec.clockHours, Mod.CONFIG)
-    AgriSystemsBarnWorld:trimPatches(self)
-    notifyOwner(self, before, spec.state)
-    self:raiseDirtyFlags(spec.dirtyFlag)
 end
 
 local function saveGroup(xmlFile, groupKey, id, record)

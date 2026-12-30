@@ -19,7 +19,6 @@ local ANIMAL_SYMBOL_HEIGHT, ANIMAL_SYMBOL_DISTANCE = 2, 25
 local SLOT_DIRT, SLOT_SICK = 3, 4
 
 Visuals.barns = {}
-Visuals.loggedTypes = {}
 
 function Visuals:loadMap()
     if g_client == nil then return end
@@ -41,7 +40,6 @@ function Visuals:deleteMap()
     if self.patchRoot ~= nil then delete(self.patchRoot) end
     if self.patchRequest ~= nil then g_i3DManager:releaseSharedI3DFile(self.patchRequest) end
     self.symbol, self.patchRoot, self.patchRequest = nil, nil, nil
-    self.loggedTypes = {}
 end
 
 function Visuals:removeBarn(barn)
@@ -72,16 +70,6 @@ local function findAnimalShapes(node)
     return {}
 end
 
--- Tells in the log once per animal type whether its model can get dirty.
-function Visuals:logSupport(typeName, isSupported)
-    if not self.loggedTypes[typeName] and self.loggedTypes[typeName] ~= isSupported then
-        self.loggedTypes[typeName] = isSupported
-        if Mod.DEBUG then
-            Logging.info("[%s][DIAG] visible dirt on %s: %s", MOD_NAME, typeName, tostring(isSupported))
-        end
-    end
-end
-
 function Visuals:showAnimalDirt(animal)
     local data, state = self.barns[animal.barn], World.getAnimalState(animal)
     if data == nil or state == nil or animal.hasOwnDirt then return end
@@ -91,7 +79,6 @@ function Visuals:showAnimalDirt(animal)
     for _, shape in ipairs(shapes) do
         if entityExists(shape) then setShaderParameter(shape, "dirt", state.dirt, nil, nil, nil, false) end
     end
-    self:logSupport(animal.groupId, #shapes > 0)
 end
 
 -- Shows exactly the patches the server knows.
@@ -149,9 +136,6 @@ function Visuals:refreshBarn(barn)
             table.insert(data.parts, {node = node, ownDirt = ownDirt or 0})
         end
         self.barns[barn] = data
-        if Mod.DEBUG then
-            Logging.info("[%s][DIAG] %s: %d parts can get dirty", MOD_NAME, barn:getName(), #data.parts)
-        end
     end
     data.askMs = data.askMs - REFRESH_MS
     if g_server == nil and data.askMs <= 0 then

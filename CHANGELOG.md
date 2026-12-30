@@ -11,7 +11,7 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 - Admins of a dedicated server can change the mod settings of Spray & Hygiene.
 - Both menu pages are behind the animals page, so their symbols are visible in a long menu.
 - New mod icons.
-- ModHub preparation: debug options off, the test menu for balance values removed.
+- ModHub preparation: debug options, the test menu for balance values and info log lines removed.
 ### Fixed
 - Farm: script error while the prompt to disinfect the boots was shown. The same in Spray at the nozzle prompt.
 

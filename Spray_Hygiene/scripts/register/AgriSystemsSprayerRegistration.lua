@@ -27,26 +27,11 @@ local function injectIntoVehicleTypes(typeManager)
         return
     end
 
-    local added = 0
-    local alreadyPresent = 0
-    local eligible = 0
-
     for typeName, typeEntry in pairs(typeManager.types) do
-        if SpecializationUtil.hasSpecialization(Sprayer, typeEntry.specializations) then
-            eligible = eligible + 1
-            if typeEntry.specializationsByName[specializationName] ~= nil then
-                alreadyPresent = alreadyPresent + 1
-            elseif typeManager:addSpecialization(typeName, specializationName) then
-                added = added + 1
-            end
+        if SpecializationUtil.hasSpecialization(Sprayer, typeEntry.specializations)
+            and typeEntry.specializationsByName[specializationName] == nil then
+            typeManager:addSpecialization(typeName, specializationName)
         end
-    end
-
-    if AgriSystemsSprayHygiene.DEBUG then
-        Logging.info(
-            "[AgriSystems Spray & Hygiene][DIAG] vehicle type registration: eligible=%d added=%d alreadyPresent=%d",
-            eligible, added, alreadyPresent
-        )
     end
 end
 

@@ -9,7 +9,7 @@ State of version 0.9.0.0.
 - `scripts/AgriSystemsBarnVisuals.lua`: shows patches, dirty animals and warning symbols on each machine.
 - `scripts/AgriSystemsHandTools.lua`: cleaning by hand with horse brush, high-pressure washer and shovel.
 - `scripts/events/`: `AgriSystemsBiosecurityActionEvent` carries the action name, cohort, animal number and worked place. `AgriSystemsBarnAnimalsEvent` carries the animal numbers. Farm, funds, rules and costs are checked on the server.
-- `scripts/gui/`: menu page with barn and cohort selection, score, hygiene, debug values and footer buttons.
+- `scripts/gui/`: menu page with barn and cohort selection, score, hygiene and footer buttons.
 
 ## Rules of the simulation
 - All clusters of one subtype in a husbandry form one cohort, identified by `subType.name`.

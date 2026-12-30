@@ -34,15 +34,12 @@ local function injectIntoHusbandryTypes(typeManager)
         return
     end
 
-    local added = 0
     for typeName, typeEntry in pairs(typeManager.types) do
         if SpecializationUtil.hasSpecialization(PlaceableHusbandryAnimals, typeEntry.specializations)
-            and typeEntry.specializationsByName[specializationKey] == nil
-            and typeManager:addSpecialization(typeName, specializationKey) then
-            added = added + 1
+            and typeEntry.specializationsByName[specializationKey] == nil then
+            typeManager:addSpecialization(typeName, specializationKey)
         end
     end
-    Logging.info("[%s] Husbandry specialization added to %d placeable types", modName, added)
 end
 
 -- Inject before validation so the new specialization is validated as well.

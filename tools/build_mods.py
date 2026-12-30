@@ -165,7 +165,7 @@ def validate(mod_root: Path) -> str:
     return version or "unknown"
 
 
-def build(output: Path, clean: bool, debug: bool = False) -> list[Path]:
+def build(output: Path, clean: bool) -> list[Path]:
     output.mkdir(parents=True, exist_ok=True)
     stage_root = output / ".staging"
     if clean and stage_root.exists():
@@ -196,16 +196,6 @@ def build(output: Path, clean: bool, debug: bool = False) -> list[Path]:
         if icon_data[:4] != b"DDS " or (icon_width, icon_height, icon_data[84:88]) != (512, 512, b"DXT1"):
             raise RuntimeError(f"Mod icon must be a 512x512 DXT1 DDS file: {icon}")
         shutil.copy2(icon, stage / icon.name)
-        config = stage / "scripts" / "core" / "Config.lua"
-        text = config.read_text(encoding="utf-8")
-        if debug:
-            text = text.replace(".DEBUG = false", ".DEBUG = true")
-            config.write_text(text, encoding="utf-8")
-        if ".DEBUG = true" in text:
-            print(f"WARNING: debug options are on in {archive_name}, not for release")
-        elif debug:
-            raise RuntimeError(f"Debug flag not found: {config}")
-
         archive = output / archive_name
         if archive.exists():
             archive.unlink()
@@ -251,13 +241,12 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", default="Releases")
     parser.add_argument("--clean", action="store_true")
-    parser.add_argument("--debug", action="store_true", help="test build with debug options, not for players")
     args = parser.parse_args()
     output = Path(args.output_dir)
     if not output.is_absolute():
         output = ROOT / output
     try:
-        build(output, args.clean, args.debug)
+        build(output, args.clean)
     except Exception as exc:
         print(f"BUILD FAILED: {exc}", file=sys.stderr)
         return 1

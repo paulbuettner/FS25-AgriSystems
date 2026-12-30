@@ -15,5 +15,5 @@ Two independent script mods for Farming Simulator 25. Use either one alone or bo
 1. [[Getting started|Getting-Started]]: install, keys, first steps
 2. [[Spray & Hygiene|Spray-and-Hygiene]]: wear, residues, nozzles, cleaning
 3. [[Farm Biosecurity|Farm-Biosecurity]]: dirt, diseases, quarantine, cleaning by hand
-4. [[Multiplayer and debug|Multiplayer-and-Debug]]: who can do what, setting values directly
+4. [[Multiplayer|Multiplayer]]: who can do what
 5. [[Questions and problems|Questions-and-Problems]]: help and how to report a bug

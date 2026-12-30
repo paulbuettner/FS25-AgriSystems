@@ -15,5 +15,5 @@ Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. Du kannst e
 1. [[Erste Schritte|Erste-Schritte]]: Installation, Tasten, Einstieg
 2. [[Spritzen & Hygiene|Spritzen-und-Hygiene]]: Verschleiß, Rückstände, Düsen, Reinigung
 3. [[Hof-Biosicherheit|Hof-Biosicherheit]]: Schmutz, Krankheiten, Quarantäne, Reinigen von Hand
-4. [[Mehrspieler und Debug|Mehrspieler-und-Debug]]: wer was darf, Werte direkt einstellen
+4. [[Mehrspieler|Mehrspieler]]: wer was darf
 5. [[Fragen und Probleme|Fragen-und-Probleme]]: Hilfe und Fehler melden

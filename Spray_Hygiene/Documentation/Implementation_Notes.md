@@ -7,7 +7,6 @@ State of version 0.9.0.0.
 - From 30 % blockage on, spraying liquids adds native damage.
 - While a cleaning step runs, turning on, folding and helpers are refused. A refused step names the reason.
 - `scripts/gui/AgriSystemsSprayerHud.lua` shows condition, blockage, residue and the most urgent hint while driving.
-- The host can set all values directly with the debug options of the menu page.
 - Spraying adds residue of the sprayed fill type to tank, lines and filters. Water adds none. Rates are in `scripts/core/Config.lua`.
 - Nozzle blockage grows while spraying, faster with dirty filters. Filter cleaning also clears nozzles.
 - `repairVehicle` is extended: a workshop repair restores condition, wear and calibration.

@@ -78,7 +78,6 @@ function Gui:loadMap()
     page:initialize()
 
     self.registered = true
-    Logging.info("[AgriSystems Farm Biosecurity] In-game menu page registered successfully.")
 end
 
 function Gui:deleteMap()

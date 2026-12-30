@@ -296,20 +296,6 @@ g_currentMission.controlledVehicle = vehicle
 sprayPage:refresh()
 assert(sprayPage.txtCondition.text == "100 %" and sprayPage.barCondition.size[1] == 1)
 assert(sprayPage.boxCleaning.visible and sprayPage.txtLines.text == "100 %")
--- Debug options set the chosen value and show the current one.
-vehicle.setAgriSystemsDebugValue = Spec.setAgriSystemsDebugValue
-for state, key in ipairs({"Condition", "Calibration", "Blockage", "Tank", "Lines", "Filters", "Outside"}) do
-    sprayPage.optDebugValue.state, sprayPage.optDebugLevel.state = state, 7
-    sprayPage:onClickDebugLevel()
-    assert(sprayPage["txt" .. key].text == "60 %" and sprayPage.optDebugLevel.state == 7, "debug option ignored: " .. key)
-end
-assert(spec.condition.wear == 40 and not sprayPage.optDebugLevel.disabled)
-sprayPage.optDebugValue.state = 1
-sprayPage.optDebugLevel.state = 11
-sprayPage:onClickDebugLevel()
-assert(sprayPage.txtCondition.text == "100 %")
-Spec.setAgriSystemsDebugValue(vehicle, "foreign", 50)
-assert(mod.SprayerCleaning.getForeignResidue(spec.cleaning, "HERBICIDE") == 0.5, "foreign residue not set")
 dofile("Spray_Hygiene/scripts/events/AgriSystemsCleaningActionEvent.lua")
 -- A click that cannot start a step says why and starts nothing.
 local dialog
@@ -338,8 +324,6 @@ spec.cleaning.activeAction = runningAction
 local foldAllowed, foldWarning = Spec.getIsFoldAllowed(vehicle, yes)
 assert(not foldAllowed and foldWarning == "ags_clean_wait" and Spec.getTurnedOnNotAllowedWarning(vehicle, noop) == "ags_clean_wait")
 assert(not Spec.getCanBeTurnedOn(vehicle, yes) and not Spec.getCanImplementBeUsedForAI(vehicle, yes))
-Spec.setAgriSystemsDebugValue(client, "condition", 0)
-assert(clientSpec.condition.condition == 100, "client changes a value")
 local host = g_server
 g_server, g_client = nil, {getServerConnection = function() return {sendEvent = noop} end}
 sprayPage:onFrameOpen()
@@ -629,7 +613,7 @@ g_client = nil
 
 -- Farm Biosecurity -----------------------------------------------------------
 g_currentModName, g_currentModDirectory = "FS25_AgriSystems_FarmBiosecurity", "Farm_Biosecurity/"
-for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "BiosecurityScore", "Simulation", "DebugValues"}) do
+for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "BiosecurityScore", "Simulation"}) do
     dofile("Farm_Biosecurity/scripts/core/" .. f .. ".lua")
 end
 dofile("Farm_Biosecurity/scripts/AgriSystemsFarmBiosecurity.lua")
@@ -772,44 +756,6 @@ assert(g_currentMission.money == 700, "menu action did not run")
 assert(page.buttons[5].disabled and page.buttons[5].inputAction == InputAction.MENU_CANCEL)
 page.buttons[4].callback()
 assert(barnSpec.state.groups.COW_HOLSTEIN.quarantine.releaseRequested)
-
--- Debug options: every value of every target can be set and is shown afterwards.
-barn.setAgriSystemsDebugValue = H.setAgriSystemsDebugValue
--- Ten animals, so every step of the sick share is possible.
-barn.clusters = herd(10)
-H.onHusbandryAnimalsUpdate(barn, barn.clusters)
-local stateBefore = barnSpec.state
-assert(not page.optDebugLevel.disabled)
-for index, target in ipairs(bio.DebugValues.TARGETS) do
-    for level = #target.values, 1, -1 do
-        if target.name == "phaseHours" or target.name == "severity" then
-            H.setAgriSystemsDebugValue(barn, "status", "COW_HOLSTEIN", "infectious")
-        end
-        page.optDebugValue.state = index
-        page:onClickDebugValue()
-        page.optDebugLevel.state = level
-        page:onClickDebugLevel()
-        local expected = level
-        if target.isCommand then expected = 1 end
-        if target.name == "phaseHours" then
-            expected = math.min(level, bio.DebugValues.getIndex(barnSpec.state, target, "COW_HOLSTEIN", 0))
-        end
-        assert(page.optDebugLevel.state == expected, "debug option ignored: " .. target.name .. " " .. level)
-        assert(#page.optDebugLevel.texts == #target.values)
-    end
-end
-H.setAgriSystemsDebugValue(barn, "status", "COW_HOLSTEIN", "susceptible")
-H.setAgriSystemsDebugValue(barn, "phaseHours", "COW_HOLSTEIN", 48)
-assert(barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.elapsedHours == 0, "phase of a healthy group")
-local clock = barnSpec.clockHours
-H.setAgriSystemsDebugValue(barn, "advanceHours", nil, 24)
-assert(barnSpec.clockHours == clock + 24, "fast-forward ignored")
-H.setAgriSystemsDebugValue(barn, "severity", "COW_HOLSTEIN", 0.3)
-assert(barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.status == "infectious", "severity lost on a healthy group")
-local clientState = clientBarnSpec.state
-H.setAgriSystemsDebugValue(clientBarn, "dirt", nil, 1)
-assert(clientBarnSpec.state == clientState, "client changes a value")
-barnSpec.state = stateBefore
 
 -- Menu artwork -----------------------------------------------------------------
 -- getUVs follows the documented engine code: only "px" values are divided by the size.
@@ -1138,7 +1084,10 @@ g_currentMission.money = 940
 dofile("Farm_Biosecurity/scripts/AgriSystemsBoots.lua")
 local Boots = AgriSystemsBoots
 local sickState = barnSpec.state
-sickState = bio.DebugValues.set(sickState, "sickShare", "COW_HOLSTEIN", 1, 0, bio.CONFIG)
+sickState = bio.Simulation.validateState(sickState)
+for _, animal in ipairs(sickState.groups.COW_HOLSTEIN.animals) do
+    animal.disease.status, animal.disease.diseaseId, animal.disease.severity = "infectious", "respiratory", 0.7
+end
 local clean = bio.Simulation.createState()
 clean.groups = {COW_HOLSTEIN = {numAnimals = 1, animals = {{}}}}
 local function place(state, x)

@@ -180,7 +180,6 @@ function Spec.registerFunctions(vehicleType)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsPumpObstacle", Spec.getAgriSystemsPumpObstacle)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsFlushObstacle", Spec.getAgriSystemsFlushObstacle)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsNozzleObstacle", Spec.getAgriSystemsNozzleObstacle)
-    SpecializationUtil.registerFunction(vehicleType, "setAgriSystemsDebugValue", Spec.setAgriSystemsDebugValue)
     SpecializationUtil.registerFunction(vehicleType, "getAgriSystemsProductClass", Spec.getAgriSystemsProductClass)
 end
 
@@ -248,16 +247,6 @@ function Spec:onLoad(savegame)
     spec.failedNozzles = {}
     spec.actionEvents = {}
     spec.dirtyFlag = type(self.getNextDirtyFlag) == "function" and self:getNextDirtyFlag() or nil
-
-    if AgriSystemsSprayHygiene.DEBUG then
-        Logging.info(string.format(
-            "[AgriSystems Spray & Hygiene][DIAG] specialization onLoad: vehicle=%s typeName=%s specKey=%s nativeSprayerSpec=%s",
-            tostring(self.getName ~= nil and self:getName() or self.configFileName or "unknown"),
-            tostring(self.typeName or "unknown"),
-            SPEC_TABLE_NAME,
-            tostring(self.spec_sprayer ~= nil)
-        ))
-    end
 
     if not self.isServer or savegame == nil then
         return
@@ -614,12 +603,6 @@ local function updateNozzles(vehicle, spec)
     local nozzles, isSpraying = getNozzles(vehicle)
     if not isSpraying then return end
     assignPlaces(vehicle, nozzles)
-    if not spec.nozzlesLogged then
-        spec.nozzlesLogged = true
-        if AgriSystemsSprayHygiene.DEBUG then
-            Logging.info("[AgriSystems Spray & Hygiene][DIAG] %s: %d separately controlled nozzles", vehicle:getName(), #nozzles)
-        end
-    end
     for _, nozzle in ipairs(nozzles) do
         local works = AgriSystemsSprayHygiene.NozzleModel.isSpraying(
             nozzle.first, nozzle.last, blockage, spec.condition.replacedNozzles, g_time, #nozzles > 1)
@@ -733,33 +716,6 @@ function Spec:actionEventToggleHud()
     if not isCurrentSprayer(self) then return end
     local config = AgriSystemsSprayHygiene.CONFIG
     if config ~= nil then config.showHud = not config.showHud end
-end
-
--- Test help for the host: sets one value directly. Clients have no way to call this.
-function Spec:setAgriSystemsDebugValue(name, percent)
-    local spec = self[SPEC_TABLE_NAME]
-    if not self.isServer or spec == nil then return end
-    percent = safeNumber(percent, 0, 100, 0)
-    local Condition, Cleaning = AgriSystemsSprayHygiene.SprayerCondition, AgriSystemsSprayHygiene.SprayerCleaning
-    if name == "blockage" then
-        spec.condition = Condition.setNozzleBlockage(spec.condition, NOZZLE_GROUP, percent)
-    elseif name == "condition" or name == "calibration" or name == "outside" then
-        local condition = Condition.validateState(spec.condition)
-        condition[name] = percent
-        condition.wear = 100 - condition.condition
-        spec.condition = condition
-    elseif name == "damage" then
-        if self.setDamageAmount ~= nil then self:setDamageAmount(percent / 100, true) end
-    elseif name == "foreign" then
-        local product = self:getAgriSystemsProductClass() or "HERBICIDE"
-        spec.cleaning = Cleaning.removeForeignResidue(spec.cleaning, product)
-        spec.cleaning = Cleaning.addResidue(spec.cleaning, "tank",
-            product == "HERBICIDE" and "LIQUIDFERTILIZER" or "HERBICIDE", percent / 100)
-    elseif spec.cleaning.residues[name] ~= nil then
-        spec.cleaning = Cleaning.cleanCompartment(spec.cleaning, name, 1)
-        spec.cleaning = Cleaning.addResidue(spec.cleaning, name, self:getAgriSystemsProductClass() or "HERBICIDE", percent / 100)
-    end
-    markStateDirty(self, spec)
 end
 
 -- Text key that tells the player why a cleaning step cannot start now, nil when it can.

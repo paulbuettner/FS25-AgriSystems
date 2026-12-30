@@ -77,7 +77,6 @@ function Gui:loadMap()
     page:initialize()
 
     self.registered = true
-    Logging.info("[AgriSystems Spray & Hygiene] In-game menu page registered successfully.")
 end
 
 function Gui:deleteMap()

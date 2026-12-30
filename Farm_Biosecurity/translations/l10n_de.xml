@@ -43,19 +43,8 @@
         <text name="agsBio_sickCount" text="%d von %d krank"/>
         <text name="agsBio_brush" text="%s bürsten (Schmutz %d %%)"/>
         <text name="agsBio_wash" text="%s abspritzen (Schmutz %d %%)"/>
-        <text name="agsBio_debug_animalDirt" text="Debug: Schmutz der Tiere"/>
-        <text name="agsBio_debug_sickShare" text="Debug: Anteil kranker Tiere"/>
-        <text name="agsBio_debug_none" text="Keine"/>
         <text name="agsBio_disease_none" text="Keine"/>
         <text name="agsBio_outputLoss" text="Ertragsausfall durch Krankheit"/>
-        <text name="agsBio_debug_advanceHours" text="Debug: Zeit im Stall vorspulen"/>
-        <text name="agsBio_debug_dirt" text="Debug: Verschmutzung"/>
-        <text name="agsBio_debug_contamination" text="Debug: Keimbelastung"/>
-        <text name="agsBio_debug_status" text="Debug: Gesundheit"/>
-        <text name="agsBio_debug_disease" text="Debug: Krankheit"/>
-        <text name="agsBio_debug_severity" text="Debug: Schweregrad"/>
-        <text name="agsBio_debug_phaseHours" text="Debug: Stunden in dieser Phase"/>
-        <text name="agsBio_debug_quarantineHours" text="Debug: Quarantäne noch"/>
         <text name="agsBio_action_examineGroup" text="Tierarzt holen"/>
         <text name="agsBio_disease_unknown" text="Ursache unbekannt"/>
         <text name="agsBio_boots_clean" text="Stiefel desinfizieren"/>

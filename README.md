@@ -68,8 +68,6 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 | Left Alt + J | Start the most important cleaning step |
 | Left Alt + H | Switch the display on or off |
 
-Test builds (`python3 tools/build_mods.py --debug`) add debug options on both menu pages, for example to try out blocked nozzles.
-
 **Found a problem?** Open an [issue](https://github.com/paulbuettner/FS25-AgriSystems/issues) with your game version, what you did and your `log.txt`.
 
 ## Kurz auf Deutsch

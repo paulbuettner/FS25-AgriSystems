@@ -6,4 +6,3 @@ Mod.VERSION = "1.0.0.0"
 -- State lives in the husbandries (AgriSystemsHusbandry.lua); this table only holds the rules.
 Mod.CONFIG = Mod.Config.createDefaults()
 
-Logging.info("[%s] Loaded (version %s).", Mod.MOD_NAME, Mod.VERSION)

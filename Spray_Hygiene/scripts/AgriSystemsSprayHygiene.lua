@@ -24,14 +24,12 @@ function Mod:loadSettingsFromSavegame()
     local missionInfo = mission ~= nil and mission.missionInfo or nil
     local savegameDirectory = missionInfo ~= nil and missionInfo.savegameDirectory or nil
     if savegameDirectory == nil or savegameDirectory == "" then
-        log("Savegame settings load skipped: savegame directory is not available yet.")
         return
     end
 
     self._settingsLoaded = true
     local path = savegameDirectory .. "/" .. SETTINGS_FILENAME
     if fileExists == nil or not fileExists(path) then
-        log("No saved settings found; defaults are active.")
         return
     end
 
@@ -55,11 +53,6 @@ function Mod:loadSettingsFromSavegame()
     xmlFile:delete()
 
     self.CONFIG = self.Config.validate(candidate)
-    log(string.format(
-        "Loaded savegame settings: enabled=%s wear=%s calibration=%s wearRate=%.1fx",
-        tostring(self.CONFIG.enabled), tostring(self.CONFIG.wearEnabled),
-        tostring(self.CONFIG.calibrationEnabled), self.CONFIG.wearRateMultiplier
-    ))
 end
 
 function Mod:saveSettingsToSavegame(missionInfo)
@@ -141,10 +134,6 @@ function Mod:loadMap()
         self.CONFIG.contamination.maximumLoad
     )
 
-    log(string.format(
-        "Loaded (version %s). Wear, residues and cleaning are active.",
-        self.VERSION
-    ))
 end
 
 -- Fallback when the savegame directory is not known yet during loadMap.

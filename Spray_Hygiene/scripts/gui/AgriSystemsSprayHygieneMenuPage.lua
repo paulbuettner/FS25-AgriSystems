@@ -12,7 +12,6 @@ local CLEANING_BUTTONS = {
     {input = "MENU_EXTRA_1", action = "flushLines", text = "ags_cleaning_flush_lines"},
     {input = "MENU_EXTRA_2", action = "cleanFilters", text = "ags_cleaning_clean_filters"}
 }
-local DEBUG_VALUES = {"condition", "calibration", "blockage", "tank", "lines", "filters", "outside", "foreign", "damage"}
 local WEAR_RATE_VALUES = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
 
 function Page.new()
@@ -122,41 +121,6 @@ end
 
 function Page:onClickWearRate()
     self:changeSetting("wearRateMultiplier", WEAR_RATE_VALUES[self.optWearRate.state] or 1)
-end
-
-function Page:onClickDebugValue()
-    self:refresh()
-end
-
-function Page:onClickDebugLevel()
-    local vehicle = self._lastSelectedSprayer
-    if g_server == nil or vehicle == nil then return end
-    vehicle:setAgriSystemsDebugValue(DEBUG_VALUES[self.optDebugValue.state], (self.optDebugLevel.state - 1) * 10)
-    self:refresh()
-end
-
--- Shows the current value of the sprayer in steps of ten.
-function Page:refreshDebug(vehicle, spec)
-    local isDisabled = g_server == nil or spec == nil
-    if self._isDebugDisabled ~= isDisabled then
-        self._isDebugDisabled = isDisabled
-        self.optDebugValue:setDisabled(isDisabled)
-        self.optDebugLevel:setDisabled(isDisabled)
-    end
-    if spec == nil then return end
-    local name = DEBUG_VALUES[self.optDebugValue.state]
-    local percent = spec.condition[name]
-    if name == "blockage" then
-        percent = AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or 0
-    elseif name == "damage" then
-        percent = vehicle.getDamageAmount ~= nil and vehicle:getDamageAmount() * 100 or 0
-    elseif name == "foreign" then
-        percent = math.min(100, 100 * AgriSystemsSprayHygiene.SprayerCleaning.getForeignResidue(
-            spec.cleaning, vehicle:getAgriSystemsProductClass() or "HERBICIDE"))
-    elseif percent == nil then
-        percent = math.min(100, AgriSystemsSprayHygiene.SprayerCleaning.getCompartmentResidue(spec.cleaning, name) * 100)
-    end
-    setOption(self.optDebugLevel, math.floor(percent / 10 + 0.5) + 1)
 end
 
 function Page:requestCleaningAction(actionName)
@@ -278,9 +242,6 @@ function Page:onFrameOpen()
     if g_server == nil then
         AgriSystemsSettingsEvent.synchronize()
     end
-    for _, element in ipairs({self.txtDebugValue, self.optDebugValue, self.txtDebugLevel, self.optDebugLevel}) do
-        element:setVisible(AgriSystemsSprayHygiene.DEBUG)
-    end
     self:refresh()
 end
 
@@ -304,7 +265,6 @@ function Page:refresh()
     self._lastSelectedSprayer = vehicle
 
     self:refreshCleaningButtons(spec)
-    self:refreshDebug(vehicle, spec)
 
     local displayVehicle = vehicle or controlledVehicle
     self.txtVehicleName:setText(getVehicleName(displayVehicle))

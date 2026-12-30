@@ -46,13 +46,9 @@
         <text name="ags_hud_wind" text="Drift: %.1f m"/>
         <text name="input_AGS_CLEAN_SPRAYER" text="Clean sprayer"/>
         <text name="input_AGS_TOGGLE_HUD" text="Toggle sprayer display"/>
-        <text name="ags_debug_foreign" text="Residue of another product"/>
-        <text name="ags_debug_damage" text="Damage (workshop)"/>
-        <text name="ags_debug_value" text="Debug: value"/>
         <text name="ags_setting_hud_x" text="Display left to right"/>
         <text name="ags_setting_hud_y" text="Display bottom to top"/>
         <text name="ags_setting_hud_size" text="Display size"/>
-        <text name="ags_debug_level" text="Debug: set to"/>
         <text name="ags_menu_outside" text="Outside of the machine"/>
         <text name="ags_setting_strips" text="Failed nozzles leave strips"/>
         <text name="ags_setting_wind_drift" text="Drift by wind"/>

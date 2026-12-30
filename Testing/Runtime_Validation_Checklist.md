@@ -36,10 +36,8 @@ GIANTS TestRunner 0.9.25 (game 1.26.0.0, Editor 10.0.14), 2026-12-29, both 0.10.
 Still open: cleaning and disease.
 
 New in Spray 1.4.0.0 / Farm 1.3.0.0, all untested:
-- Quick way since 1.4.1.0: set the blockage with the debug options on the menu page.
 - Spray until blockage passes 12 %: nozzles sputter, later fail one by one. The log line `separately controlled nozzles` tells how many parts the model offers.
 - Flush the lines with the boom unfolded: it sprays and stops afterwards. Left Alt + J starts cleaning, left Alt + H toggles the display.
-- Barn values can be set with the debug options on the biosecurity page (since 1.3.1.0).
 - Do not clean a barn for some days, or set its dirt: patches, warning symbol and message appear, cleaning removes the patches. Check that patches lie flat, are not black and do not flicker.
 - The log lines `visible dirt on <animal>: true/false` and `parts can get dirty` tell which models support dirt.
 - Outbreak: message, less milk, treatment button and its price.
@@ -50,7 +48,7 @@ New in Spray 1.5.0.0 / Farm 1.4.0.0, all untested:
 - Click a cleaning button while the sprayer is on, without money and during a cleaning step: a message names the reason.
 - During a cleaning step try to turn on, fold and hire a helper: all are refused, the first two with a message.
 - With Precision Farming: nozzles fail and flushing is visible.
-- Fast-forward the barn with the debug option; ride a horse and bring it back: no new quarantine.
+- Wait until the quarantine is over; ride a horse and bring it back: no new quarantine.
 
 Log of the same evening with Spray 1.4.1.0 / Farm 1.3.1.0: no errors or call stacks. `COW_ANGUS` supports visible dirt, the cow pasture has no parts that can get dirty, the Vantage 4300 offers 9 separately controlled nozzles. The game warns once about the non-binary meshes of `dirtPatches.i3d`.
 
@@ -60,7 +58,6 @@ Log of the same evening with Spray 1.4.1.0 / Farm 1.3.1.0: no errors or call sta
 - GIANTS TestRunner 0.9.25 (Editor 10.0.14): Spray 15 of 15, Farm 14 of 15. Only ShaderCheckEditor fails for Farm (`dirtPatches.i3d`, decal material not in the shader cache, consoles only).
 
 New in 1.0.0.0, all untested:
-- Release build: no debug rows on either menu page, no `[DIAG]` lines in the log. A build with `--debug` has both.
 - Spray: change position and size of the display on the menu page, also with another UI scale in the game settings. Restart: the values stay.
 - Spray: the cleaning buttons and the display still follow the sprayer you sit in.
 - Farm: an old savegame with dead animals in a barn loads without errors; a long untreated illness removes no animal.

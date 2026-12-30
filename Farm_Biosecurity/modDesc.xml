@@ -60,7 +60,6 @@ Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Ge
         <sourceFile filename="scripts/core/Hygiene.lua"/>
         <sourceFile filename="scripts/core/BiosecurityScore.lua"/>
         <sourceFile filename="scripts/core/Simulation.lua"/>
-        <sourceFile filename="scripts/core/DebugValues.lua"/>
         <sourceFile filename="scripts/AgriSystemsFarmBiosecurity.lua"/>
         <sourceFile filename="scripts/AgriSystemsBarnWorld.lua"/>
         <sourceFile filename="scripts/register.lua"/>
