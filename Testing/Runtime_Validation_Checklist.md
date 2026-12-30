@@ -99,6 +99,10 @@ New in Spray 0.10.1.0, untested:
 - Self-propelled sprayer: both steps spray with at most 10 % in the tank and unfolded boom, no tractor needed.
 - Stop the engine during a flush: it waits and continues after the start.
 
+Dedicated server, 2026-12-30, two sessions:
+- First: both mods load, spray with a MEGA 1200L and the brush used. Found: script error at the boots prompt, spray menu tab off screen, settings greyed out for the admin. Debug options worked for the admin.
+- Second, after those fixes: server log without errors, both menu pages register, the saved spray settings load after a restart, the game saves. The fixes themselves are not confirmed by the client yet.
+
 ## 1. Build the development ZIPs
 1. Pull the branch `dev`.
 2. Open PowerShell in the repository root.
@@ -147,4 +151,4 @@ The minimum information needed to continue safely:
 Do not test both mods together first. Isolating them makes load-order and registration errors much easier to identify.
 
 ## Not yet covered
-Dedicated-server, late-join, reconnect, Precision Farming, AI, Courseplay and full save migration tests remain outstanding.
+Most dedicated-server behaviour, late-join, reconnect, Precision Farming, AI, Courseplay and full save migration tests remain outstanding.
