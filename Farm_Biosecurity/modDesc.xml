@@ -6,6 +6,7 @@
     <title>
         <en>AgriSystems Farm Biosecurity</en>
         <de>AgriSystems Hof-Biosicherheit</de>
+        <fr>AgriSystems Biosécurité à la ferme</fr>
     </title>
     <description>
         <en><![CDATA[Description:
@@ -50,6 +51,27 @@ Reinigen von Hand ist kostenlos: einzelne Tiere bürsten oder abspritzen, Dreckf
 Gut zu wissen:
 Tiere, die beim Einbau des Mods schon im Stall stehen, gelten als gesund. Die Gesundheitswerte der Tiere bleiben wie im Grundspiel.
 ]]></de>
+        <fr><![CDATA[Description :
+AgriSystems Biosécurité à la ferme ajoute les maladies, la quarantaine et l'hygiène à tes étables. Les étables se salissent, de nouveaux animaux peuvent apporter des maladies, et les germes se propagent entre les groupes d'animaux et dans l'étable.
+
+Fonctions :
+- Page dédiée dans le menu du jeu avec la saleté, la charge de germes, les groupes d'animaux et un indice de biosécurité pour chaque étable.
+- Maladies respiratoires, digestives et générales avec guérison et immunité temporaire.
+- Les espèces nouvelles dans une étable commencent par 48 heures de jeu en quarantaine.
+- Actions : nettoyer, désinfecter, lancer ou lever la quarantaine, appeler le vétérinaire et traiter.
+- Seul le vétérinaire nomme la maladie. Les germes voyagent sur tes bottes si tu ne les désinfectes pas.
+- Journal de l'étable avec les maladies déclarées et tes actions.
+- Chaque animal se salit et tombe malade individuellement et peut contaminer les autres.
+- Nettoyage à la main : brosse pour chevaux, nettoyeur haute pression, pelle ou godet sur un véhicule.
+- Les étables négligées se salissent visiblement. Plus un animal est malade, moins il donne de lait, d'œufs ou de laine, jusqu'à plus rien. Les animaux très malades n'ont pas de petits. Le fumier et le lisier restent.
+
+Utilisation :
+Ouvre le menu du jeu, choisis la page AgriSystems puis une étable. Nettoie d'abord et désinfecte ensuite : le désinfectant n'agit pas sur une forte saleté et demande une heure de jeu. Si des animaux sont malades, appelle le vétérinaire avant de les traiter. Demande toi-même la levée de la quarantaine. Elle est accordée quand le délai est passé, que les animaux ne sont plus malades et que l'étable est assez propre.
+Le nettoyage à la main est gratuit : brosse ou lave les animaux un par un, lave les taches de saleté au jet ou passe dessus avec une pelle. Le bouton du menu est la solution rapide et payante.
+
+Bon à savoir :
+Les animaux déjà présents dans l'étable à l'installation du mod sont considérés comme sains. Les valeurs de santé des animaux restent celles du jeu de base.
+]]></fr>
     </description>
     <multiplayer supported="true"/>
     <l10n filenamePrefix="translations/l10n"/>

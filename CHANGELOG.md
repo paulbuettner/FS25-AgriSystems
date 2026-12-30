@@ -6,6 +6,7 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
 ## [Unreleased]
 ### Added
+- French translation of both mods.
 - Farm: "Wash all animals" on the menu page, 5 per dirty animal.
 ### Changed
 - Admins of a dedicated server can change the mod settings of Spray & Hygiene.

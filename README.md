@@ -72,7 +72,7 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 
 ## Kurz auf Deutsch
 
-Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. **Spritzen & Hygiene** lässt Spritzen verschleißen und Düsen ausfallen, die dann unbehandelte Streifen hinterlassen, dazu Abdrift bei Wind und Außenwäsche. **Hof-Biosicherheit** bringt sichtbar schmutzige Ställe, Krankheiten, Tierarzt, Quarantäne, Stiefelhygiene und ein Stallprotokoll. Menüs und Texte gibt es auf Deutsch und Englisch. Version 1.0.0.0 ist noch nicht im ModHub.
+Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. **Spritzen & Hygiene** lässt Spritzen verschleißen und Düsen ausfallen, die dann unbehandelte Streifen hinterlassen, dazu Abdrift bei Wind und Außenwäsche. **Hof-Biosicherheit** bringt sichtbar schmutzige Ställe, Krankheiten, Tierarzt, Quarantäne, Stiefelhygiene und ein Stallprotokoll. Menüs und Texte gibt es auf Deutsch, Englisch und Französisch. Version 1.0.0.0 ist noch nicht im ModHub.
 
 ## For developers
 

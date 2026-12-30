@@ -6,6 +6,7 @@
     <title>
         <en>AgriSystems Spray &amp; Hygiene</en>
         <de>AgriSystems Spritzen &amp; Hygiene</de>
+        <fr>AgriSystems Pulvérisation et hygiène</fr>
     </title>
     <description>
         <en><![CDATA[Description:
@@ -58,6 +59,31 @@ Tastenkombinationen (in der Steuerung änderbar):
 Gut zu wissen:
 Ausbringmenge und Verbrauch bleiben wie im Grundspiel. Verstopfte Düsen erhöhen auch den Schaden am Gerät. Mit Precision Farming gelten Streifen und Abdrift nur für Herbizid.
 ]]></de>
+        <fr><![CDATA[Description :
+AgriSystems Pulvérisation et hygiène fait de l'entretien de ton pulvérisateur une partie du travail. La pulvérisation use la machine, son calibrage se dérègle, des résidus s'accumulent dans la cuve, les conduites et les filtres, et les buses se bouchent peu à peu.
+
+Fonctions :
+- Fonctionne avec les véhicules qui utilisent la fonction de pulvérisation du jeu de base.
+- Page dédiée dans le menu du jeu avec l'état, le calibrage, le bouchage des buses et les résidus.
+- Trois étapes de nettoyage avec durée et coût : rincer la cuve, rincer les conduites, nettoyer les filtres et les buses. Pour rincer, la cuve doit être remplie à 10 % au plus, la rampe dépliée et, sur un tracteur, le moteur démarré.
+- Les buses bouchées tombent en panne et laissent des bandes non traitées. Remplace les buses une à une à la main sur la rampe.
+- Un vent fort déporte le produit sur le côté. Un herbicide sur le champ d'un voisin coûte un dédommagement.
+- Les résidus à l'extérieur de la machine partent au nettoyeur haute pression.
+- Affichage pendant la conduite. Déplace-le et change sa taille sur la page AgriSystems.
+- Avertissement quand des résidus d'un autre produit restent dans le pulvérisateur.
+- Une réparation à l'atelier rétablit l'état et le calibrage.
+- L'hôte peut activer ou désactiver l'usure, la perte de calibrage, les bandes non traitées et la dérive, et régler la vitesse d'usure.
+
+Utilisation :
+Monte dans le véhicule, ouvre le menu du jeu et choisis la page AgriSystems. Lance le nettoyage avec les boutons en bas pendant que le pulvérisateur ne travaille pas.
+
+Raccourcis (modifiables dans les commandes) :
+- Alt gauche et J : lancer l'étape de nettoyage suivante.
+- Alt gauche et H : afficher ou masquer l'affichage.
+
+Bon à savoir :
+La dose et la consommation restent celles du jeu de base. Les buses bouchées ajoutent aussi des dégâts à la machine. Avec Precision Farming, les bandes et la dérive ne concernent que l'herbicide.
+]]></fr>
     </description>
     <multiplayer supported="true"/>
     <l10n filenamePrefix="translations/l10n"/>

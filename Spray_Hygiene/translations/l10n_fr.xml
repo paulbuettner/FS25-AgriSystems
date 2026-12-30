@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" standalone="no" ?>
+<l10n>
+    <texts>
+        <text name="ags_modName" text="AgriSystems Pulvérisation et hygiène"/>
+        <text name="ags_menu_title" text="AgriSystems Pulvérisation et hygiène"/>
+        <text name="ags_menu_vehicle" text="Pulvérisateur actuel"/>
+        <text name="ags_menu_no_vehicle" text="Aucun véhicule sélectionné"/>
+        <text name="ags_menu_unknown_vehicle" text="Véhicule inconnu"/>
+        <text name="ags_menu_condition" text="État du matériel"/>
+        <text name="ags_menu_calibration" text="Calibrage"/>
+        <text name="ags_menu_blockage" text="Buses bouchées"/>
+        <text name="ags_menu_residues" text="Résidus"/>
+        <text name="ags_menu_select_sprayer" text="Aucun pulvérisateur compatible AgriSystems sélectionné."/>
+        <text name="ags_menu_status_live_wear" text="Usure et résidus augmentent pendant la pulvérisation. Répare à l'atelier, nettoie avec les boutons en bas."/>
+        <text name="ags_menu_status_foreign_residue" text="Résidus d'un autre produit dans le pulvérisateur. Nettoie-le avant de traiter."/>
+        <text name="ags_settings_title" text="Réglages du mod (hôte ou admin)"/>
+        <text name="ags_setting_mod_enabled" text="AgriSystems activé"/>
+        <text name="ags_setting_wear_enabled" text="Usure"/>
+        <text name="ags_setting_calibration_enabled" text="Perte de calibrage"/>
+        <text name="ags_setting_wear_rate" text="Vitesse d'usure"/>
+        <text name="ags_settings_host_only" text="Seul l'hôte ou un admin peut modifier ces réglages"/>
+        <text name="ags_settings_saved_on_save" text="Les réglages sont enregistrés avec la partie en cours"/>
+        <text name="ags_cleaning_rinse_tank" text="Rincer la cuve"/>
+        <text name="ags_cleaning_flush_lines" text="Rincer les conduites"/>
+        <text name="ags_cleaning_clean_filters" text="Nettoyer filtres/buses"/>
+        <text name="ags_cleaning_in_progress" text="Nettoyage en cours (encore %d s)"/>
+        <text name="ags_menu_tank" text="Cuve"/>
+        <text name="ags_menu_lines" text="Conduites"/>
+        <text name="ags_menu_filters" text="Filtres"/>
+        <text name="ags_off" text="Non"/>
+        <text name="ags_on" text="Oui"/>
+        <text name="ags_cleaning_finished" text="%s : %s terminé"/>
+        <text name="ags_clean_turn_off" text="Arrête d'abord le pulvérisateur"/>
+        <text name="ags_clean_running" text="Un nettoyage est déjà en cours"/>
+        <text name="ags_clean_not_needed" text="Le pulvérisateur est assez propre"/>
+        <text name="ags_clean_disabled" text="Le mod est désactivé dans les réglages"/>
+        <text name="ags_clean_wait" text="Attends la fin du nettoyage"/>
+        <text name="ags_clean_no_money" text="Pas assez d'argent pour le nettoyage"/>
+        <text name="ags_hud_condition" text="État"/>
+        <text name="ags_hud_blockage" text="Bouchage"/>
+        <text name="ags_hud_residue" text="Résidus"/>
+        <text name="ags_hud_cleaning" text="Nettoyage : encore %d s"/>
+        <text name="ags_hud_foreign_residue" text="Résidus d'un autre produit"/>
+        <text name="ags_hud_nozzles_failed" text="%d %% des buses hors service"/>
+        <text name="ags_hud_nozzles_sputter" text="Jet irrégulier des buses"/>
+        <text name="ags_hud_wind" text="Dérive : %.1f m"/>
+        <text name="input_AGS_CLEAN_SPRAYER" text="Nettoyer le pulvérisateur"/>
+        <text name="input_AGS_TOGGLE_HUD" text="Afficher/masquer l'écran du pulvérisateur"/>
+        <text name="ags_setting_hud_x" text="Affichage gauche-droite"/>
+        <text name="ags_setting_hud_y" text="Affichage bas-haut"/>
+        <text name="ags_setting_hud_size" text="Taille de l'affichage"/>
+        <text name="ags_menu_outside" text="Extérieur de la machine"/>
+        <text name="ags_setting_strips" text="Les buses HS laissent des bandes"/>
+        <text name="ags_setting_wind_drift" text="Dérive due au vent"/>
+        <text name="ags_nozzle_replace" text="Remplacer la buse (%s)"/>
+        <text name="ags_hud_neighbour" text="La dérive touche le champ voisin"/>
+        <text name="ags_hud_outside" text="Résidus à l'extérieur : à laver"/>
+        <text name="ags_clean_unfold" text="Déplie le pulvérisateur pour le rincer"/>
+        <text name="ags_clean_tank_full" text="Pour rincer, la cuve doit être remplie à 10 % au plus"/>
+        <text name="ags_clean_start_engine" text="Attelle le pulvérisateur et démarre le moteur pour la pompe"/>
+    </texts>
+</l10n>

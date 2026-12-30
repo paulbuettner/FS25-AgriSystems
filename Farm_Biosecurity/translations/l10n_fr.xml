@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<l10n>
+    <texts>
+        <text name="agsBio_modName" text="AgriSystems Biosécurité à la ferme"/>
+        <text name="agsBio_barn" text="Étable"/>
+        <text name="agsBio_score" text="Indice de biosécurité"/>
+        <text name="agsBio_dirt" text="Saleté"/>
+        <text name="agsBio_contamination" text="Charge de germes"/>
+        <text name="agsBio_cohorts" text="Groupes d'animaux"/>
+        <text name="agsBio_action_cleanBarn" text="Nettoyer l'étable"/>
+        <text name="agsBio_action_washHerd" text="Laver tous les animaux"/>
+        <text name="agsBio_action_disinfectBarn" text="Désinfecter"/>
+        <text name="agsBio_action_startQuarantine" text="Quarantaine"/>
+        <text name="agsBio_action_requestRelease" text="Demander la levée"/>
+        <text name="agsBio_status_susceptible" text="En bonne santé"/>
+        <text name="agsBio_status_infectious" text="Malade, contagieux"/>
+        <text name="agsBio_status_recovering" text="En convalescence"/>
+        <text name="agsBio_status_recovered" text="Sain, immunisé"/>
+        <text name="agsBio_disease_respiratory" text="respiratoire"/>
+        <text name="agsBio_disease_digestive" text="digestive"/>
+        <text name="agsBio_disease_generic" text="générale"/>
+        <text name="agsBio_quarantine_remaining" text="encore %d h"/>
+        <text name="agsBio_quarantine_waiting" text="Demander la levée"/>
+        <text name="agsBio_quarantine_dirty" text="Étable trop sale"/>
+        <text name="agsBio_quarantine_sick" text="Encore malades"/>
+        <text name="agsBio_quarantine_releasing" text="Levée dans l'heure"/>
+        <text name="agsBio_hint_no_barn" text="Ta ferme n'a pas d'étable."/>
+        <text name="agsBio_hint_empty" text="Cette étable n'abrite aucun animal."/>
+        <text name="agsBio_hint_disinfecting" text="Le désinfectant agit. Cela prend une heure de jeu."/>
+        <text name="agsBio_hint_clean_first" text="Nettoie d'abord l'étable. Le désinfectant n'agit pas sur une forte saleté."/>
+        <text name="agsBio_hint_default" text="Les nouveaux animaux sont mis en quarantaine. Des animaux propres, une étable propre et la quarantaine réduisent le risque d'infection. Brosse, nettoyeur haute pression et pelle nettoient à la main."/>
+        <text name="agsBio_column_group" text="Groupe (animaux)"/>
+        <text name="agsBio_column_status" text="Santé"/>
+        <text name="agsBio_column_quarantine" text="Quarantaine"/>
+        <text name="agsBio_action_treatGroup" text="Traiter le groupe"/>
+        <text name="agsBio_notify_outbreak" text="%s : %s sont malades"/>
+        <text name="agsBio_notify_recovered" text="%s : %s sont guéris"/>
+        <text name="agsBio_notify_released" text="%s : quarantaine terminée pour %s"/>
+        <text name="agsBio_notify_dirty" text="%s : l'étable est très sale"/>
+        <text name="agsBio_sign_sick" text="Malades"/>
+        <text name="agsBio_sign_dirty" text="Sale"/>
+        <text name="agsBio_status_incubating" text="Infecté, sans symptômes"/>
+        <text name="agsBio_sickCount" text="%d sur %d malades"/>
+        <text name="agsBio_brush" text="Brosser %s (saleté %d %%)"/>
+        <text name="agsBio_wash" text="Laver %s au jet (saleté %d %%)"/>
+        <text name="agsBio_disease_none" text="Aucune"/>
+        <text name="agsBio_outputLoss" text="Production perdue (maladie)"/>
+        <text name="agsBio_action_examineGroup" text="Appeler le véto"/>
+        <text name="agsBio_disease_unknown" text="cause inconnue"/>
+        <text name="agsBio_boots_clean" text="Désinfecter les bottes"/>
+        <text name="agsBio_boots_done" text="Bottes désinfectées"/>
+        <text name="agsBio_log_title" text="Journal de l'étable"/>
+        <text name="agsBio_log_ago" text="il y a %d h"/>
+        <text name="agsBio_log_outbreak" text="%s : une maladie se déclare"/>
+        <text name="agsBio_log_recovered" text="%s : de nouveau en bonne santé"/>
+        <text name="agsBio_log_released" text="%s : quarantaine terminée"/>
+        <text name="agsBio_log_startQuarantine" text="%s : mise en quarantaine"/>
+        <text name="agsBio_log_examineGroup" text="%s : examen du vétérinaire"/>
+        <text name="agsBio_log_treatGroup" text="%s : traitement"/>
+        <text name="agsBio_log_cleanBarn" text="Étable nettoyée"/>
+        <text name="agsBio_log_washHerd" text="Tous les animaux lavés"/>
+        <text name="agsBio_log_disinfectBarn" text="Étable désinfectée"/>
+        <text name="agsBio_log_trackGerms" text="Germes apportés par les bottes"/>
+        <text name="agsBio_column_time" text="Moment"/>
+        <text name="agsBio_column_event" text="Événement"/>
+        <text name="agsBio_column_cost" text="Coût"/>
+        <text name="agsBio_breedingStop" text="Pas de petits"/>
+    </texts>
+</l10n>

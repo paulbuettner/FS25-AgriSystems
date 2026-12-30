@@ -29,7 +29,7 @@ The game itself is not available here. Never call a change game-tested unless th
 - `scripts/register*`: injects the specialization by hooking `TypeManager.validateTypes`.
 - `Farm_Biosecurity/scripts/AgriSystemsBarnWorld.lua`: what every player must see alike (patches, animal numbers). Only the server decides it; never use `math.random` in visuals.
 - `scripts/events/`, `scripts/gui/`, `gui/`: network events and menu.
-- `translations/l10n_{de,en}.xml`: both languages need the same keys.
+- `translations/l10n_{de,en,fr}.xml`: all languages need the same keys.
 
 ## Working style
 

@@ -54,7 +54,7 @@ def validate(mod_root: Path) -> str:
         filename_prefix = prefix.get("filenamePrefix")
         if filename_prefix:
             keys: dict[str, set[str]] = {}
-            for language in ("en", "de"):
+            for language in ("en", "de", "fr"):
                 target = mod_root / f"{filename_prefix}_{language}.xml"
                 if not target.is_file():
                     raise RuntimeError(f"Missing declared localization file: {target}")
@@ -218,7 +218,7 @@ def build(output: Path, clean: bool) -> list[Path]:
             if l10n is not None and l10n.get("filenamePrefix"):
                 prefix = l10n.get("filenamePrefix")
                 required.update(
-                    f"{prefix}_{language}.xml" for language in ("en", "de")
+                    f"{prefix}_{language}.xml" for language in ("en", "de", "fr")
                 )
             required.add(descriptor.findtext("iconFilename"))
             missing = sorted(path for path in required if path not in names)
