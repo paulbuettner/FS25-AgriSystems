@@ -196,12 +196,15 @@ def build(output: Path, clean: bool, debug: bool = False) -> list[Path]:
         if icon_data[:4] != b"DDS " or (icon_width, icon_height, icon_data[84:88]) != (512, 512, b"DXT1"):
             raise RuntimeError(f"Mod icon must be a 512x512 DXT1 DDS file: {icon}")
         shutil.copy2(icon, stage / icon.name)
+        config = stage / "scripts" / "core" / "Config.lua"
+        text = config.read_text(encoding="utf-8")
         if debug:
-            config = stage / "scripts" / "core" / "Config.lua"
-            text = config.read_text(encoding="utf-8")
-            if text.count(".DEBUG = false") != 1:
-                raise RuntimeError(f"Debug flag not found: {config}")
-            config.write_text(text.replace(".DEBUG = false", ".DEBUG = true"), encoding="utf-8")
+            text = text.replace(".DEBUG = false", ".DEBUG = true")
+            config.write_text(text, encoding="utf-8")
+        if ".DEBUG = true" in text:
+            print(f"WARNING: debug options are on in {archive_name}, not for release")
+        elif debug:
+            raise RuntimeError(f"Debug flag not found: {config}")
 
         archive = output / archive_name
         if archive.exists():

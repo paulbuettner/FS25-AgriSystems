@@ -1,8 +1,8 @@
 AgriSystemsSprayHygiene = AgriSystemsSprayHygiene or {}
 
 AgriSystemsSprayHygiene.Config = {}
--- Debug options and extra log lines. tools/build_mods.py --debug switches them on.
-AgriSystemsSprayHygiene.DEBUG = false
+-- Debug options and extra log lines. On for testing, set to false before the ModHub release.
+AgriSystemsSprayHygiene.DEBUG = true
 
 local Config = AgriSystemsSprayHygiene.Config
 

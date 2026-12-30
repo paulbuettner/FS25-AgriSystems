@@ -4,6 +4,10 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 
 1.0.0.0 of 2026-12-29 is the first public version. The older entries from 1.0.0.0 to 1.5.1.0 further down were internal builds; their numbers stay, because logs and test notes name them.
 
+## [Unreleased]
+### Changed
+- Debug options are on in both mods for testing. Switch off before the release.
+
 ## [Spray & Hygiene 1.0.0.0, Farm Biosecurity 1.0.0.0] - 2026-12-29
 First version meant for ModHub, following the draft guidelines. Not tested in the game yet.
 ### Removed

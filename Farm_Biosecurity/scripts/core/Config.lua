@@ -1,7 +1,7 @@
 AgriSystemsFarmBiosecurity = AgriSystemsFarmBiosecurity or {}
 AgriSystemsFarmBiosecurity.Config = {}
--- Debug options and extra log lines. tools/build_mods.py --debug switches them on.
-AgriSystemsFarmBiosecurity.DEBUG = false
+-- Debug options and extra log lines. On for testing, set to false before the ModHub release.
+AgriSystemsFarmBiosecurity.DEBUG = true
 
 local Config = AgriSystemsFarmBiosecurity.Config
 
