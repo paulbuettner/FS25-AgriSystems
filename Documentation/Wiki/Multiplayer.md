@@ -2,7 +2,7 @@
 
 ## Multiplayer
 
-Both mods are built for multiplayer, but this has **not been tested in the game yet**. Reports are very welcome.
+Both mods are built for multiplayer and **work there so far**. Not every case is tested yet, for example joining late or reconnecting. Reports are very welcome.
 
 - Everyone needs the same version of the mods.
 - The host decides all values. All players should see the same dirty and sick animals, the same dirt patches and the same failed nozzles.

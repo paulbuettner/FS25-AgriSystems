@@ -11,7 +11,7 @@
 Two independent script mods for Farming Simulator 25. They make two jobs matter that the game mostly ignores: looking after your sprayer and keeping your animal barns healthy. Use either one alone or both together.
 
 > [!NOTE]
-> **Version 1.0.0.0, not yet on ModHub.** Loading, menus, saving and residues of an earlier build are confirmed in single player. The newest changes and multiplayer still need a test in the game. Back up your savegame first.
+> **Version 1.0.0.0, not yet on ModHub.** Loading, menus, saving and residues of an earlier build are confirmed in single player. Multiplayer works so far (user report, 2026-12-30). The newest changes still need a test in the game. Back up your savegame first.
 
 ## The mods
 

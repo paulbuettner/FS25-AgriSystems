@@ -2,7 +2,7 @@
 
 ## Mehrspieler
 
-Beide Mods sind für den Mehrspielermodus gebaut, das ist aber **noch nicht im Spiel getestet**. Rückmeldungen sind sehr willkommen.
+Beide Mods sind für den Mehrspielermodus gebaut und **funktionieren dort soweit**. Noch nicht jeder Fall ist getestet, zum Beispiel späterer Beitritt oder erneutes Verbinden. Rückmeldungen sind sehr willkommen.
 
 - Alle brauchen dieselbe Version der Mods.
 - Der Host bestimmt alle Werte. Alle Spieler sollen dieselben schmutzigen und kranken Tiere, dieselben Dreckflecken und dieselben ausgefallenen Düsen sehen.

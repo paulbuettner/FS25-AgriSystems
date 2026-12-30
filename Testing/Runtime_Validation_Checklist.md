@@ -147,5 +147,7 @@ The minimum information needed to continue safely:
 
 Do not test both mods together first. Isolating them makes load-order and registration errors much easier to identify.
 
+User report 2026-12-30: multiplayer works so far (no single features listed; build from before the debug options were removed).
+
 ## Not yet covered
 Most dedicated-server behaviour, late-join, reconnect, Precision Farming, AI, Courseplay and full save migration tests remain outstanding.
