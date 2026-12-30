@@ -13,12 +13,12 @@
         <text name="ags_menu_select_sprayer" text="No AgriSystems-compatible sprayer selected."/>
         <text name="ags_menu_status_live_wear" text="Wear and residue build up while spraying. Repair in the workshop, clean with the buttons below."/>
         <text name="ags_menu_status_foreign_residue" text="Residue of another product in the sprayer. Clean it before spraying."/>
-        <text name="ags_settings_title" text="Mod settings (host only)"/>
+        <text name="ags_settings_title" text="Mod settings (host or admin)"/>
         <text name="ags_setting_mod_enabled" text="AgriSystems enabled"/>
         <text name="ags_setting_wear_enabled" text="Wear"/>
         <text name="ags_setting_calibration_enabled" text="Calibration degradation"/>
         <text name="ags_setting_wear_rate" text="Wear rate"/>
-        <text name="ags_settings_host_only" text="Only the host can change these settings"/>
+        <text name="ags_settings_host_only" text="Only the host or an admin can change these settings"/>
         <text name="ags_settings_saved_on_save" text="Settings are saved with the current savegame"/>
         <text name="ags_cleaning_rinse_tank" text="Rinse tank"/>
         <text name="ags_cleaning_flush_lines" text="Flush lines"/>

@@ -25,6 +25,23 @@ local function applyArtwork(page)
     end
 end
 
+-- Other mods add tabs too and the last ones are off screen, so ours goes right behind the animals page.
+local function moveBehindAnimals(page)
+    local menu = g_inGameMenu
+    local function move(list, getElement)
+        local from, to
+        for i, entry in ipairs(list or {}) do
+            if getElement(entry) == page then from = i end
+            if getElement(entry) == menu.pageAnimals then to = i + 1 end
+        end
+        if from ~= nil and to ~= nil and to < from then table.insert(list, to, table.remove(list, from)) end
+    end
+    if menu.pageAnimals == nil then return end
+    move(menu.pagingElement.pages, function(entry) return entry.element end)
+    move(menu.pageFrames, function(entry) return entry end)
+    menu.pagingElement:updatePageMapping()
+end
+
 function Gui:loadMap()
     if self.registered then
         return
@@ -54,6 +71,7 @@ function Gui:loadMap()
     end)
 
     g_inGameMenu:addPageTab(page, ICON_FILENAME, getSlotUVs(0))
+    moveBehindAnimals(page)
     g_inGameMenu:rebuildTabList()
 
     page:initialize()

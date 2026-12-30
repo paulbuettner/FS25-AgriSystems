@@ -37,6 +37,7 @@ function Boots.findBarn(x, z)
 end
 
 function Boots:update(dt)
+    if dt == nil then return end -- the activatable objects system calls this too, without dt
     if g_client == nil or g_currentMission == nil or g_localPlayer == nil then return end
     self.timer = (self.timer or 0) - dt
     if self.timer > 0 then return end

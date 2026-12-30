@@ -262,6 +262,19 @@ mod.CONFIG = mod.Config.createDefaults()
 AgriSystemsSettingsEvent.emptyNew():readStream(0, connectionToServer)
 assert(#stream == 0 and mod.CONFIG.wearRateMultiplier == 2 and mod.CONFIG.wearEnabled == false
     and mod.CONFIG.stripsEnabled == false and mod.CONFIG.windDriftEnabled, "settings not synchronized")
+-- An admin client changes a setting on the server, everybody else does not.
+g_currentMission.userManager = {getUserByConnection = function(_, c) return c.user end}
+for _, isAdmin in ipairs({false, true}) do
+    local from = {getIsServer = function() return false end, sendEvent = function() end,
+        user = {getIsMasterUser = function() return isAdmin end}}
+    local broadcast = g_server.broadcastEvent
+    g_server.broadcastEvent = function() end
+    mod.CONFIG.wearEnabled = true
+    AgriSystemsSettingsEvent.new("wearEnabled", 0):writeStream(0, connectionToServer)
+    AgriSystemsSettingsEvent.emptyNew():readStream(0, from)
+    g_server.broadcastEvent = broadcast
+    assert(#stream == 0 and mod.CONFIG.wearEnabled == not isAdmin, "admin check of the settings")
+end
 
 -- Settings page: every id exists, options are only set on a change, clients cannot edit.
 local sprayPage = loadPage(AgriSystemsSprayHygieneMenuPage, "Spray_Hygiene/gui/AgriSystemsSprayHygieneMenuPage.xml")
@@ -832,8 +845,18 @@ local function checkArtwork(folder, guiScript, pageName)
         end
     end}
     g_currentModDirectory = folder .. "/"
+    local animals, settings = {}, {}
+    g_inGameMenu.pageAnimals, g_inGameMenu.pageFrames = animals, {animals, settings}
+    paging.pages = {{element = animals}, {element = settings}}
+    paging.addElement = function(_, element) table.insert(paging.pages, {element = element}) end
+    local ownPage
+    g_inGameMenu.registerPage = function(menu, element)
+        ownPage = element
+        table.insert(menu.pageFrames, element)
+    end
     dofile(folder .. "/scripts/gui/" .. guiScript .. ".lua")
     _G[guiScript]:loadMap()
+    assert(paging.pages[2].element == ownPage and g_inGameMenu.pageFrames[2] == ownPage, "tab not behind animals")
     local count = 0
     for _, bitmap in ipairs(bitmaps) do
         local slot = tonumber(string.match(bitmap.name, "^agsSlot(%d)$"))
@@ -1248,5 +1271,8 @@ g_server, g_currentMission.isMasterUser = nil, false
 assert(not bioTuning.isAllowed())
 g_currentMission.isMasterUser = true
 assert(bioTuning.isAllowed(), "admin client locked out")
+
+AgriSystemsBoots:update()
+AgriSystemsNozzleService:update()
 
 io.write("Engine stub tests: PASS\n")

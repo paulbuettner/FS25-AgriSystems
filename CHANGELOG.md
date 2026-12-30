@@ -9,6 +9,10 @@ In-game results so far are listed in `Testing/Runtime_Validation_Checklist.md`.
 - Debug options are on in both mods for testing. Switch off before the release.
 - Test help: the host can change every balance value on the menu page (after the debug values, German names). Kept in `modSettings/<mod>/tuning.xml`.
 - Test help on a dedicated server: logged-in admins can use these options too, the values go to all players.
+- Admins of a dedicated server can change the mod settings of Spray & Hygiene.
+- Both menu pages are behind the animals page now, so their symbols are visible in a long menu.
+### Fixed
+- Farm: script error while the prompt to disinfect the boots was shown. The same in Spray at the nozzle prompt.
 
 ## [Spray & Hygiene 1.0.0.0, Farm Biosecurity 1.0.0.0] - 2026-12-29
 First version meant for ModHub, following the draft guidelines. Not tested in the game yet.

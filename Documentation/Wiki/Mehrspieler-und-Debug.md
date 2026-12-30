@@ -8,7 +8,7 @@ Beide Mods sind für den Mehrspielermodus gebaut, das ist aber **noch nicht im S
 - Der Host bestimmt alle Werte. Alle Spieler sollen dieselben schmutzigen und kranken Tiere, dieselben Dreckflecken und dieselben ausgefallenen Düsen sehen.
 - Jeder Spieler trägt die Keime an seinen eigenen Stiefeln.
 - Reinigung, Behandlung und neue Düsen bezahlt der Hof, dem das Gerät oder der Stall gehört.
-- Nur der Host kann Einstellungen und Debug-Werte ändern. Auf einem dedizierten Server kann sie bisher niemand im Menü ändern.
+- Einstellungen und Debug-Werte ändern nur der Host und, auf einem dedizierten Server, eingeloggte Admins.
 - Die Spritzenanzeige kann jeder Spieler für sich ein- oder ausschalten.
 
 ## Debug-Optionen

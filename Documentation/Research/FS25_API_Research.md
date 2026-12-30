@@ -95,3 +95,9 @@ The public FS25 LUADOC confirms the following implementation details:
 
 - Client: `g_currentMission.isMasterUser` (GDN, FarmlandManager).
 - Server: `g_currentMission.userManager:getUserByConnection(connection):getIsMasterUser()`. Not in the GDN documentation, only seen in published mods; untested in game.
+
+## First dedicated server test (2026-12-30)
+
+- `g_currentMission.isMasterUser` and `user:getIsMasterUser()` work: the debug options could be changed as admin.
+- `ActivatableObjectsSystem` calls `update()` without `dt` on the shown activatable; a mod listener used as activatable must allow that.
+- Menu tabs: mods reorder `pagingElement.pages` and `pageFrames` (pattern from published mods, not in GDN). `pageAnimals` is untested in game.

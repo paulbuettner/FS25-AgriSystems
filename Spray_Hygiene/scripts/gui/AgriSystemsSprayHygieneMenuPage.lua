@@ -80,10 +80,13 @@ function Page:refreshSettings()
 end
 
 function Page:changeSetting(key, value)
-    local c = getConfig()
-    if c == nil or g_server == nil then return end
-    c[key] = value
-    AgriSystemsSettingsEvent.synchronize()
+    if not AgriSystemsSettingsEvent.isAllowed() then return end
+    local number = type(value) == "number" and value or (value and 1 or 0)
+    if g_server ~= nil then
+        AgriSystemsSettingsEvent.apply(key, number)
+    else
+        g_client:getServerConnection():sendEvent(AgriSystemsSettingsEvent.new(key, number))
+    end
 end
 
 function Page:onClickHudX()
@@ -302,13 +305,13 @@ end
 function Page:onFrameOpen()
     Page:superClass().onFrameOpen(self)
     self._refreshTimer = 0
-    local isHost = g_server ~= nil
+    local isAllowed = AgriSystemsSettingsEvent.isAllowed()
     for _, option in ipairs({self.optModEnabled, self.optWearEnabled, self.optCalibrationEnabled, self.optWearRate,
         self.optStrips, self.optWindDrift}) do
-        option:setDisabled(not isHost)
+        option:setDisabled(not isAllowed)
     end
-    self.txtSettingsStatus:setText(g_i18n:getText(isHost and "ags_settings_saved_on_save" or "ags_settings_host_only"))
-    if not isHost then
+    self.txtSettingsStatus:setText(g_i18n:getText(isAllowed and "ags_settings_saved_on_save" or "ags_settings_host_only"))
+    if g_server == nil then
         AgriSystemsSettingsEvent.synchronize()
     end
     for _, element in ipairs({self.txtDebugValue, self.optDebugValue, self.txtDebugLevel, self.optDebugLevel}) do
