@@ -6,18 +6,20 @@ AgriSystemsSprayHygiene = AgriSystemsSprayHygiene or {}
 AgriSystemsSprayHygiene.NozzleModel = {}
 
 local Nozzle = AgriSystemsSprayHygiene.NozzleModel
-local FIRST_FAILURE = 12
-local LAST_FAILURE = 95
-local SPUTTER_RANGE = 12
-local SPUTTER_PERIOD_MS = 1400
 local CENTER = 33
 
 Nozzle.MAX_PLACES = 64
-Nozzle.FIRST_SYMPTOM = FIRST_FAILURE - SPUTTER_RANGE
+
+-- Blockage at which the first nozzle starts to sputter.
+function Nozzle.getFirstSymptom()
+    local tuning = AgriSystemsSprayHygiene.TUNING
+    return tuning.nozzleFirstFailure - tuning.nozzleSputterRange
+end
 
 -- Blockage (0..100) at which this nozzle stops. The golden ratio spreads failures over the boom.
 function Nozzle.getFailurePoint(place)
-    return FIRST_FAILURE + (place * 0.618034) % 1 * (LAST_FAILURE - FIRST_FAILURE)
+    local tuning = AgriSystemsSprayHygiene.TUNING
+    return tuning.nozzleFirstFailure + (place * 0.618034) % 1 * (tuning.nozzleLastFailure - tuning.nozzleFirstFailure)
 end
 
 -- x: distance in meters from the middle of the machine.
@@ -47,14 +49,15 @@ function Nozzle.hasFailed(place, blockage, replaced)
 end
 
 function Nozzle.hasSymptom(place, blockage, replaced)
-    return (blockage or 0) > 0 and getMargin(place, blockage, replaced) < SPUTTER_RANGE
+    return (blockage or 0) > 0 and getMargin(place, blockage, replaced) < AgriSystemsSprayHygiene.TUNING.nozzleSputterRange
 end
 
 -- Returns whether one visible part of the spray, that covers some places, is on right now.
 -- It goes off for good when more than half of its nozzles have failed and sputters before.
 -- A machine with a single spray effect only sputters, it would look switched off otherwise.
 function Nozzle.isSpraying(first, last, blockage, replaced, timeMs, canStop)
-    local failed, symptoms, margin = 0, 0, SPUTTER_RANGE
+    local tuning = AgriSystemsSprayHygiene.TUNING
+    local failed, symptoms, margin = 0, 0, tuning.nozzleSputterRange
     for place = first, last do
         if Nozzle.hasFailed(place, blockage, replaced) then failed = failed + 1 end
         if Nozzle.hasSymptom(place, blockage, replaced) then
@@ -64,8 +67,8 @@ function Nozzle.isSpraying(first, last, blockage, replaced, timeMs, canStop)
     end
     if symptoms == 0 then return true end
     if canStop and failed * 2 > last - first + 1 then return false end
-    local onShare = 0.3 + 0.5 * math.max(0, margin) / SPUTTER_RANGE
-    return (timeMs + first * 373) % SPUTTER_PERIOD_MS < SPUTTER_PERIOD_MS * onShare
+    local onShare = 0.3 + 0.5 * math.max(0, margin) / tuning.nozzleSputterRange
+    return (timeMs + first * 373) % tuning.nozzleSputterPeriodMs < tuning.nozzleSputterPeriodMs * onShare
 end
 
 function Nozzle.hasSymptoms(first, last, blockage, replaced)

@@ -12,8 +12,9 @@ local CLEANING_BUTTONS = {
     {input = "MENU_EXTRA_1", action = "flushLines", text = "ags_cleaning_flush_lines"},
     {input = "MENU_EXTRA_2", action = "cleanFilters", text = "ags_cleaning_clean_filters"}
 }
-local FOREIGN_RESIDUE_WARNING = 0.05
 local DEBUG_VALUES = {"condition", "calibration", "blockage", "tank", "lines", "filters", "outside", "foreign", "damage"}
+local DEBUG_TEXTS = {"ags_hud_condition", "ags_menu_calibration", "ags_hud_blockage", "ags_menu_tank", "ags_menu_lines",
+    "ags_menu_filters", "ags_menu_outside", "ags_debug_foreign", "ags_debug_damage"}
 local WEAR_RATE_VALUES = {0.5, 1.0, 1.5, 2.0, 2.5, 3.0}
 
 function Page.new()
@@ -126,22 +127,57 @@ function Page:onClickDebugValue()
 end
 
 function Page:onClickDebugLevel()
+    local name = DEBUG_VALUES[self.optDebugValue.state]
+    if name == nil then
+        AgriSystemsSprayHygiene.Tuning.choose(self.optDebugValue.state - #DEBUG_VALUES, self.optDebugLevel.state)
+        self:refresh()
+        return
+    end
     local vehicle = self._lastSelectedSprayer
     if g_server == nil or vehicle == nil then return end
     vehicle:setAgriSystemsDebugValue(DEBUG_VALUES[self.optDebugValue.state], (self.optDebugLevel.state - 1) * 10)
     self:refresh()
 end
 
--- Shows the current value of the sprayer in steps of ten.
-function Page:refreshDebug(vehicle, spec)
-    local isDisabled = g_server == nil or spec == nil
-    if self._isDebugDisabled ~= isDisabled then
-        self._isDebugDisabled = isDisabled
-        self.optDebugValue:setDisabled(isDisabled)
-        self.optDebugLevel:setDisabled(isDisabled)
+-- Rebuilding option texts resets the element, so only do it when they changed.
+local function setTexts(element, texts)
+    local signature = table.concat(texts, "|")
+    if element.agsSignature ~= signature then
+        element.agsSignature = signature
+        element:setTexts(texts)
     end
+end
+
+-- Shows the current value of the sprayer in steps of ten, or a balance value of the mod.
+function Page:refreshDebug(vehicle, spec)
+    local Tuning = AgriSystemsSprayHygiene.Tuning
+    local names = {}
+    for index, key in ipairs(DEBUG_TEXTS) do names[index] = g_i18n:getText(key) end
+    for _, name in ipairs(Tuning.getNames()) do table.insert(names, name) end
+    setTexts(self.optDebugValue, names)
+    local index = self.optDebugValue.state or 1
+    -- The option is narrow, so the label beside it shows the whole name.
+    self.txtDebugValue:setText(names[index])
+    local isState = DEBUG_VALUES[index] ~= nil
+    local isDisabled = g_server == nil
+    local isLevelDisabled = isDisabled or (isState and spec == nil)
+    local signature = tostring(isDisabled) .. tostring(isLevelDisabled)
+    if self._debugSignature ~= signature then
+        self._debugSignature = signature
+        self.optDebugValue:setDisabled(isDisabled)
+        self.optDebugLevel:setDisabled(isLevelDisabled)
+    end
+    if not isState then
+        local texts, current = Tuning.getLevelTexts(index - #DEBUG_VALUES)
+        setTexts(self.optDebugLevel, texts)
+        setOption(self.optDebugLevel, current)
+        return
+    end
+    local percents = {}
+    for step = 0, 10 do percents[step + 1] = string.format("%d %%", step * 10) end
+    setTexts(self.optDebugLevel, percents)
     if spec == nil then return end
-    local name = DEBUG_VALUES[self.optDebugValue.state]
+    local name = DEBUG_VALUES[index]
     local percent = spec.condition[name]
     if name == "blockage" then
         percent = AgriSystemsSprayHygiene.SprayerCondition.getAverageBlockage(spec.condition) or 0
@@ -335,7 +371,7 @@ function Page:refresh()
     else
         local product = vehicle:getAgriSystemsProductClass()
         local mixed = product ~= nil
-            and AgriSystemsSprayHygiene.SprayerCleaning.getForeignResidue(cleaning, product) >= FOREIGN_RESIDUE_WARNING
+            and AgriSystemsSprayHygiene.SprayerCleaning.getForeignResidue(cleaning, product) >= AgriSystemsSprayHygiene.TUNING.foreignWarning
         self.txtStatus:setText(g_i18n:getText(mixed and "ags_menu_status_foreign_residue" or "ags_menu_status_live_wear"))
     end
 end

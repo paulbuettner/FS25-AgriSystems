@@ -4,6 +4,23 @@ AgriSystemsSprayHygiene.Config = {}
 -- Debug options and extra log lines. On for testing, set to false before the ModHub release.
 AgriSystemsSprayHygiene.DEBUG = true
 
+-- Fixed values of the game rules, changeable while DEBUG is on (core/Tuning.lua).
+AgriSystemsSprayHygiene.TUNING = {
+    driftCalmMps = 3,
+    driftMetersPerMps = 0.5,
+    driftMaxOffset = 3,
+    driftBillStep = 25,
+    nozzleFirstFailure = 12,
+    nozzleLastFailure = 95,
+    nozzleSputterRange = 12,
+    nozzleSputterPeriodMs = 1400,
+    calibrationLossFactor = 0.5,
+    outsideDamageFrom = 50,
+    blockageDamageFrom = 30,
+    flushMaxFill = 0.1,
+    foreignWarning = 0.05,
+}
+
 local Config = AgriSystemsSprayHygiene.Config
 
 Config.SCHEMA_VERSION = 1

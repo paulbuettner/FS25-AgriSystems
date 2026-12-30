@@ -7,7 +7,6 @@ local Boom = AgriSystemsBoom
 local Mod = AgriSystemsSprayHygiene
 local SPEC_TABLE_NAME = "spec_" .. (g_currentModName or "FS25_AgriSystems_SprayHygiene") .. ".agriSystemsSprayer"
 local PRECISION_SPRAYER = "spec_FS25_precisionFarming.extendedSprayer"
-local BILL_STEP = 25
 
 -- Only these products go through fine nozzles, spreaders and slurry tools do not block.
 function Boom.isLiquid(fillType)
@@ -98,7 +97,7 @@ function Boom.chargeDrift(vehicle, elapsedMs)
     local _, _, distance = Boom.getDrift()
     local area = distance * vehicle:getLastSpeed() / 3.6 * elapsedMs / 1000
     spec.driftBill = (spec.driftBill or 0) + area * config.drift.compensationPerSquareMeter
-    if spec.driftBill >= BILL_STEP then
+    if spec.driftBill >= Mod.TUNING.driftBillStep then
         g_farmManager:updateFarmStats(vehicle:getActiveFarm(), "expenses", spec.driftBill)
         g_currentMission:addMoney(-spec.driftBill, vehicle:getActiveFarm(), MoneyType.VEHICLE_RUNNING_COSTS, true, true)
         spec.driftBill = 0

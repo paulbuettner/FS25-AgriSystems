@@ -96,6 +96,11 @@ end
 
 function Page:onClickDebugLevel()
     local target = Mod.DebugValues.TARGETS[self.optDebugValue.state]
+    if target == nil then
+        Mod.Tuning.choose(self.optDebugValue.state - #Mod.DebugValues.TARGETS, self.optDebugLevel.state)
+        self:refresh()
+        return
+    end
     if g_server == nil or self.selectedHusbandry == nil then return end
     self.selectedHusbandry:setAgriSystemsDebugValue(target.name, self.selectedGroupId, target.values[self.optDebugLevel.state])
     self:refresh()
@@ -120,7 +125,18 @@ function Page:refreshDebug(spec)
     for index, target in ipairs(Mod.DebugValues.TARGETS) do
         names[index] = g_i18n:getText("agsBio_debug_" .. target.name)
     end
+    for _, name in ipairs(Mod.Tuning.getNames()) do table.insert(names, name) end
     local targetIndex = math.min(#names, self.optDebugValue.state or 1)
+    if Mod.DebugValues.TARGETS[targetIndex] == nil then
+        setOptions(self.optDebugValue, names, targetIndex)
+        setOptions(self.optDebugLevel, Mod.Tuning.getLevelTexts(targetIndex - #Mod.DebugValues.TARGETS))
+        if self.debugSignature ~= tostring(g_server == nil) then
+            self.debugSignature = tostring(g_server == nil)
+            self.optDebugValue:setDisabled(g_server == nil)
+            self.optDebugLevel:setDisabled(g_server == nil)
+        end
+        return
+    end
     local target = Mod.DebugValues.TARGETS[targetIndex]
     for index, value in ipairs(target.values) do levels[index] = getDebugText(target, value) end
     setOptions(self.optDebugValue, names, targetIndex)

@@ -336,7 +336,6 @@ end
 
 -- Rinsing and flushing pump water through the whole sprayer.
 local FLUSH_ACTIONS = {rinseTank = true, flushLines = true}
-local MAX_FLUSH_FILL = 0.1
 
 local function getFlushAction(vehicle)
     local spec = vehicle[SPEC_TABLE_NAME]
@@ -369,7 +368,7 @@ end
 -- The same before a step starts: the tank also has to be nearly empty.
 function Spec:getAgriSystemsFlushObstacle()
     if self.getFillUnitFillLevelPercentage ~= nil
-        and self:getFillUnitFillLevelPercentage(self:getSprayerFillUnitIndex()) > MAX_FLUSH_FILL then
+        and self:getFillUnitFillLevelPercentage(self:getSprayerFillUnitIndex()) > AgriSystemsSprayHygiene.TUNING.flushMaxFill then
         return "ags_clean_tank_full"
     end
     return self:getAgriSystemsPumpObstacle()
@@ -611,7 +610,7 @@ end
 -- The visible side. What reaches the ground is decided in AgriSystemsBoom.
 local function updateNozzles(vehicle, spec)
     local blockage = isLiquid(vehicle:getFillUnitLastValidFillType(vehicle:getSprayerFillUnitIndex())) and getBlockage(spec) or 0
-    if blockage <= AgriSystemsSprayHygiene.NozzleModel.FIRST_SYMPTOM and next(spec.failedNozzles) == nil then return end
+    if blockage <= AgriSystemsSprayHygiene.NozzleModel.getFirstSymptom() and next(spec.failedNozzles) == nil then return end
     local nozzles, isSpraying = getNozzles(vehicle)
     if not isSpraying then return end
     assignPlaces(vehicle, nozzles)
@@ -819,7 +818,7 @@ function Spec:onEndWorkAreaProcessing(dt, hasProcessed)
         local rate = safeNumber(config.engineering.wearPerHour, 0, 10, 0.75)
             * safeNumber(config.wearRateMultiplier, 0, 3, 1)
         spec.condition = Condition.applyOperatingTime(
-            spec.condition, updateMs, rate, config.calibrationEnabled ~= false and 0.5 or 0
+            spec.condition, updateMs, rate, config.calibrationEnabled ~= false and AgriSystemsSprayHygiene.TUNING.calibrationLossFactor or 0
         )
     end
 
@@ -830,7 +829,7 @@ function Spec:onEndWorkAreaProcessing(dt, hasProcessed)
         spec.condition = Condition.addOutside(spec.condition, updateMs, config.engineering.outsidePerHour, drift)
         AgriSystemsBoom.chargeDrift(self, updateMs)
         -- Spray residue eats into paint and seals until somebody washes the machine.
-        if spec.condition.outside >= 50 then
+        if spec.condition.outside >= AgriSystemsSprayHygiene.TUNING.outsideDamageFrom then
             damagePerHour = config.engineering.outsideDamagePerHour * spec.condition.outside / 100
         end
     end
@@ -847,7 +846,7 @@ function Spec:onEndWorkAreaProcessing(dt, hasProcessed)
 
     -- The pump works against blocked nozzles: neglect ends up on the native repair bill.
     local blockage = Condition.getAverageBlockage(spec.condition) or 0
-    if blockage >= 30 and isLiquid(spraySpec.workAreaParameters.sprayFillType) then
+    if blockage >= AgriSystemsSprayHygiene.TUNING.blockageDamageFrom and isLiquid(spraySpec.workAreaParameters.sprayFillType) then
         damagePerHour = damagePerHour + config.engineering.damagePerHour * blockage / 100
     end
     if config.wearEnabled ~= false and damagePerHour > 0 and self.addDamageAmount ~= nil

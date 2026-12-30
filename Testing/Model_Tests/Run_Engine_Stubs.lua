@@ -132,7 +132,7 @@ g_currentModName = "FS25_AgriSystems_SprayHygiene"
 FSCareerMissionInfo = {saveToXMLFile = noop}
 print = noop
 for _, f in ipairs({"core/Config", "core/SprayerCondition", "core/SprayerCleaning", "core/NozzleModel", "core/SprayDrift",
-    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "AgriSystemsBoom", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
+    "core/FieldContamination", "core/StateStore", "AgriSystemsSprayHygiene", "core/Tuning", "AgriSystemsBoom", "vehicle/AgriSystemsSprayer", "events/AgriSystemsSettingsEvent",
     "gui/AgriSystemsSprayHygieneMenuPage", "gui/AgriSystemsSprayerHud", "AgriSystemsNozzleService"}) do
     dofile("Spray_Hygiene/scripts/" .. f .. ".lua")
 end
@@ -620,6 +620,7 @@ for _, f in ipairs({"Config", "DiseaseModel", "Quarantine", "Hygiene", "Biosecur
     dofile("Farm_Biosecurity/scripts/core/" .. f .. ".lua")
 end
 dofile("Farm_Biosecurity/scripts/AgriSystemsFarmBiosecurity.lua")
+dofile("Farm_Biosecurity/scripts/core/Tuning.lua")
 -- Inside a mod environment the manager prefixes names with the mod name.
 g_placeableSpecializationManager = {
     specs = {},
@@ -1157,5 +1158,56 @@ barnSpec.state.groups.COW_HOLSTEIN.animals[1].disease.status = "infectious"
 local slot = V.getSign(barnSpec.state)
 assert(slot == 4, "sick barn without symbol")
 V:deleteMap()
+
+-- Tuning: every value can be set to every offered level, survives a restart and can be reset.
+g_server = {}
+local store = {}
+XMLFile = {
+    create = function() store = {} return {setFloat = function(_, k, v) store[k] = tonumber(string.format("%.8g", v)) end, save = noop, delete = noop} end,
+    load = function() return {getFloat = function(_, k, d) return store[k] or d end, delete = noop} end
+}
+function fileExists() return next(store) ~= nil end
+function getUserProfileAppPath() return "profile/" end
+function createFolder() end
+for _, mod in ipairs({AgriSystemsSprayHygiene, AgriSystemsFarmBiosecurity}) do
+    local Tuning = mod.Tuning
+    mod.CONFIG = mod.Config.createDefaults()
+    for index, entry in ipairs(Tuning.ENTRIES) do
+        assert(Tuning.get(entry) == entry.default, "no value: " .. entry.id)
+        local levels = Tuning.getLevels(entry)
+        assert(#levels > 1, "nothing to choose: " .. entry.id)
+        for state = 1, #levels do
+            Tuning.choose(index, state)
+            local texts, current = Tuning.getLevelTexts(index)
+            assert(Tuning.get(entry) == levels[state] and texts[current] ~= nil, "level ignored: " .. entry.id)
+            Tuning.choose(index, current)
+            assert(Tuning.get(entry) == levels[state], "level not shown again: " .. entry.id)
+        end
+        local kept = Tuning.get(entry)
+        mod.CONFIG = mod.Config.createDefaults()
+        if entry[4] ~= nil then mod.TUNING[entry[3]] = entry.default end
+        Tuning.apply()
+        assert(Tuning.get(entry) == kept, "value forgotten: " .. entry.id)
+        Tuning.choose(#Tuning.ENTRIES + 1, 2)
+        assert(Tuning.get(entry) == entry.default and next(store) == nil, "reset failed: " .. entry.id)
+    end
+end
+local nozzle = AgriSystemsSprayHygiene.NozzleModel
+AgriSystemsSprayHygiene.TUNING.nozzleFirstFailure = 0
+assert(nozzle.getFirstSymptom() == -12, "tuned nozzle value unused")
+AgriSystemsSprayHygiene.TUNING.nozzleFirstFailure = 12
+-- The menu pages offer the values after the states.
+mod.CONFIG = mod.Config.createDefaults()
+sprayPage.optDebugValue.state = 10
+sprayPage:refresh()
+assert(sprayPage.txtDebugValue.text == mod.Tuning.ENTRIES[1][1] and not sprayPage.optDebugLevel.disabled)
+sprayPage.optDebugLevel.state = 1
+sprayPage:onClickDebugLevel()
+assert(mod.CONFIG.engineering.wearPerHour == 0, "spray menu ignores a value")
+page.optDebugValue.state = #bio.DebugValues.TARGETS + 1
+page:onClickDebugValue()
+page.optDebugLevel.state = 1
+page:onClickDebugLevel()
+assert(bio.CONFIG.quarantine.durationHours == 1, "farm menu ignores a value")
 
 io.write("Engine stub tests: PASS\n")

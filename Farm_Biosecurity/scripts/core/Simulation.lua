@@ -15,7 +15,6 @@ local MAX_LOG = 8 -- the rows of the menu
 local MAX_GROUPS = 64
 -- shortcut: larger herds are represented by 60 animals, raise it if one needs every single chicken.
 local MAX_ANIMALS = 60
-local MAX_AWAY_HOURS = 24
 local MIN_LOAD = 0.01 -- below this the menu shows 0 or 1 %, so nobody should pay for it
 -- Contaminated surfaces are modeled as the faecal-oral route.
 local SURFACE_DISEASE = "digestive"
@@ -90,7 +89,7 @@ function Simulation.validateState(candidate)
     end
     for id, entry in pairs(type(candidate.away) == "table" and candidate.away or {}) do
         local valid = type(entry) == "table" and validateRecord(id, entry.record) or nil
-        if valid ~= nil and toCount(entry.hours) < MAX_AWAY_HOURS then
+        if valid ~= nil and toCount(entry.hours) < AgriSystemsFarmBiosecurity.TUNING.maxAwayHours then
             result.away[id] = {record = valid, hours = toCount(entry.hours)}
         end
     end
@@ -241,7 +240,8 @@ end
 local function advanceAnimalDirt(record, barnDirt, config)
     for index, animal in ipairs(record.animals) do
         local pace = 0.4 + 1.2 * ((index * 0.618034) % 1)
-        animal.dirt = math.min(1, animal.dirt + config.animals.dirtPerHour * pace * (0.5 + 1.5 * barnDirt))
+        animal.dirt = math.min(1, animal.dirt + config.animals.dirtPerHour * pace
+            * (AgriSystemsFarmBiosecurity.TUNING.animalDirtBase + AgriSystemsFarmBiosecurity.TUNING.animalDirtFromBarn * barnDirt))
     end
 end
 
@@ -261,7 +261,8 @@ end
 local function exposeAnimal(animal, pressure, sources, surface, config, random)
     -- Dirt helps pathogens to survive; a clean barn still leaves some risk.
     local dirt = (animal.dirt + surface.dirt) / 2
-    local hygieneFactor = 0.3 + 0.7 * dirt
+    local clean = AgriSystemsFarmBiosecurity.TUNING.cleanInfectionShare
+    local hygieneFactor = clean + (1 - clean) * dirt
     local function try(diseaseId, infectiousness, intensity, factor, rate)
         local risk, infected = Disease.evaluateExposure(infectiousness, intensity, 1, factor, 1, rate, random())
         if infected then animal.disease = Disease.applyExposure(animal.disease, diseaseId, risk) end
@@ -320,7 +321,7 @@ function Simulation.advanceHour(state, now, config, random)
         for _, animal in ipairs(away.record.animals) do
             animal.disease = Disease.advance(animal.disease, 1, config.disease.immunityHours)
         end
-        if away.hours >= MAX_AWAY_HOURS then result.away[id] = nil end
+        if away.hours >= AgriSystemsFarmBiosecurity.TUNING.maxAwayHours then result.away[id] = nil end
     end
 
     for _, id in ipairs(Simulation.getGroupIds(result)) do

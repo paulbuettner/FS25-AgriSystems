@@ -3,6 +3,32 @@ AgriSystemsFarmBiosecurity.Config = {}
 -- Debug options and extra log lines. On for testing, set to false before the ModHub release.
 AgriSystemsFarmBiosecurity.DEBUG = true
 
+-- Fixed values of the game rules, changeable while DEBUG is on (core/Tuning.lua).
+AgriSystemsFarmBiosecurity.TUNING = {
+    respiratoryIncubationHours = 24,
+    respiratoryInfectiousHours = 120,
+    respiratoryRecoveryHours = 72,
+    respiratoryInfectiousness = 0.65,
+    respiratorySeverity = 0.7,
+    digestiveIncubationHours = 18,
+    digestiveInfectiousHours = 96,
+    digestiveRecoveryHours = 72,
+    digestiveInfectiousness = 0.55,
+    digestiveSeverity = 0.6,
+    genericIncubationHours = 24,
+    genericInfectiousHours = 96,
+    genericRecoveryHours = 72,
+    genericInfectiousness = 0.5,
+    genericSeverity = 0.5,
+    cleanInfectionShare = 0.3,
+    animalDirtBase = 0.5,
+    animalDirtFromBarn = 1.5,
+    maxAwayHours = 24,
+    dirtyAnimal = 0.5,
+    germyBarn = 0.2,
+    germyBootsMs = 600000,
+}
+
 local Config = AgriSystemsFarmBiosecurity.Config
 
 -- Every value as {default, minimum, maximum}. Rates are per in-game hour.

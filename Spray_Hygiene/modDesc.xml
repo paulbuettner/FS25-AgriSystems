@@ -74,6 +74,7 @@ Ausbringmenge und Verbrauch bleiben wie im Grundspiel. Verstopfte Düsen erhöhe
         <sourceFile filename="scripts/core/FieldContamination.lua"/>
         <sourceFile filename="scripts/core/StateStore.lua"/>
         <sourceFile filename="scripts/AgriSystemsSprayHygiene.lua"/>
+        <sourceFile filename="scripts/core/Tuning.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayHygieneMenuPage.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayHygieneGui.lua"/>
         <sourceFile filename="scripts/gui/AgriSystemsSprayerHud.lua"/>

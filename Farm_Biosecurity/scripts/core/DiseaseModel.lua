@@ -1,18 +1,16 @@
 AgriSystemsFarmBiosecurity = AgriSystemsFarmBiosecurity or {}
 AgriSystemsFarmBiosecurity.DiseaseModel = {}
 local Disease=AgriSystemsFarmBiosecurity.DiseaseModel
-local PROFILES={
- respiratory={incubationHours=24,infectiousHours=120,recoveryHours=72,infectiousness=0.65,severity=0.7},
- digestive={incubationHours=18,infectiousHours=96,recoveryHours=72,infectiousness=0.55,severity=0.6},
- generic={incubationHours=24,infectiousHours=96,recoveryHours=72,infectiousness=0.5,severity=0.5}
-}
+local PROFILE_IDS={respiratory=true,digestive=true,generic=true}
 local function clamp(v,lo,hi,d)
  if type(v)~="number" or v~=v or v==math.huge or v==-math.huge then return d end
  return math.max(lo,math.min(hi,v))
 end
 function Disease.getProfile(id)
- local p=PROFILES[id] or PROFILES.generic
- return {incubationHours=p.incubationHours,infectiousHours=p.infectiousHours,recoveryHours=p.recoveryHours,infectiousness=p.infectiousness,severity=p.severity}
+ local name=PROFILE_IDS[id] and id or "generic"
+ local t=AgriSystemsFarmBiosecurity.TUNING
+ return {incubationHours=t[name.."IncubationHours"],infectiousHours=t[name.."InfectiousHours"],recoveryHours=t[name.."RecoveryHours"],
+  infectiousness=t[name.."Infectiousness"],severity=t[name.."Severity"]}
 end
 function Disease.createGroupState(id)
  if type(id)~="string" or id=="" or string.len(id)>128 then return nil end
@@ -40,7 +38,7 @@ function Disease.evaluateExposure(infectiousness,intensity,route,hygiene,suscept
 end
 function Disease.applyExposure(state,id,amount)
  local r=Disease.validateGroupState(state)
- if r==nil or r.status~="susceptible" or PROFILES[id]==nil then return r end
+ if r==nil or r.status~="susceptible" or PROFILE_IDS[id]==nil then return r end
  r.exposureLoad=clamp(amount,0,1,0)
  if r.exposureLoad>0 then r.status="incubating"; r.diseaseId=id; r.elapsedHours=0 end
  return r

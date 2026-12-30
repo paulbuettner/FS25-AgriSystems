@@ -82,7 +82,7 @@ function Hud.getHint(vehicle, spec, drift, hitsNeighbour)
             GOOD, 1 - active.remainingMs / active.durationMs
     end
     local product = vehicle:getAgriSystemsProductClass()
-    if product ~= nil and Cleaning.getForeignResidue(spec.cleaning, product) >= 0.05 then
+    if product ~= nil and Cleaning.getForeignResidue(spec.cleaning, product) >= Mod.TUNING.foreignWarning then
         return g_i18n:getText("ags_hud_foreign_residue", MOD_NAME), BAD
     end
     if hitsNeighbour then return g_i18n:getText("ags_hud_neighbour", MOD_NAME), BAD end

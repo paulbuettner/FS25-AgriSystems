@@ -16,7 +16,6 @@ local MAX_NODES = 4000
 local MAX_ANIMAL_NODES = 800
 local SYMBOL_HEIGHT = 7
 local ANIMAL_SYMBOL_HEIGHT, ANIMAL_SYMBOL_DISTANCE = 2, 25
-local DIRTY_ANIMAL = 0.5
 local SLOT_DIRT, SLOT_SICK = 3, 4
 
 Visuals.barns = {}
@@ -203,7 +202,7 @@ end
 
 function Visuals.getAnimalSign(state)
     if Mod.DiseaseModel.isSick(state.disease) then return SLOT_SICK, "agsBio_sign_sick" end
-    if state.dirt >= DIRTY_ANIMAL then return SLOT_DIRT, "agsBio_sign_dirty" end
+    if state.dirt >= Mod.TUNING.dirtyAnimal then return SLOT_DIRT, "agsBio_sign_dirty" end
     return nil
 end
 

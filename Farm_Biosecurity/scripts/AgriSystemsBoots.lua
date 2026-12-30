@@ -9,11 +9,9 @@ local SPEC_TABLE_NAME = "spec_agriSystemsBiosecurity"
 local CHECK_MS = 500
 local TOUCH_DISTANCE = 4 -- this close to an animal you are in the barn
 local BARN_DISTANCE = 25
-local GERMY = 0.2
-local BOOTS_MS = 600000
 
 local function isGermy(state)
-    if Mod.Simulation.getBarn(state).contamination >= GERMY then return true end
+    if Mod.Simulation.getBarn(state).contamination >= Mod.TUNING.germyBarn then return true end
     for _, record in pairs(state.groups) do
         if Mod.Simulation.getNumSick(record) > 0 then return true end
     end
@@ -49,7 +47,7 @@ function Boots:update(dt)
         local x, _, z = g_localPlayer:getPosition()
         touched, nearest = Boots.findBarn(x, z)
     end
-    if self.source ~= nil and g_time - self.since > BOOTS_MS then self.source = nil end
+    if self.source ~= nil and g_time - self.since > Mod.TUNING.germyBootsMs then self.source = nil end
     if touched ~= nil then
         if self.source ~= nil and self.source ~= touched then
             AgriSystemsBiosecurityActionEvent.sendEvent(touched, "trackGerms")
