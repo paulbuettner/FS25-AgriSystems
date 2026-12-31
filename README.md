@@ -68,11 +68,25 @@ Two independent script mods for Farming Simulator 25. They make two jobs matter 
 | Left Alt + J | Start the most important cleaning step |
 | Left Alt + H | Switch the display on or off |
 
-**Found a problem?** Open an [issue](https://github.com/paulbuettner/FS25-AgriSystems/issues) with your game version, what you did and your `log.txt`.
-
 ## Kurz auf Deutsch
 
 Zwei unabhängige Skript-Mods für den Landwirtschafts-Simulator 25. **Spritzen & Hygiene** lässt Spritzen verschleißen und Düsen ausfallen, die dann unbehandelte Streifen hinterlassen, dazu Abdrift bei Wind und Außenwäsche. **Hof-Biosicherheit** bringt sichtbar schmutzige Ställe, Krankheiten, Tierarzt, Quarantäne, Stiefelhygiene und ein Stallprotokoll. Menüs und Texte gibt es auf Deutsch, Englisch und Französisch. Version 1.0.0.0 ist noch nicht im ModHub.
+
+## Report a bug / Fehler melden
+
+**English:** [Open an issue](https://github.com/paulbuettner/FS25-AgriSystems/issues/new?template=bug_report.yml) (you need a free GitHub account). Add:
+
+1. A short description in English or German: what did you do, and what happened?
+2. Your `log.txt`, dragged into the form. On Windows it is in `Documents\My Games\FarmingSimulator2025`. Copy it right after the problem, the next game start overwrites it.
+3. Your game version (shown in the main menu) and the mod version.
+
+**Deutsch:** [Öffne ein Issue](https://github.com/paulbuettner/FS25-AgriSystems/issues/new?template=bug_report.yml) (dafür brauchst du ein kostenloses GitHub-Konto). Gib an:
+
+1. Eine kurze Beschreibung auf Deutsch oder Englisch: Was hast du gemacht, und was ist passiert?
+2. Deine `log.txt`, einfach ins Formular ziehen. Unter Windows liegt sie in `Dokumente\My Games\FarmingSimulator2025`. Kopiere sie direkt nach dem Fehler, beim nächsten Spielstart wird sie überschrieben.
+3. Deine Spielversion (steht im Hauptmenü) und die Mod-Version.
+
+Issues are public. Remove private data from the log first. / Issues sind öffentlich. Entferne vorher private Daten aus dem Log.
 
 ## For developers
 
